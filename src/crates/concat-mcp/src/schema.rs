@@ -238,7 +238,7 @@ fn add_required(schema: &mut Value, name: &str, property: Value) {
 /// The types that stay references, defined once under `$defs`: the edit
 /// command, which nests inside itself and is large enough that a tool
 /// taking one should not carry it twice.
-const SHARED: &[&str] = &["Command"];
+const SHARED: &[&str] = &["Command", "EditSpec"];
 
 /// `schema` with every `#/$defs/` reference replaced by its definition,
 /// except one to a [`SHARED`] type or inside its own definition - which

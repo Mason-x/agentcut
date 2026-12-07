@@ -15,6 +15,7 @@ concat-host.workspace = true
 # Transcription, for captions.transcribe: whisper.cpp, run on the
 # scheduler's background lane like the window's Captions sheet.
 concat-speech.workspace = true
+agentcut-spec.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 # The frame method hands back a PNG: the one picture format every
@@ -27,7 +28,7 @@ schemars = { workspace = true, optional = true }
 [features]
 # A JSON Schema for every request, generated from the types and their doc
 # comments: what concat-mcp gives an agent for each tool's arguments.
-schema = ["dep:schemars", "concat-host/schema"]
+schema = ["dep:schemars", "concat-host/schema", "agentcut-spec/schema"]
 
 [dev-dependencies]
 tempfile = "3"

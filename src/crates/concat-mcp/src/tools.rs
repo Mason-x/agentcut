@@ -523,6 +523,30 @@ pub fn catalogue() -> Vec<Tool> {
             idempotent: true,
             action: Action::PreviewFrame,
         },
+        method(
+            "spec_validate",
+            "Validate an edit spec",
+            "Validates a declarative edit specification (`spec`) without modifying any project: checks version, video settings, media references (and probes files unless `skipMediaProbe: true`), track overlaps, transition coverage, title runs, keyframes, and catalogue package parameters. Returns `{ valid, errors, warnings }` where each diagnostic points directly at its offending field path.",
+            "spec.validate",
+            Raw,
+        )
+        .reading(),
+        method(
+            "spec_apply",
+            "Apply an edit spec",
+            "Reconciles a declarative edit specification (`spec`) against an open project's active timeline (`path`), probing any new media files and committing the entire diff as one atomic undo step. The agent chooses symbolic ids for media, tracks, items, and effects; the engine maps them to internal ids and returns `{ changed, revision, canUndo, canRedo, summary, ids, warnings }`. Applying the same spec twice changes nothing the second time.",
+            "spec.apply",
+            Raw,
+        )
+        .idempotent(),
+        method(
+            "spec_read",
+            "Read an edit spec",
+            "Reads an open project's active timeline (`path`) back as a canonical declarative edit specification, preserving agent-chosen symbolic names across saves and reopens.",
+            "spec.read",
+            Raw,
+        )
+        .reading(),
     ]
 }
 
@@ -1154,6 +1178,15 @@ mod tests {
                 "preview_frame",
                 json!({ "path": "/tmp/Cut", "time": 1.5, "width": 320, "height": 180 }),
             ),
+            (
+                "spec_validate",
+                json!({ "spec": { "version": 1, "tracks": [{ "id": "V1", "items": [] }] }, "skipMediaProbe": true }),
+            ),
+            (
+                "spec_apply",
+                json!({ "path": "/tmp/Cut", "spec": { "version": 1, "tracks": [{ "id": "V1", "items": [] }] } }),
+            ),
+            ("spec_read", json!({ "path": "/tmp/Cut" })),
         ]
     }
 

@@ -27,6 +27,7 @@
 //! refusals.
 
 use crate::wire::{Command, ShapeStyle, VideoSettings};
+use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
 use concat_host::export::Progress;
 use concat_host::media::MediaSummary;
 use concat_host::templates::TemplateInfo;
@@ -469,6 +470,39 @@ pub enum Request {
         #[serde(default)]
         height: Option<u32>,
     },
+
+    /// Validates a declarative edit specification without modifying any project.
+    /// Returns field-path diagnostics (`errors` and `warnings`).
+    #[serde(rename = "spec.validate")]
+    SpecValidate {
+        /// Optional open project folder; when supplied, media already in its
+        /// bin is reused without re-probing.
+        #[serde(default)]
+        path: Option<String>,
+        /// The declarative edit specification to validate.
+        spec: Box<EditSpec>,
+        /// When true, skips probing media files on disk and validates
+        /// structure, timing, overlaps, and catalogue references only.
+        #[serde(default)]
+        skip_media_probe: bool,
+    },
+    /// Diffs a declarative edit specification against an open project's active
+    /// timeline and commits the difference as one atomic undo step. Applying
+    /// the same spec twice changes nothing the second time.
+    #[serde(rename = "spec.apply")]
+    SpecApply {
+        /// The project folder.
+        path: String,
+        /// The declarative edit specification to apply.
+        spec: Box<EditSpec>,
+    },
+    /// Reads an open project's active timeline back as a declarative edit
+    /// specification, preserving agent-chosen symbol names.
+    #[serde(rename = "spec.read")]
+    SpecRead {
+        /// The project folder.
+        path: String,
+    },
 }
 
 /// One template slot and the file that takes it.
@@ -615,6 +649,12 @@ pub enum Reply {
     Bounds(Vec<ClipBounds>),
     /// [`Request::MediaPeaks`].
     Peaks(PeaksInfo),
+    /// [`Request::SpecValidate`].
+    SpecValidation(SpecValidation),
+    /// [`Request::SpecApply`].
+    SpecApply(SpecApplyResult),
+    /// [`Request::SpecRead`].
+    Spec(Box<EditSpec>),
 }
 
 /// One title's or shape's painted block, in fractions of the frame, before

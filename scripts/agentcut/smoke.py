@@ -70,10 +70,29 @@ def step(name, started, note=""):
 
 
 def json_rpc(binary):
-    """Two calls over the stdin transport, one line each."""
+    """Three calls over the stdin transport, one line each."""
     calls = [
         {"jsonrpc": "2.0", "id": 1, "method": "version"},
         {"jsonrpc": "2.0", "id": 2, "method": "catalogue.list", "params": {"kind": "transition"}},
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "spec.validate",
+            "params": {
+                "spec": {
+                    "version": 1,
+                    "tracks": [
+                        {
+                            "id": "V1",
+                            "items": [
+                                {"kind": "title", "id": "t1", "start": 0.0, "duration": -1.0, "text": "Bad"}
+                            ],
+                        }
+                    ],
+                },
+                "skipMediaProbe": True,
+            },
+        },
     ]
     started = time.monotonic()
     out = subprocess.run(
@@ -97,6 +116,11 @@ def json_rpc(binary):
     if TRANSITION not in ids:
         raise Failure(f"{TRANSITION} is not among the {len(ids)} transitions")
     step("json-rpc catalogue", started, f"{len(ids)} transitions, {TRANSITION} among them")
+    spec_check = replies[3]["result"]
+    err_paths = [e.get("path") for e in spec_check.get("errors", [])]
+    if spec_check.get("valid") is not False or "tracks[0].items[0].duration" not in err_paths:
+        raise Failure(f"JSON-RPC spec.validate did not flag bad duration: {spec_check}")
+    step("json-rpc spec.validate", started, f"flagged {err_paths}")
 
 
 class Mcp:
@@ -218,15 +242,42 @@ def main():
             mcp = Mcp(str(bin_dir / "concat-mcp"), work, log)
             created = mcp.tool("project_create", location=str(work), name="project")
             path = (created.get("path") if isinstance(created, dict) else None) or str(work / "project")
-            ids = [
-                mcp.tool("media_import", path=path, file=str(media / name))["createdId"]
-                for name in ("a.mp4", "b.mp4")
-            ]
-            mcp.tool("clips_add_sequence", path=path, mediaIds=ids, start=0)
-            mcp.tool("edit_apply", path=path, command={
-                "op": "addTransitionClip", "start": 2.6, "duration": 0.8,
-                "transitionId": TRANSITION, "name": "transition",
-            })
+            spec = {
+                "version": 1,
+                "video": {"name": "Smoke", "width": 1920, "height": 1080, "rateNum": 30, "rateDen": 1},
+                "media": {
+                    "clip_a": {"file": str(media / "a.mp4")},
+                    "clip_b": {"file": str(media / "b.mp4")},
+                },
+                "tracks": [
+                    {
+                        "id": "V1",
+                        "items": [
+                            {"kind": "clip", "id": "shot_a", "media": "clip_a", "start": 0.0, "duration": 3.0},
+                            {"kind": "clip", "id": "shot_b", "media": "clip_b", "start": 3.0, "duration": 3.0},
+                        ],
+                    },
+                    {
+                        "id": "V_trans",
+                        "items": [
+                            {"kind": "transition", "id": "tr_1", "start": 2.6, "duration": 0.8, "package": TRANSITION},
+                        ],
+                    },
+                ],
+            }
+            validated = mcp.tool("spec_validate", path=path, spec=spec)
+            if not validated.get("valid"):
+                raise Failure(f"spec_validate failed: {json.dumps(validated)[:600]}")
+            applied1 = mcp.tool("spec_apply", path=path, spec=spec)
+            if not applied1.get("changed"):
+                raise Failure(f"first spec_apply reported no changes: {applied1}")
+            applied2 = mcp.tool("spec_apply", path=path, spec=spec)
+            if applied2.get("changed"):
+                raise Failure(f"second spec_apply was not idempotent: {applied2}")
+            read_back = mcp.tool("spec_read", path=path)
+            applied3 = mcp.tool("spec_apply", path=path, spec=read_back)
+            if applied3.get("changed"):
+                raise Failure(f"spec_apply(spec_read) was not idempotent: {applied3}")
             mcp.tool("project_save", path=path)
             frame = work / "frame-at-cut.png"
             mcp.tool("preview_frame", path=path, time=3.0, output=str(frame))

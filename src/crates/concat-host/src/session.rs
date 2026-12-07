@@ -337,6 +337,34 @@ impl Session {
         Ok(self.change(outcome.applied, Some(changes)))
     }
 
+    /// Applies a direct `Draft<Model>` transaction as a single undo step.
+    ///
+    /// When the draft changes nothing (`commit.changes().is_empty()`), no undo
+    /// step is recorded and `Change.changes` is `None`. When the model rules
+    /// refuse the commit, the document is untouched.
+    pub fn commit_draft<T, E>(
+        &mut self,
+        label: &str,
+        build: impl FnOnce(&mut concat_doc::Draft<Model>) -> Result<T, E>,
+        mut map_commit_err: impl FnMut(String) -> E,
+    ) -> Result<(T, Change), E> {
+        let mut draft = self.history.current().begin(label, ORIGIN);
+        let value = build(&mut draft)?;
+        let commit = draft
+            .commit()
+            .map_err(|error| map_commit_err(error.to_string()))?;
+        if concat_doc::ChangeSet::is_empty(commit.changes()) {
+            return Ok((value, self.change(Applied::default(), None)));
+        }
+        let changes = commit.changes().clone();
+        let after = self.selection.clone();
+        let entry = Entry::new(Vec::new(), self.selection.clone(), after);
+        self.history
+            .record(commit, entry)
+            .map_err(|error| map_commit_err(error.to_string()))?;
+        Ok((value, self.change(Applied::default(), Some(changes))))
+    }
+
     fn change(&self, applied: Applied, changes: Option<ModelChanges>) -> Change {
         Change {
             applied,

@@ -41,6 +41,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+pub use agentcut_spec::{
+    EditSpec, SpecApplyResult, SpecDiagnostic, SpecDiffSummary, SpecIdMap, SpecValidation,
+};
 use base64::Engine as _;
 use concat_core::Halt;
 use concat_doc::commands::Command as DocCommand;
@@ -73,7 +76,7 @@ const DEFAULT_PRESET: &str = "medium";
 
 /// What every build of the API serves, before what is decided by the
 /// build or the embedder is added; see [`VersionInfo::capabilities`].
-const CAPABILITIES: &[&str] = &["events", "captions", "models", "speech"];
+const CAPABILITIES: &[&str] = &["events", "captions", "models", "speech", "spec"];
 
 /// The JSON Schema of [`Request`]: one alternative per method, each the
 /// object its params are with `method` naming it, and every type a request
@@ -640,6 +643,19 @@ impl Api {
                     None => Ok(Reply::Picture(self.picture(&path, time, size)?)),
                 }
             }
+            Request::SpecValidate {
+                path,
+                spec,
+                skip_media_probe,
+            } => Ok(Reply::SpecValidation(self.spec_validate(
+                path.as_deref(),
+                &spec,
+                skip_media_probe,
+            )?)),
+            Request::SpecApply { path, spec } => {
+                Ok(Reply::SpecApply(self.spec_apply(&path, &spec)?))
+            }
+            Request::SpecRead { path } => Ok(Reply::Spec(Box::new(self.spec_read(&path)?))),
         }
     }
 
@@ -801,6 +817,93 @@ impl Api {
     pub fn import(&mut self, path: &str, file: &str) -> Result<EditorView, ApiError> {
         let media = media::probe(file).map_err(ApiError::failed)?.to_new_media();
         self.apply_doc(path, DocCommand::AddMedia { media })
+    }
+
+    /// [`Request::SpecValidate`]: validates a declarative edit spec without
+    /// modifying any project, returning field-path diagnostics.
+    pub fn spec_validate(
+        &self,
+        path: Option<&str>,
+        spec: &EditSpec,
+        skip_media_probe: bool,
+    ) -> Result<SpecValidation, ApiError> {
+        let doc = match path {
+            Some(p) => Some(self.session(p)?.document()),
+            None => None,
+        };
+        let mut known_media = BTreeMap::new();
+        let mut probe_errors = Vec::new();
+        for (sym, media_spec) in &spec.media {
+            if sym.trim().is_empty() || media_spec.file.trim().is_empty() {
+                continue;
+            }
+            if let Some(existing) = doc
+                .as_ref()
+                .and_then(|d| d.media.iter().find(|(_, m)| m.path == media_spec.file))
+                .map(|(_, m)| m.as_ref().clone())
+            {
+                known_media.insert(sym.clone(), existing);
+                continue;
+            }
+            if !skip_media_probe {
+                match media::probe(&media_spec.file) {
+                    Ok(summary) => {
+                        known_media.insert(sym.clone(), summary.to_new_media());
+                    }
+                    Err(message) => {
+                        probe_errors.push(SpecDiagnostic::new(
+                            format!("media.{sym}.file"),
+                            "media_probe_failed",
+                            message,
+                        ));
+                    }
+                }
+            }
+        }
+        let mut report = agentcut_spec::validate(spec, Catalogue::builtin(), &known_media);
+        if !probe_errors.is_empty() {
+            probe_errors.extend(report.errors);
+            report.errors = probe_errors;
+            report.valid = false;
+        }
+        Ok(report)
+    }
+
+    /// [`Request::SpecApply`]: validates `spec`, probes any new media files,
+    /// diffs against the open project's active timeline, and commits the
+    /// difference in a single atomic undoable transaction.
+    pub fn spec_apply(&mut self, path: &str, spec: &EditSpec) -> Result<SpecApplyResult, ApiError> {
+        let doc = self.session(path)?.document();
+        let prepared = agentcut_spec::prepare(&doc, spec, Catalogue::builtin(), |file| {
+            media::probe(file).map(|summary| summary.to_new_media())
+        })
+        .map_err(spec_error_to_api)?;
+
+        let session = self.session_mut(path)?;
+        let (outcome, change) = session
+            .commit_draft(
+                "Apply edit spec",
+                |draft| agentcut_spec::apply_to_draft(draft, spec, &prepared),
+                agentcut_spec::SpecError::Commit,
+            )
+            .map_err(spec_error_to_api)?;
+        let revision = session.document().revision().0;
+        Ok(SpecApplyResult {
+            changed: change.changes.is_some(),
+            revision,
+            can_undo: change.can_undo,
+            can_redo: change.can_redo,
+            summary: outcome.summary,
+            ids: outcome.ids,
+            warnings: outcome.warnings,
+        })
+    }
+
+    /// [`Request::SpecRead`]: reads an open project's active timeline back as a
+    /// canonical declarative edit specification.
+    pub fn spec_read(&self, path: &str) -> Result<EditSpec, ApiError> {
+        let doc = self.session(path)?.document();
+        agentcut_spec::read_spec(&doc).map_err(spec_error_to_api)
     }
 
     /// [`Request::TemplateInstantiate`].
@@ -2292,6 +2395,16 @@ fn refused(message: String) -> ApiError {
     ApiError::new(ErrorCode::Refused, message)
 }
 
+/// Maps an `agentcut_spec::SpecError` into an [`ApiError`].
+fn spec_error_to_api(error: agentcut_spec::SpecError) -> ApiError {
+    match error {
+        agentcut_spec::SpecError::Validation(_) => ApiError::invalid(error.to_string()),
+        agentcut_spec::SpecError::NoActiveSequence => refused(error.to_string()),
+        agentcut_spec::SpecError::Unsupported { .. } => refused(error.to_string()),
+        agentcut_spec::SpecError::Commit(msg) => refused(msg),
+    }
+}
+
 /// Writes RGBA pixels as a PNG, creating the folder above the file.
 fn write_png(output: &Path, width: u32, height: u32, pixels: &[u8]) -> Result<(), ApiError> {
     let could_not = |error: &dyn std::fmt::Display| {
@@ -2446,7 +2559,7 @@ mod tests {
         assert_eq!(base.api_version, API_VERSION);
         assert_eq!(
             base.capabilities,
-            ["events", "captions", "models", "speech"].map(str::to_owned)
+            ["events", "captions", "models", "speech", "spec"].map(str::to_owned)
         );
         assert!(!base.capabilities.iter().any(|name| name == "gpu"));
 
@@ -2461,6 +2574,7 @@ mod tests {
                 "captions",
                 "models",
                 "speech",
+                "spec",
                 "json-rpc",
                 "unix-socket"
             ]),

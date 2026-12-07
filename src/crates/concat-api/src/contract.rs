@@ -8,6 +8,7 @@
 //! it, so the reference cannot drift from the build it describes.
 
 use crate::message::EditorView;
+use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
 use concat_host::{ProjectInfo, media::MediaSummary, templates::TemplateInfo};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
@@ -105,6 +106,9 @@ fn reply_schema(method: &str, generator: &mut SchemaGenerator) -> Option<Value> 
             "description": "The file written when the request names an `output`; the picture itself when it does not.",
             "oneOf": [of::<Written>(generator), of::<Picture>(generator)]
         }),
+        "spec.validate" => of::<SpecValidation>(generator),
+        "spec.apply" => of::<SpecApplyResult>(generator),
+        "spec.read" => of::<EditSpec>(generator),
         _ => return None,
     })
 }

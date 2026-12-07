@@ -91,17 +91,18 @@ stdio. The server writes only under your home folder unless
   this machine: format, models, clippy with warnings as errors, the workspace
   tests on a real GPU, the uncontested 4K shader budget test, the corpus and
   the doc tests.
-- `scripts/agentcut/smoke.py` drives both JSON-RPC (`concat-cli api`) and MCP
-  (`concat-mcp headless`) end to end, exports an H.264 clip with a transition,
-  and checks streams, frame count, and audio/video duration parity with
-  `ffprobe`.
+- `scripts/agentcut/smoke.py` drives both JSON-RPC (`concat-cli api`,
+  including `spec.validate`) and MCP (`concat-mcp headless`, including
+  `spec_validate`, `spec_apply`, idempotent re-apply, `spec_read` round-trip,
+  preview frame, and export) end to end, and checks streams, frame count, and
+  audio/video duration parity with `ffprobe`.
 
 ## Plan
 
 | Step | What | Done when |
 |---|---|---|
-| M0 Fork | Fork, pinned toolchain, headless build, upstream's engine checks, smoke test | Checks pass; the smoke test exports |
-| M1 Declarative edit spec | The agent sends the whole edit as one document: tracks, clips, transitions, titles, looks and audio. Three tools handle it. `spec_validate` checks the spec. `spec_apply` diffs it against the project and commits the difference as one atomic batch. `spec_read` returns the project as a spec. The agent names things; the engine maps names to its ids. | Applying the same spec twice changes nothing the second time; errors point at the offending field |
+| M0 Fork (done) | Fork, pinned toolchain, headless build, upstream's engine checks, smoke test | Checks pass; the smoke test exports |
+| M1 Declarative edit spec (done) | The agent sends the whole edit as one document (`agentcut-spec`): tracks, clips, transitions, titles, looks/effect layers, sound layers and audio. Three methods/tools handle it over both JSON-RPC and MCP: `spec_validate` checks the spec, `spec_apply` diffs it against the project and commits the difference as one atomic transaction, and `spec_read` returns the project as a spec. Agent-chosen symbol names map to engine ids and persist in `Model::residual` (`agentcutSpecSymbols`). | Applying the same spec twice changes nothing the second time; errors point at the offending field |
 | M2 Eyes and ears | `cuts_filmstrip` shows the frames around each cut. `contact_sheet` shows the whole cut at a glance. `audio_report` gives loudness (LUFS), true peak, silences and clipping. `timeline_lint` finds gaps, flash frames, text outside the safe area, overlapping titles, transitions longer than their clips, and pops at cuts. | Every fault planted in a test project is found |
 | M3 Catalogue and licences | Effect manifests gain `[licence]` (SPDX, author, source, evidence, date checked), `family` and `semantics`. A catalogue test fails on a disallowed or unknown licence. Imports: GL Transitions (GLSL to WGSL, with generated probes, adapted shaders excluded), Kdenlive's CC0 luma wipes as one wipe with a luma parameter, and CC0 LUTs. An API method imports a `.cube` LUT. | Catalogue test and every new package's probes pass |
 | M4 Determinism and finish | Every random choice is seeded, so a spec re-renders identically. Draft and final presets. Loudness normalisation (default −14 LUFS, −1 dBTP) and ducking under speech. | Two renders hash the same; the loudness report meets the target |
@@ -113,7 +114,12 @@ agentcut doesn't build that.
 
 ## Upstream files changed
 
+- `src/Cargo.toml` / `src/Cargo.lock`: register the additive `agentcut-spec` workspace crate.
 - `src/crates/concat-media/src/audio.rs`: track `Feed::end` as `self.end.max(end)` in `mux()` so encoders with B-frames (such as NVENC `p5`) don't pull the video end timestamp backwards on trailing reordered B-frames and truncate the end of the audio stream; added B-frame mux regression test.
 - `src/crates/concat-media/src/encode.rs`: honour `hardware: false` for `VideoCodec::Hevc` on Linux and Windows (falling back to `libkvazaar` / `hevc_mf`, matching `VideoCodec::H264`) instead of always picking `hevc_nvenc` first.
+- `src/crates/concat-host/src/session.rs`: add `Session::commit_draft()` so declarative spec diffs commit as one atomic undo step (and record nothing on a no-op).
 - `src/crates/concat-host/tests/export.rs`: set `hardware: codec == VideoCodec::Hevc` in the `picture()` test helper to match `an_export_decodes_on_the_hardware_when_preferred`'s `hardware: true` probe at `160x90` (Kvazaar requires dimensions divisible by 8).
 - `src/crates/concat-text/src/lib.rs`: allow 1px anti-aliasing tolerance (`right - left <= rendered.block_width + 1`) in `a_box_smaller_than_the_words_grows_to_hold_them` for centred plates whose fractional width rounds down (seen with Liberation Sans on Arch/Omarchy).
+- `src/crates/concat-api/{Cargo.toml,src/message.rs,src/contract.rs,src/lib.rs}`: expose `spec.validate`, `spec.apply`, and `spec.read` (backed by `agentcut-spec`) and advertise `"spec"` in `version.capabilities`.
+- `src/crates/concat-server/src/json.rs`: update the `capabilities` list assertion for `"spec"`.
+- `src/crates/concat-mcp/src/{schema.rs,tools.rs}`: register `spec_validate`, `spec_apply`, and `spec_read` MCP tools and share `EditSpec` under `$defs`.
