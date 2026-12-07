@@ -112,6 +112,10 @@ def json_rpc(binary):
         if reply is None or "error" in reply:
             raise Failure(f"JSON-RPC {call['method']}: {json.dumps(reply)[:800]}")
     step("json-rpc version", started, json.dumps(replies[1]["result"]))
+    caps = replies[1]["result"].get("capabilities", [])
+    for cap in ("spec", "inspect"):
+        if cap not in caps:
+            raise Failure(f"JSON-RPC version missing capability `{cap}`: {caps}")
     ids = [package.get("id") for package in replies[2]["result"]]
     if TRANSITION not in ids:
         raise Failure(f"{TRANSITION} is not among the {len(ids)} transitions")
@@ -253,8 +257,22 @@ def main():
                     {
                         "id": "V1",
                         "items": [
-                            {"kind": "clip", "id": "shot_a", "media": "clip_a", "start": 0.0, "duration": 3.0},
-                            {"kind": "clip", "id": "shot_b", "media": "clip_b", "start": 3.0, "duration": 3.0},
+                            {
+                                "kind": "clip",
+                                "id": "shot_a",
+                                "media": "clip_a",
+                                "start": 0.0,
+                                "duration": 3.0,
+                                "audio": {"fadeOut": 0.02},
+                            },
+                            {
+                                "kind": "clip",
+                                "id": "shot_b",
+                                "media": "clip_b",
+                                "start": 3.0,
+                                "duration": 3.0,
+                                "audio": {"fadeIn": 0.02},
+                            },
                         ],
                     },
                     {
@@ -283,6 +301,47 @@ def main():
             mcp.tool("preview_frame", path=path, time=3.0, output=str(frame))
             if not frame.is_file() or frame.stat().st_size == 0:
                 raise Failure(f"no frame was written to {frame}")
+
+            strip_path = work / "cuts-filmstrip.png"
+            strip = mcp.tool(
+                "cuts_filmstrip",
+                note=lambda d: f"{d.get('totalCuts')} cut(s), {d.get('width')}x{d.get('height')}",
+                path=path,
+                output=str(strip_path),
+                tileHeight=120,
+            )
+            if not strip_path.is_file() or strip.get("totalCuts") != 1:
+                raise Failure(f"cuts_filmstrip unexpected: {strip}")
+
+            sheet_path = work / "contact-sheet.png"
+            sheet = mcp.tool(
+                "contact_sheet",
+                note=lambda d: f"{d.get('columns')}x{d.get('rows')} ({len(d.get('frames', []))} frames), {d.get('width')}x{d.get('height')}",
+                path=path,
+                output=str(sheet_path),
+                count=6,
+                columns=3,
+                tileWidth=240,
+            )
+            if not sheet_path.is_file() or len(sheet.get("frames", [])) != 6:
+                raise Failure(f"contact_sheet unexpected: {sheet}")
+
+            audio = mcp.tool(
+                "audio_report",
+                note=lambda d: f"{d.get('integratedLufs', 0):.1f} LUFS, peak {d.get('truePeakDbtp', 0):.2f} dBTP",
+                path=path,
+            )
+            if not audio.get("hasAudio") or audio.get("integratedLufs") is None:
+                raise Failure(f"audio_report unexpected: {audio}")
+
+            lint = mcp.tool(
+                "timeline_lint",
+                note=lambda d: f"ok={d.get('ok')} ({d.get('errorCount')} err, {d.get('warningCount')} warn)",
+                path=path,
+            )
+            if not lint.get("ok"):
+                raise Failure(f"smoke timeline_lint expected clean timeline: {lint}")
+
             out = work / "export.mp4"
             job = mcp.tool("export_start", path=path, output=str(out), codec="h264")
             exported = time.monotonic()

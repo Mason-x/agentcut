@@ -41,6 +41,12 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+pub use agentcut_inspect::{
+    AudioReport, AudioReportOptions, ClippingEvent, ContactSheetFrame, ContactSheetOptions,
+    ContactSheetResult, CutKind, CutRow, CutsFilmstripOptions, CutsFilmstripResult, FilmstripTile,
+    LintCode, LintIssue, LintItemRef, LintSeverity, NormalizedRect, SilenceSpan,
+    TimelineLintOptions, TimelineLintReport,
+};
 pub use agentcut_spec::{
     EditSpec, SpecApplyResult, SpecDiagnostic, SpecDiffSummary, SpecIdMap, SpecValidation,
 };
@@ -76,7 +82,7 @@ const DEFAULT_PRESET: &str = "medium";
 
 /// What every build of the API serves, before what is decided by the
 /// build or the embedder is added; see [`VersionInfo::capabilities`].
-const CAPABILITIES: &[&str] = &["events", "captions", "models", "speech", "spec"];
+const CAPABILITIES: &[&str] = &["events", "captions", "models", "speech", "spec", "inspect"];
 
 /// The JSON Schema of [`Request`]: one alternative per method, each the
 /// object its params are with `method` naming it, and every type a request
@@ -656,6 +662,30 @@ impl Api {
                 Ok(Reply::SpecApply(self.spec_apply(&path, &spec)?))
             }
             Request::SpecRead { path } => Ok(Reply::Spec(Box::new(self.spec_read(&path)?))),
+            Request::InspectCutsFilmstrip {
+                path,
+                output,
+                options,
+            } => Ok(Reply::CutsFilmstrip(self.inspect_cuts_filmstrip(
+                &path,
+                output.as_deref(),
+                &options,
+            )?)),
+            Request::InspectContactSheet {
+                path,
+                output,
+                options,
+            } => Ok(Reply::ContactSheet(self.inspect_contact_sheet(
+                &path,
+                output.as_deref(),
+                &options,
+            )?)),
+            Request::InspectAudioReport { path, options } => Ok(Reply::AudioReport(
+                self.inspect_audio_report(&path, &options)?,
+            )),
+            Request::InspectTimelineLint { path, options } => Ok(Reply::TimelineLint(
+                self.inspect_timeline_lint(&path, &options)?,
+            )),
         }
     }
 
@@ -904,6 +934,74 @@ impl Api {
     pub fn spec_read(&self, path: &str) -> Result<EditSpec, ApiError> {
         let doc = self.session(path)?.document();
         agentcut_spec::read_spec(&doc).map_err(spec_error_to_api)
+    }
+
+    /// [`Request::InspectCutsFilmstrip`]: renders a composite filmstrip of
+    /// frames around every visual cut on the active timeline.
+    pub fn inspect_cuts_filmstrip(
+        &self,
+        path: &str,
+        output: Option<&str>,
+        options: &CutsFilmstripOptions,
+    ) -> Result<CutsFilmstripResult, ApiError> {
+        if let Some(dest) = output {
+            self.writable(dest)?;
+        }
+        let session = self.session(path)?;
+        agentcut_inspect::cuts_filmstrip(
+            session,
+            &self.titles,
+            &self.monitor,
+            output.map(Path::new),
+            options,
+        )
+        .map_err(inspect_error_to_api)
+    }
+
+    /// [`Request::InspectContactSheet`]: renders an evenly spaced contact sheet
+    /// across the active timeline.
+    pub fn inspect_contact_sheet(
+        &self,
+        path: &str,
+        output: Option<&str>,
+        options: &ContactSheetOptions,
+    ) -> Result<ContactSheetResult, ApiError> {
+        if let Some(dest) = output {
+            self.writable(dest)?;
+        }
+        let session = self.session(path)?;
+        agentcut_inspect::contact_sheet(
+            session,
+            &self.titles,
+            &self.monitor,
+            output.map(Path::new),
+            options,
+        )
+        .map_err(inspect_error_to_api)
+    }
+
+    /// [`Request::InspectAudioReport`]: mixes active timeline audio and reports
+    /// LUFS, true peak, silences, and clipping.
+    pub fn inspect_audio_report(
+        &self,
+        path: &str,
+        options: &AudioReportOptions,
+    ) -> Result<AudioReport, ApiError> {
+        let session = self.session(path)?;
+        agentcut_inspect::audio_report(session, options).map_err(inspect_error_to_api)
+    }
+
+    /// [`Request::InspectTimelineLint`]: inspects the active timeline for gaps,
+    /// flash frames, unsafe/overlapping titles, overlong transitions, and cut
+    /// audio pops.
+    pub fn inspect_timeline_lint(
+        &self,
+        path: &str,
+        options: &TimelineLintOptions,
+    ) -> Result<TimelineLintReport, ApiError> {
+        let session = self.session(path)?;
+        agentcut_inspect::timeline_lint(session, &self.titles, options)
+            .map_err(inspect_error_to_api)
     }
 
     /// [`Request::TemplateInstantiate`].
@@ -2405,6 +2503,15 @@ fn spec_error_to_api(error: agentcut_spec::SpecError) -> ApiError {
     }
 }
 
+/// Maps an `agentcut_inspect::InspectError` into an [`ApiError`].
+fn inspect_error_to_api(error: agentcut_inspect::InspectError) -> ApiError {
+    match error {
+        agentcut_inspect::InspectError::Invalid(msg) => ApiError::invalid(msg),
+        agentcut_inspect::InspectError::Refused(msg) => refused(msg),
+        agentcut_inspect::InspectError::Failed(msg) => ApiError::failed(msg),
+    }
+}
+
 /// Writes RGBA pixels as a PNG, creating the folder above the file.
 fn write_png(output: &Path, width: u32, height: u32, pixels: &[u8]) -> Result<(), ApiError> {
     let could_not = |error: &dyn std::fmt::Display| {
@@ -2559,7 +2666,7 @@ mod tests {
         assert_eq!(base.api_version, API_VERSION);
         assert_eq!(
             base.capabilities,
-            ["events", "captions", "models", "speech", "spec"].map(str::to_owned)
+            ["events", "captions", "models", "speech", "spec", "inspect"].map(str::to_owned)
         );
         assert!(!base.capabilities.iter().any(|name| name == "gpu"));
 
@@ -2575,6 +2682,7 @@ mod tests {
                 "models",
                 "speech",
                 "spec",
+                "inspect",
                 "json-rpc",
                 "unix-socket"
             ]),

@@ -79,6 +79,10 @@ pub enum Action {
     Mask,
     /// `preview.frame`, as an image.
     PreviewFrame,
+    /// `inspect.cutsFilmstrip`, returning an MCP image + cut metadata when inline.
+    CutsFilmstrip,
+    /// `inspect.contactSheet`, returning an MCP image + grid metadata when inline.
+    ContactSheet,
 }
 
 /// How a reply is shown to the agent.
@@ -547,6 +551,40 @@ pub fn catalogue() -> Vec<Tool> {
             Raw,
         )
         .reading(),
+        Tool {
+            name: "cuts_filmstrip",
+            title: "Cuts filmstrip",
+            description: "Renders a composite strip of composited frames before and after every visual cut on an open project's active timeline (`path`), with a vertical marker between `-1f` and `+0f` and timestamp labels. Returns an inline image plus structured cut metadata (`cuts`, frame offsets, track/item ids), or writes a `.png` to `output` when given.",
+            read_only: false,
+            destructive: true,
+            idempotent: true,
+            action: Action::CutsFilmstrip,
+        },
+        Tool {
+            name: "contact_sheet",
+            title: "Contact sheet",
+            description: "Renders an evenly spaced overview grid of composited frames across an open project's active timeline (`path`, optional `from`/`to`, `count`, `columns`, `tileWidth`). Returns an inline image plus grid/timestamp metadata, or writes a `.png` to `output` when given.",
+            read_only: false,
+            destructive: true,
+            idempotent: true,
+            action: Action::ContactSheet,
+        },
+        method(
+            "audio_report",
+            "Audio loudness and fault report",
+            "Mixes an open project's active timeline audio through the engine's exact export audio pipeline and reports ITU-R BS.1770-4 integrated/momentary/short-term loudness (LUFS), loudness range (LU), 4x oversampled true peak (dBTP), sample peak (dBFS), silence spans, and clipping bursts.",
+            "inspect.audioReport",
+            Raw,
+        )
+        .reading(),
+        method(
+            "timeline_lint",
+            "Lint the timeline",
+            "Inspects an open project's active timeline (`path`) for edit and quality faults: visual gaps (`gap`), ultra-short flash frames (`flash_frame`), title text outside the title-safe area or off-frame (`text_outside_safe_area`), spatially overlapping titles (`overlapping_titles`), transitions longer than or overhanging their clips (`transition_longer_than_clip`), and waveform pops/clicks at audio cuts (`audio_pop_at_cut`).",
+            "inspect.timelineLint",
+            Raw,
+        )
+        .reading(),
     ]
 }
 
@@ -691,6 +729,8 @@ fn input_schema(schemas: &Schemas, tool: &Tool) -> Option<Value> {
             Some(schema)
         }
         Action::PreviewFrame => schemas.method("preview.frame"),
+        Action::CutsFilmstrip => schemas.method("inspect.cutsFilmstrip"),
+        Action::ContactSheet => schemas.method("inspect.contactSheet"),
         Action::Mask => {
             let update = schemas.command("updateClip")?;
             let mut masks = update
@@ -801,6 +841,8 @@ fn run(tool: &Tool, arguments: Value, context: Context<'_>) -> Result<Outcome, A
         }
         Action::ExportWait => export_wait(arguments, backend, context.cancelled, context.progress),
         Action::PreviewFrame => preview(arguments, backend),
+        Action::CutsFilmstrip => inspect_image("inspect.cutsFilmstrip", arguments, backend),
+        Action::ContactSheet => inspect_image("inspect.contactSheet", arguments, backend),
         Action::Mask => {
             let result = backend.call(mask(arguments)?)?;
             Ok(Outcome::json(summary::view(&result)))
@@ -1024,6 +1066,33 @@ fn preview(mut arguments: Value, backend: &mut dyn Backend) -> Result<Outcome, A
     })
 }
 
+/// `cuts_filmstrip` and `contact_sheet`: returns an inline MCP image block
+/// alongside the stripped JSON metadata when inline, or plain JSON when
+/// written to disk (or when a filmstrip has zero cuts).
+fn inspect_image(
+    method: &str,
+    arguments: Value,
+    backend: &mut dyn Backend,
+) -> Result<Outcome, ApiError> {
+    let mut result = backend.call(request(method, arguments)?)?;
+    let png = result
+        .as_object_mut()
+        .and_then(|obj| obj.remove("png"))
+        .and_then(|v| v.as_str().map(str::to_owned));
+    let Some(png) = png else {
+        return Ok(Outcome::json(result));
+    };
+    let text = serde_json::to_string_pretty(&result).unwrap_or_else(|_| result.to_string());
+    Ok(Outcome {
+        content: vec![
+            json!({ "type": "image", "data": png, "mimeType": "image/png" }),
+            json!({ "type": "text", "text": text }),
+        ],
+        structured: result.is_object().then_some(result),
+        is_error: false,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1187,6 +1256,22 @@ mod tests {
                 json!({ "path": "/tmp/Cut", "spec": { "version": 1, "tracks": [{ "id": "V1", "items": [] }] } }),
             ),
             ("spec_read", json!({ "path": "/tmp/Cut" })),
+            (
+                "cuts_filmstrip",
+                json!({ "path": "/tmp/Cut", "before": 2, "after": 2, "tileHeight": 120 }),
+            ),
+            (
+                "contact_sheet",
+                json!({ "path": "/tmp/Cut", "count": 9, "columns": 3, "tileWidth": 240 }),
+            ),
+            (
+                "audio_report",
+                json!({ "path": "/tmp/Cut", "silenceThresholdDb": -50.0, "minSilenceDuration": 0.5 }),
+            ),
+            (
+                "timeline_lint",
+                json!({ "path": "/tmp/Cut", "flashFrameMaxFrames": 3, "safeMarginX": 0.05, "safeMarginY": 0.05 }),
+            ),
         ]
     }
 
@@ -1241,6 +1326,8 @@ mod tests {
                     request("export.status", sample)
                 }
                 Action::PreviewFrame => request("preview.frame", sample.clone()),
+                Action::CutsFilmstrip => request("inspect.cutsFilmstrip", sample.clone()),
+                Action::ContactSheet => request("inspect.contactSheet", sample.clone()),
                 Action::Mask => mask(sample.clone()),
             };
             let built = built.unwrap_or_else(|error| panic!("{name}: {error}"));

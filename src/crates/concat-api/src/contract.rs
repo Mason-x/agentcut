@@ -8,6 +8,7 @@
 //! it, so the reference cannot drift from the build it describes.
 
 use crate::message::EditorView;
+use agentcut_inspect::{AudioReport, ContactSheetResult, CutsFilmstripResult, TimelineLintReport};
 use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
 use concat_host::{ProjectInfo, media::MediaSummary, templates::TemplateInfo};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
@@ -109,6 +110,10 @@ fn reply_schema(method: &str, generator: &mut SchemaGenerator) -> Option<Value> 
         "spec.validate" => of::<SpecValidation>(generator),
         "spec.apply" => of::<SpecApplyResult>(generator),
         "spec.read" => of::<EditSpec>(generator),
+        "inspect.cutsFilmstrip" => of::<CutsFilmstripResult>(generator),
+        "inspect.contactSheet" => of::<ContactSheetResult>(generator),
+        "inspect.audioReport" => of::<AudioReport>(generator),
+        "inspect.timelineLint" => of::<TimelineLintReport>(generator),
         _ => return None,
     })
 }

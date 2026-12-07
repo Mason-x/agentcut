@@ -27,6 +27,10 @@
 //! refusals.
 
 use crate::wire::{Command, ShapeStyle, VideoSettings};
+use agentcut_inspect::{
+    AudioReport, AudioReportOptions, ContactSheetOptions, ContactSheetResult, CutsFilmstripOptions,
+    CutsFilmstripResult, TimelineLintOptions, TimelineLintReport,
+};
 use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
 use concat_host::export::Progress;
 use concat_host::media::MediaSummary;
@@ -503,6 +507,57 @@ pub enum Request {
         /// The project folder.
         path: String,
     },
+
+    /// Renders a composite filmstrip of frames before and after every visual
+    /// cut on an open project's active timeline. Written as a PNG to `output`
+    /// when given, or returned inline as base64 PNG otherwise.
+    #[serde(rename = "inspect.cutsFilmstrip")]
+    InspectCutsFilmstrip {
+        /// The project folder.
+        path: String,
+        /// Optional `.png` file path to write; inline base64 PNG when absent.
+        #[serde(default)]
+        output: Option<String>,
+        /// Sampling and layout options.
+        #[serde(flatten)]
+        options: CutsFilmstripOptions,
+    },
+    /// Renders an evenly spaced contact sheet grid across an open project's
+    /// active timeline. Written as a PNG to `output` when given, or returned
+    /// inline as base64 PNG otherwise.
+    #[serde(rename = "inspect.contactSheet")]
+    InspectContactSheet {
+        /// The project folder.
+        path: String,
+        /// Optional `.png` file path to write; inline base64 PNG when absent.
+        #[serde(default)]
+        output: Option<String>,
+        /// Sampling and grid layout options.
+        #[serde(flatten)]
+        options: ContactSheetOptions,
+    },
+    /// Mixes an open project's active timeline audio and reports ITU-R
+    /// BS.1770-4 loudness (LUFS), 4× oversampled true peak (dBTP), silence
+    /// spans, and clipping bursts.
+    #[serde(rename = "inspect.audioReport")]
+    InspectAudioReport {
+        /// The project folder.
+        path: String,
+        /// Window and detection thresholds.
+        #[serde(flatten)]
+        options: AudioReportOptions,
+    },
+    /// Inspects an open project's active timeline for visual gaps, flash
+    /// frames, text outside the title-safe area, overlapping titles,
+    /// transitions longer than their clips, and audible pops at audio cuts.
+    #[serde(rename = "inspect.timelineLint")]
+    InspectTimelineLint {
+        /// The project folder.
+        path: String,
+        /// Lint thresholds and options.
+        #[serde(flatten)]
+        options: TimelineLintOptions,
+    },
 }
 
 /// One template slot and the file that takes it.
@@ -655,6 +710,14 @@ pub enum Reply {
     SpecApply(SpecApplyResult),
     /// [`Request::SpecRead`].
     Spec(Box<EditSpec>),
+    /// [`Request::InspectCutsFilmstrip`].
+    CutsFilmstrip(CutsFilmstripResult),
+    /// [`Request::InspectContactSheet`].
+    ContactSheet(ContactSheetResult),
+    /// [`Request::InspectAudioReport`].
+    AudioReport(AudioReport),
+    /// [`Request::InspectTimelineLint`].
+    TimelineLint(TimelineLintReport),
 }
 
 /// One title's or shape's painted block, in fractions of the frame, before
