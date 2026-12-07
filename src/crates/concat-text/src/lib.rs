@@ -2642,8 +2642,11 @@ mod tests {
         assert!(rendered.block_width > 6, "{}", rendered.block_width);
         assert!(rendered.block_height > 4, "{}", rendered.block_height);
         let (left, right) = painted_span(&rendered.png);
+        // `block_width` is `outer_w.round()`, while an anti-aliased centred
+        // plate of fractional width `2k + ε` (0 < ε < 0.5) touches one
+        // partial-coverage column on each side (`right - left == 2k + 1`).
         assert!(
-            right - left <= rendered.block_width,
+            right - left <= rendered.block_width + 1,
             "nothing paints outside the box: {left}..{right} in {}",
             rendered.block_width
         );

@@ -96,7 +96,10 @@ fn picture(path: &Path, rate: FrameRate, seconds: u32, codec: VideoCodec) {
         bitrate_kbps: 0,
         ten_bit: false,
         color_range: concat_media::ColorRange::Limited,
-        hardware: false,
+        // 160x90 is not a multiple of 8, so CPU HEVC (Kvazaar) cannot encode
+        // it; `an_export_decodes_on_the_hardware_when_preferred` probes HEVC
+        // with `hardware: true` for this exact reason.
+        hardware: codec == VideoCodec::Hevc,
         threads: 0,
         software_only: false,
     };

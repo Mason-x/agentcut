@@ -1528,7 +1528,7 @@ struct Feed<'a> {
     path: &'a Path,
     next: Option<ffmpeg::Packet>,
     done: bool,
-    /// When the packet last written stops showing, in seconds.
+    /// When the latest packet written stops showing, in seconds.
     end: Rational,
 }
 
@@ -1597,7 +1597,7 @@ impl<'a> Feed<'a> {
         if let Some(ticks) = packet.pts().or(packet.dts())
             && let Some(end) = ffi::seconds(ticks + packet.duration(), self.from)
         {
-            self.end = end;
+            self.end = self.end.max(end);
         }
         packet.set_stream(self.stream);
         packet.rescale_ts(self.from, self.to);
@@ -1937,6 +1937,124 @@ mod tests {
             counts[1] > 150,
             "the sound is there too, not {} packets",
             counts[1]
+        );
+    }
+
+    /// Encoders that emit B-frames (such as NVENC) deliver packets in decode
+    /// order, where the last packets are B-frames shown before an earlier
+    /// reference frame. Tracking the stream's end as the maximum presentation
+    /// end keeps the trailing sound instead of cutting it off at the last
+    /// decoded packet's timestamp.
+    #[test]
+    fn the_mux_keeps_the_whole_sound_when_the_picture_has_b_frames() {
+        use ffmpeg::format::Pixel;
+        use ffmpeg::frame::Video;
+
+        ffi::init();
+        let dir = std::env::temp_dir().join(format!("concat-mux-bframes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("scratch dir");
+        let video = dir.join("picture.mp4");
+        let audio = dir.join("sound.m4a");
+        let output = dir.join("joined.mp4");
+
+        // Two seconds at 30 fps (60 frames) with B-frames enabled.
+        let frames: i64 = 60;
+        let codec = encoder::find_by_name("mpeg4").expect("mpeg4 encoder");
+        let mut video_out = ffmpeg::format::output(&video).expect("creates video");
+        let tb = ffmpeg::Rational::new(1, 30);
+        let mut context = ffmpeg::codec::context::Context::new_with_codec(codec)
+            .encoder()
+            .video()
+            .expect("video encoder");
+        context.set_width(64);
+        context.set_height(64);
+        context.set_format(Pixel::YUV420P);
+        context.set_time_base(tb);
+        context.set_frame_rate(Some(ffmpeg::Rational::new(30, 1)));
+        context.set_gop(12);
+        context.set_max_b_frames(2);
+        context.set_flags(ffmpeg::codec::Flags::GLOBAL_HEADER);
+        let mut enc = context.open_as(codec).expect("opens mpeg4");
+        {
+            let mut stream = video_out.add_stream(codec).expect("adds stream");
+            stream.copy_parameters_from_context(&enc);
+            stream.set_time_base(tb);
+        }
+        video_out.write_header().expect("writes header");
+        let out_tb = video_out.stream(0).expect("stream").time_base();
+        let drain = |enc: &mut encoder::video::Video, out: &mut ffmpeg::format::context::Output| {
+            loop {
+                let mut packet = ffmpeg::Packet::empty();
+                match enc.receive_packet(&mut packet) {
+                    Ok(()) => {
+                        packet.set_stream(0);
+                        packet.rescale_ts(tb, out_tb);
+                        packet.write_interleaved(out).expect("writes packet");
+                    }
+                    Err(_) => return,
+                }
+            }
+        };
+        for i in 0..frames {
+            let mut frame = Video::new(Pixel::YUV420P, 64, 64);
+            frame.data_mut(0).fill(((i * 4) % 256) as u8);
+            frame.data_mut(1).fill(128);
+            frame.data_mut(2).fill(128);
+            frame.set_pts(Some(i));
+            enc.send_frame(&frame).expect("sends frame");
+            drain(&mut enc, &mut video_out);
+        }
+        enc.send_eof().expect("flushes");
+        drain(&mut enc, &mut video_out);
+        video_out.write_trailer().expect("writes trailer");
+        drop(video_out);
+
+        // Confirm the test fixture actually ends on an out-of-order B-frame.
+        {
+            let mut input = ffmpeg::format::input(&video).expect("opens video");
+            let mut max_pts = i64::MIN;
+            let mut last_pts = i64::MIN;
+            for item in input.packets() {
+                let (_, pkt) = item.expect("reads");
+                if let Some(pts) = pkt.pts() {
+                    max_pts = max_pts.max(pts);
+                    last_pts = pts;
+                }
+            }
+            assert!(
+                last_pts < max_pts,
+                "fixture must end on a reordered B-frame: last={last_pts}, max={max_pts}"
+            );
+        }
+
+        silent_aac(&audio, 2.0);
+        let expected_audio_packets = {
+            let mut input = ffmpeg::format::input(&audio).expect("opens audio");
+            let audio_tb = input
+                .streams()
+                .best(ffmpeg::media::Type::Audio)
+                .expect("audio")
+                .time_base();
+            input
+                .packets()
+                .filter_map(|item| {
+                    let (_, pkt) = item.ok()?;
+                    let pts = pkt.pts().or(pkt.dts())?;
+                    let shown = ffi::seconds(pts, audio_tb)?;
+                    (shown < Rational::new(2, 1)).then_some(())
+                })
+                .count()
+        };
+
+        mux(&video, &audio, &output).expect("muxes");
+        let counts = packets_of(&output);
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert_eq!(counts[0], frames as usize, "every picture packet is kept");
+        assert_eq!(
+            counts[1], expected_audio_packets,
+            "trailing sound was truncated at a B-frame timestamp"
         );
     }
 

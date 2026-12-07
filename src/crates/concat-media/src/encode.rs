@@ -220,14 +220,16 @@ impl VideoCodec {
             // Kvazaar last: the CPU's HEVC where no chip and no Media
             // Foundation encoder takes it, and where a chip that stalled
             // part way through hands the export on.
-            VideoCodec::Hevc if windows => &[
+            VideoCodec::Hevc if hardware && windows => &[
                 "hevc_nvenc",
                 "hevc_qsv",
                 "hevc_amf",
                 "hevc_mf",
                 "libkvazaar",
             ],
-            VideoCodec::Hevc => &["hevc_nvenc", "hevc_qsv", "hevc_amf", "libkvazaar"],
+            VideoCodec::Hevc if windows => &["hevc_mf", "libkvazaar"],
+            VideoCodec::Hevc if hardware => &["hevc_nvenc", "hevc_qsv", "hevc_amf", "libkvazaar"],
+            VideoCodec::Hevc => &["libkvazaar"],
             VideoCodec::Av1 if macos => &["libsvtav1", "libaom-av1"],
             VideoCodec::Av1 if hardware => {
                 &["av1_nvenc", "av1_qsv", "av1_amf", "libsvtav1", "libaom-av1"]
