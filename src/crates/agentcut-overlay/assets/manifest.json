@@ -1,0 +1,1765 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "noto.fire",
+      "name": "Noto Fire",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "flame",
+        "hot",
+        "trending",
+        "energy"
+      ],
+      "asset": "noto/fire.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 65,
+      "duration": 1.083333,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f525/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.sparkles",
+      "name": "Noto Sparkles",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "magic",
+        "highlight",
+        "shine",
+        "new"
+      ],
+      "asset": "noto/sparkles.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 122,
+      "duration": 2.033333,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/2728/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.party-popper",
+      "name": "Noto Party Popper",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "celebration",
+        "confetti",
+        "win"
+      ],
+      "asset": "noto/party-popper.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 92,
+      "duration": 1.533333,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f389/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.rocket",
+      "name": "Noto Rocket",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "launch",
+        "growth",
+        "speed",
+        "tech"
+      ],
+      "asset": "noto/rocket.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 40,
+      "duration": 0.666667,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f680/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.clapping-hands",
+      "name": "Noto Clapping Hands",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "applause",
+        "praise",
+        "congrats"
+      ],
+      "asset": "noto/clapping-hands.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 44,
+      "duration": 0.733333,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f44f/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.thumbs-up",
+      "name": "Noto Thumbs Up",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "approve",
+        "like",
+        "yes",
+        "positive"
+      ],
+      "asset": "noto/thumbs-up.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 72,
+      "duration": 1.2,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f44d/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.light-bulb",
+      "name": "Noto Light Bulb",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "idea",
+        "tip",
+        "insight",
+        "eureka"
+      ],
+      "asset": "noto/light-bulb.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 144,
+      "duration": 2.4,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f4a1/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.warning",
+      "name": "Noto Warning",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "alert",
+        "caution",
+        "important"
+      ],
+      "asset": "noto/warning.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 96,
+      "duration": 1.6,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/26a0_fe0f/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.check-mark",
+      "name": "Noto Check Mark",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "done",
+        "verified",
+        "success",
+        "ok"
+      ],
+      "asset": "noto/check-mark.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 100,
+      "duration": 1.666667,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/2705/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.thinking-face",
+      "name": "Noto Thinking Face",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "question",
+        "wonder",
+        "hmm"
+      ],
+      "asset": "noto/thinking-face.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 120,
+      "duration": 2.0,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f914/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.star-struck",
+      "name": "Noto Star Struck",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "wow",
+        "amazed",
+        "excited"
+      ],
+      "asset": "noto/star-struck.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 120,
+      "duration": 2.0,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f929/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.hundred-points",
+      "name": "Noto Hundred Points",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "100",
+        "perfect",
+        "score"
+      ],
+      "asset": "noto/hundred-points.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 135,
+      "duration": 2.25,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f4af/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.alarm-clock",
+      "name": "Noto Alarm Clock",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "time",
+        "urgent",
+        "deadline",
+        "timer"
+      ],
+      "asset": "noto/alarm-clock.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 34,
+      "duration": 0.566667,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/23f0/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.direct-hit",
+      "name": "Noto Direct Hit",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "target",
+        "goal",
+        "bullseye",
+        "focus"
+      ],
+      "asset": "noto/direct-hit.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 140,
+      "duration": 2.333333,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f3af/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.high-voltage",
+      "name": "Noto High Voltage",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "bolt",
+        "fast",
+        "power",
+        "electric"
+      ],
+      "asset": "noto/high-voltage.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 83,
+      "duration": 1.383333,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/26a1/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "noto.glowing-star",
+      "name": "Noto Glowing Star",
+      "kind": "lottie",
+      "collection": "noto",
+      "tags": [
+        "emoji",
+        "star",
+        "featured",
+        "top",
+        "rating"
+      ],
+      "asset": "noto/glowing-star.json",
+      "width": 1024,
+      "height": 1024,
+      "fps": 60.0,
+      "frames": 107,
+      "duration": 1.783333,
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "author": "Google",
+        "source": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f31f/lottie.json",
+        "evidence": "CC BY 4.0 — Google Noto Emoji Animation (https://googlefonts.github.io/noto-emoji-animation/)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "fluent.high-voltage",
+      "name": "Fluent High Voltage",
+      "kind": "apng",
+      "collection": "fluent",
+      "tags": [
+        "emoji",
+        "bolt",
+        "fast",
+        "power",
+        "fluent"
+      ],
+      "asset": "fluent/high-voltage.apng",
+      "width": 256,
+      "height": 256,
+      "fps": 23.81,
+      "frames": 72,
+      "duration": 3.024,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Microsoft Corporation",
+        "source": "https://github.com/microsoft/fluentui-emoji-animated/blob/main/assets/High%20voltage/animated/high_voltage_animated.png",
+        "evidence": "MIT LICENSE in https://github.com/microsoft/fluentui-emoji-animated",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "fluent.fire",
+      "name": "Fluent Fire",
+      "kind": "apng",
+      "collection": "fluent",
+      "tags": [
+        "emoji",
+        "flame",
+        "hot",
+        "trending",
+        "fluent"
+      ],
+      "asset": "fluent/fire.apng",
+      "width": 256,
+      "height": 256,
+      "fps": 23.81,
+      "frames": 48,
+      "duration": 2.016,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Microsoft Corporation",
+        "source": "https://github.com/microsoft/fluentui-emoji-animated/blob/main/assets/Fire/animated/fire_animated.png",
+        "evidence": "MIT LICENSE in https://github.com/microsoft/fluentui-emoji-animated",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "fluent.alarm-clock",
+      "name": "Fluent Alarm Clock",
+      "kind": "apng",
+      "collection": "fluent",
+      "tags": [
+        "emoji",
+        "time",
+        "urgent",
+        "timer",
+        "fluent"
+      ],
+      "asset": "fluent/alarm-clock.apng",
+      "width": 256,
+      "height": 256,
+      "fps": 23.81,
+      "frames": 37,
+      "duration": 1.554,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Microsoft Corporation",
+        "source": "https://github.com/microsoft/fluentui-emoji-animated/blob/main/assets/Alarm%20clock/animated/alarm_clock_animated.png",
+        "evidence": "MIT LICENSE in https://github.com/microsoft/fluentui-emoji-animated",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "fluent.star",
+      "name": "Fluent Star",
+      "kind": "apng",
+      "collection": "fluent",
+      "tags": [
+        "emoji",
+        "rating",
+        "highlight",
+        "shine",
+        "fluent"
+      ],
+      "asset": "fluent/star.apng",
+      "width": 256,
+      "height": 256,
+      "fps": 23.81,
+      "frames": 72,
+      "duration": 3.024,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Microsoft Corporation",
+        "source": "https://github.com/microsoft/fluentui-emoji-animated/blob/main/assets/Star/animated/star_animated.png",
+        "evidence": "MIT LICENSE in https://github.com/microsoft/fluentui-emoji-animated",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.sparkles",
+      "name": "Lucide Sparkles",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "magic",
+        "highlight",
+        "ai"
+      ],
+      "asset": "iconify/lucide.json#sparkles",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.flame",
+      "name": "Lucide Flame",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "fire",
+        "hot",
+        "trending"
+      ],
+      "asset": "iconify/lucide.json#flame",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.zap",
+      "name": "Lucide Zap",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "bolt",
+        "fast",
+        "power"
+      ],
+      "asset": "iconify/lucide.json#zap",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.circle-check",
+      "name": "Lucide Circle Check",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "done",
+        "verified",
+        "success"
+      ],
+      "asset": "iconify/lucide.json#circle-check",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.triangle-alert",
+      "name": "Lucide Triangle Alert",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "warning",
+        "caution",
+        "alert"
+      ],
+      "asset": "iconify/lucide.json#triangle-alert",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.info",
+      "name": "Lucide Info",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "note",
+        "help",
+        "details"
+      ],
+      "asset": "iconify/lucide.json#info",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.play",
+      "name": "Lucide Play",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "video",
+        "start",
+        "media"
+      ],
+      "asset": "iconify/lucide.json#play",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.pause",
+      "name": "Lucide Pause",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "stop",
+        "media"
+      ],
+      "asset": "iconify/lucide.json#pause",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.volume-2",
+      "name": "Lucide Volume 2",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "audio",
+        "sound",
+        "speaker"
+      ],
+      "asset": "iconify/lucide.json#volume-2",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.mic",
+      "name": "Lucide Mic",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "voice",
+        "speech",
+        "podcast"
+      ],
+      "asset": "iconify/lucide.json#mic",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.camera",
+      "name": "Lucide Camera",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "photo",
+        "video",
+        "lens"
+      ],
+      "asset": "iconify/lucide.json#camera",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.clock",
+      "name": "Lucide Clock",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "time",
+        "duration",
+        "timer"
+      ],
+      "asset": "iconify/lucide.json#clock",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.arrow-right",
+      "name": "Lucide Arrow Right",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "next",
+        "direction",
+        "pointer"
+      ],
+      "asset": "iconify/lucide.json#arrow-right",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.arrow-up-right",
+      "name": "Lucide Arrow Up Right",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "growth",
+        "trend",
+        "link"
+      ],
+      "asset": "iconify/lucide.json#arrow-up-right",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.trending-up",
+      "name": "Lucide Trending Up",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "chart",
+        "growth",
+        "finance"
+      ],
+      "asset": "iconify/lucide.json#trending-up",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.bar-chart-3",
+      "name": "Lucide Bar Chart 3",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "stats",
+        "data",
+        "analytics"
+      ],
+      "asset": "iconify/lucide.json#bar-chart-3",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.globe",
+      "name": "Lucide Globe",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "world",
+        "web",
+        "global"
+      ],
+      "asset": "iconify/lucide.json#globe",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.lock",
+      "name": "Lucide Lock",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "security",
+        "private",
+        "safe"
+      ],
+      "asset": "iconify/lucide.json#lock",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.shield-check",
+      "name": "Lucide Shield Check",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "trust",
+        "verified",
+        "security"
+      ],
+      "asset": "iconify/lucide.json#shield-check",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.star",
+      "name": "Lucide Star",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "rating",
+        "favorite",
+        "featured"
+      ],
+      "asset": "iconify/lucide.json#star",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.heart",
+      "name": "Lucide Heart",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "like",
+        "love",
+        "favorite"
+      ],
+      "asset": "iconify/lucide.json#heart",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.rocket",
+      "name": "Lucide Rocket",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "launch",
+        "speed",
+        "startup"
+      ],
+      "asset": "iconify/lucide.json#rocket",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.lightbulb",
+      "name": "Lucide Lightbulb",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "idea",
+        "tip",
+        "insight"
+      ],
+      "asset": "iconify/lucide.json#lightbulb",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "lucide.target",
+      "name": "Lucide Target",
+      "kind": "svg",
+      "collection": "lucide",
+      "tags": [
+        "icon",
+        "lucide",
+        "goal",
+        "focus",
+        "bullseye"
+      ],
+      "asset": "iconify/lucide.json#target",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "ISC",
+        "author": "Lucide Contributors",
+        "source": "https://github.com/lucide-icons/lucide",
+        "evidence": "ISC LICENSE in lucide-icons/lucide (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.arrow-big-right-filled",
+      "name": "Tabler Arrow Big Right Filled",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "pointer",
+        "direction",
+        "callout"
+      ],
+      "asset": "iconify/tabler.json#arrow-big-right-filled",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.arrow-big-down-filled",
+      "name": "Tabler Arrow Big Down Filled",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "pointer",
+        "direction",
+        "callout"
+      ],
+      "asset": "iconify/tabler.json#arrow-big-down-filled",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.rosette-discount-check",
+      "name": "Tabler Rosette Discount Check",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "verified",
+        "badge",
+        "trust"
+      ],
+      "asset": "iconify/tabler.json#rosette-discount-check",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.bolt",
+      "name": "Tabler Bolt",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "fast",
+        "power",
+        "energy"
+      ],
+      "asset": "iconify/tabler.json#bolt",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.bulb",
+      "name": "Tabler Bulb",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "idea",
+        "tip",
+        "insight"
+      ],
+      "asset": "iconify/tabler.json#bulb",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.chart-line",
+      "name": "Tabler Chart Line",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "growth",
+        "analytics",
+        "trend"
+      ],
+      "asset": "iconify/tabler.json#chart-line",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.circle-check",
+      "name": "Tabler Circle Check",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "done",
+        "ok",
+        "success"
+      ],
+      "asset": "iconify/tabler.json#circle-check",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.clock-hour-4",
+      "name": "Tabler Clock Hour 4",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "time",
+        "schedule"
+      ],
+      "asset": "iconify/tabler.json#clock-hour-4",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.crown",
+      "name": "Tabler Crown",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "top",
+        "winner",
+        "premium"
+      ],
+      "asset": "iconify/tabler.json#crown",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.eye",
+      "name": "Tabler Eye",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "view",
+        "watch",
+        "focus"
+      ],
+      "asset": "iconify/tabler.json#eye",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.flame",
+      "name": "Tabler Flame",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "fire",
+        "hot",
+        "trending"
+      ],
+      "asset": "iconify/tabler.json#flame",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.map-pin",
+      "name": "Tabler Map Pin",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "location",
+        "place",
+        "geo"
+      ],
+      "asset": "iconify/tabler.json#map-pin",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.speakerphone",
+      "name": "Tabler Speakerphone",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "announce",
+        "news",
+        "promo"
+      ],
+      "asset": "iconify/tabler.json#speakerphone",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.sparkles",
+      "name": "Tabler Sparkles",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "magic",
+        "shine",
+        "highlight"
+      ],
+      "asset": "iconify/tabler.json#sparkles",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.thumb-up",
+      "name": "Tabler Thumb Up",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "like",
+        "approve",
+        "good"
+      ],
+      "asset": "iconify/tabler.json#thumb-up",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "tabler.trophy",
+      "name": "Tabler Trophy",
+      "kind": "svg",
+      "collection": "tabler",
+      "tags": [
+        "icon",
+        "tabler",
+        "award",
+        "win",
+        "first"
+      ],
+      "asset": "iconify/tabler.json#trophy",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "MIT",
+        "author": "Paweł Kuna (Tabler Icons)",
+        "source": "https://github.com/tabler/tabler-icons",
+        "evidence": "MIT LICENSE in tabler/tabler-icons (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.check-decagram",
+      "name": "Mdi Check Decagram",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "verified",
+        "badge",
+        "approved"
+      ],
+      "asset": "iconify/mdi.json#check-decagram",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.fire",
+      "name": "Mdi Fire",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "flame",
+        "hot",
+        "trending"
+      ],
+      "asset": "iconify/mdi.json#fire",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.flash",
+      "name": "Mdi Flash",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "bolt",
+        "fast",
+        "electric"
+      ],
+      "asset": "iconify/mdi.json#flash",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.rocket-launch",
+      "name": "Mdi Rocket Launch",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "launch",
+        "growth",
+        "startup"
+      ],
+      "asset": "iconify/mdi.json#rocket-launch",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.lightbulb-on",
+      "name": "Mdi Lightbulb On",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "idea",
+        "tip",
+        "bright"
+      ],
+      "asset": "iconify/mdi.json#lightbulb-on",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.alert-circle",
+      "name": "Mdi Alert Circle",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "warning",
+        "error",
+        "attention"
+      ],
+      "asset": "iconify/mdi.json#alert-circle",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.star-four-points",
+      "name": "Mdi Star Four Points",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "sparkle",
+        "magic",
+        "shine"
+      ],
+      "asset": "iconify/mdi.json#star-four-points",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    },
+    {
+      "id": "mdi.chart-areaspline",
+      "name": "Mdi Chart Areaspline",
+      "kind": "svg",
+      "collection": "mdi",
+      "tags": [
+        "icon",
+        "mdi",
+        "chart",
+        "trend",
+        "data"
+      ],
+      "asset": "iconify/mdi.json#chart-areaspline",
+      "width": 24,
+      "height": 24,
+      "fps": null,
+      "frames": 1,
+      "duration": null,
+      "licence": {
+        "spdx": "Apache-2.0",
+        "author": "Pictogrammers (Material Design Icons)",
+        "source": "https://github.com/Templarian/MaterialDesign",
+        "evidence": "Apache-2.0 LICENSE in Templarian/MaterialDesign (via iconify/icon-sets)",
+        "checked": "2026-12-07"
+      }
+    }
+  ]
+}
