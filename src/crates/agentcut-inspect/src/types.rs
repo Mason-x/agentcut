@@ -208,6 +208,9 @@ pub struct ContactSheetFrame {
     pub time: f64,
     /// Timeline frame index.
     pub frame: i64,
+    /// 64-bit perceptual difference hash (16 hex chars) for visual similarity checks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dhash: Option<String>,
 }
 
 /// Result of [`crate::contact_sheet`].
@@ -399,6 +402,15 @@ pub struct TimelineLintOptions {
     /// distinguish a discontinuity pop from normal loud audio; `4.0` when absent.
     #[serde(default)]
     pub pop_min_ratio: Option<f64>,
+    /// Render low-res timeline frames to detect `blank_frame` and `long_still` (`false` when absent unless `maxStaticGap` is set).
+    #[serde(default)]
+    pub check_video_frames: Option<bool>,
+    /// Max near-static video span in seconds before flagging `long_still` (`4.0` when frame checks run).
+    #[serde(default)]
+    pub max_static_gap: Option<f64>,
+    /// Frame sampling rate in fps for pixel QA (`0.5..=30.0`, default `4.0`).
+    #[serde(default)]
+    pub sample_fps: Option<f64>,
 }
 
 /// Severity of a [`LintIssue`].
@@ -431,6 +443,10 @@ pub enum LintCode {
     TransitionLongerThanClip,
     /// Abrupt waveform discontinuity (click/pop) at an audio cut boundary.
     AudioPopAtCut,
+    /// Nearly empty / uniform frame sandwiched between two pictures at a cut.
+    BlankFrame,
+    /// Near-static video stretch exceeding `maxStaticGap` seconds.
+    LongStill,
 }
 
 /// Axis-aligned rectangle in normalised `[0, 1]` frame coordinates (`x` right,

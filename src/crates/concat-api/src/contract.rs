@@ -10,7 +10,8 @@
 use crate::message::EditorView;
 use agentcut_inspect::{AudioReport, ContactSheetResult, CutsFilmstripResult, TimelineLintReport};
 use agentcut_overlay::OverlayAssetInfo;
-use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
+use agentcut_spec::{EditSpec, OtioExportResult, SpecApplyResult, SpecValidation};
+use agentcut_voice::{AlignedTimeline, ExternalTtsResult, VoiceProfile};
 use concat_host::{ProjectInfo, media::MediaSummary, templates::TemplateInfo};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
@@ -113,10 +114,14 @@ fn reply_schema(method: &str, generator: &mut SchemaGenerator) -> Option<Value> 
         "spec.validate" => of::<SpecValidation>(generator),
         "spec.apply" => of::<SpecApplyResult>(generator),
         "spec.read" => of::<EditSpec>(generator),
+        "spec.exportOtio" => of::<OtioExportResult>(generator),
         "inspect.cutsFilmstrip" => of::<CutsFilmstripResult>(generator),
         "inspect.contactSheet" => of::<ContactSheetResult>(generator),
         "inspect.audioReport" => of::<AudioReport>(generator),
         "inspect.timelineLint" => of::<TimelineLintReport>(generator),
+        "speech.align" => of::<AlignedTimeline>(generator),
+        "speech.externalSpeak" => of::<ExternalTtsResult>(generator),
+        "speech.externalVoices" => of::<Vec<VoiceProfile>>(generator),
         _ => return None,
     })
 }

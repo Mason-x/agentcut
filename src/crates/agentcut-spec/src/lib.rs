@@ -21,6 +21,7 @@
 
 pub mod apply;
 pub mod error;
+pub mod otio;
 pub mod read;
 pub mod spec;
 pub mod symbols;
@@ -31,6 +32,7 @@ pub use apply::{ApplyOutcome, PreparedSpec, apply_to_draft, prepare};
 pub use error::{
     SpecApplyResult, SpecDiagnostic, SpecDiffSummary, SpecError, SpecIdMap, SpecValidation,
 };
+pub use otio::{OtioExportResult, export_otio};
 pub use read::read_spec;
 pub use spec::{
     AudioSpec, BackgroundSpec, BlendSpec, ClipSpec, ColorSpaceSpec, CropSpec, CutInSpec, EditSpec,

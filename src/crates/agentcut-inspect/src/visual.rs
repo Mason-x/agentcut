@@ -34,7 +34,7 @@ const TRANSITION_MARKER: [u8; 4] = [56, 189, 248, 255]; // cyan for transition c
 
 /// Builds the full flattened + live-titled clip list for `session` and caches
 /// any in-memory title stills into `monitor`.
-fn prepare_visual_clips(
+pub(crate) fn prepare_visual_clips(
     session: &Session,
     titles: &Titles,
     monitor: &Monitor,
@@ -53,7 +53,7 @@ fn prepare_visual_clips(
 }
 
 /// Renders one composited RGBA frame of `clips` at `time` (`tile_w × tile_h`).
-fn render_tile(
+pub(crate) fn render_tile(
     monitor: &Monitor,
     clips: &Arc<Vec<ExportClip>>,
     settings: &concat_doc::model::Frame,
@@ -84,6 +84,56 @@ fn render_tile(
             seed,
         )
         .map_err(InspectError::Failed)
+}
+
+/// Computes a 64-bit horizontal gradient difference hash (dHash) as 16
+/// lowercase hex characters from an RGBA8 frame (`width × height`).
+pub fn frame_dhash(rgba: &[u8], width: u32, height: u32) -> String {
+    if width == 0 || height == 0 || rgba.len() < (width as usize) * (height as usize) * 4 {
+        return "0000000000000000".to_owned();
+    }
+    const GW: usize = 9;
+    const GH: usize = 8;
+    let mut grid = [0.0_f64; GW * GH];
+    let w = width as usize;
+    let h = height as usize;
+    for gy in 0..GH {
+        let y0 = (gy * h) / GH;
+        let y1 = (((gy + 1) * h) / GH).max(y0 + 1).min(h);
+        for gx in 0..GW {
+            let x0 = (gx * w) / GW;
+            let x1 = (((gx + 1) * w) / GW).max(x0 + 1).min(w);
+            let mut sum = 0.0_f64;
+            let mut count = 0usize;
+            for y in y0..y1 {
+                let row = y * w * 4;
+                for x in x0..x1 {
+                    let i = row + x * 4;
+                    sum += 0.299 * f64::from(rgba[i])
+                        + 0.587 * f64::from(rgba[i + 1])
+                        + 0.114 * f64::from(rgba[i + 2]);
+                    count += 1;
+                }
+            }
+            grid[gy * GW + gx] = sum / (count.max(1) as f64);
+        }
+    }
+    let mut bits: u64 = 0;
+    for gy in 0..GH {
+        for gx in 0..8 {
+            if grid[gy * GW + gx] < grid[gy * GW + gx + 1] {
+                bits |= 1u64 << (gy * 8 + gx);
+            }
+        }
+    }
+    format!("{bits:016x}")
+}
+
+/// Computes Hamming distance (`0..=64`) between two 16-hex-char dHashes.
+pub fn dhash_distance(a: &str, b: &str) -> Option<u32> {
+    let va = u64::from_str_radix(a.trim(), 16).ok()?;
+    let vb = u64::from_str_radix(b.trim(), 16).ok()?;
+    Some((va ^ vb).count_ones())
 }
 
 /// One detected visual cut before frame rendering.
@@ -715,6 +765,7 @@ pub fn contact_sheet(
             tile_height,
             seed,
         )?;
+        let dhash = frame_dhash(&pixels, tile_width, tile_height);
         let tile_x = pad + col * (tile_width + gap);
         let tile_y = pad + header_h + row * (tile_height + gap);
         canvas.blit(tile_x, tile_y, tile_width, tile_height, &pixels);
@@ -731,6 +782,7 @@ pub fn contact_sheet(
             column: col,
             time,
             frame: frame_idx,
+            dhash: Some(dhash),
         });
     }
 

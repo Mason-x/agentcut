@@ -687,3 +687,112 @@ fn lint_catches_cut_in_transition_and_keyframed_offscreen_title_and_silent_audio
     assert_eq!(aud.silences.len(), 1);
     assert!((aud.silences[0].duration - 1.6).abs() < 0.05);
 }
+
+fn write_striped_png(path: &Path, width: u32, height: u32, invert: bool) {
+    let mut pixels = vec![0u8; (width * height * 4) as usize];
+    for y in 0..height {
+        for x in 0..width {
+            let i = ((y * width + x) * 4) as usize;
+            let grad = ((x * 220) / width.max(1)) as u8;
+            let base = if invert { 240 - grad } else { 20 + grad };
+            let v = if ((x / 16) + (y / 16)) % 2 == 0 {
+                base.saturating_add(15)
+            } else {
+                base.saturating_sub(15)
+            };
+            pixels[i] = v;
+            pixels[i + 1] = v;
+            pixels[i + 2] = v;
+            pixels[i + 3] = 255;
+        }
+    }
+    let file = std::fs::File::create(path).expect("create png");
+    let mut enc = png::Encoder::new(file, width, height);
+    enc.set_color(png::ColorType::Rgba);
+    enc.set_depth(png::BitDepth::Eight);
+    enc.write_header()
+        .expect("header")
+        .write_image_data(&pixels)
+        .expect("data");
+}
+
+#[test]
+fn pixel_qa_catches_blank_frame_and_long_still_and_contact_sheet_emits_dhash() {
+    let scratch = tempfile::tempdir().expect("tempdir");
+    let img_a = scratch.path().join("pattern_a.png");
+    let img_blank = scratch.path().join("blank.png");
+    let img_b = scratch.path().join("pattern_b.png");
+    write_striped_png(&img_a, 320, 180, false);
+    write_solid_png(&img_blank, 320, 180, [0, 0, 0, 255]);
+    write_striped_png(&img_b, 320, 180, true);
+
+    let (mut session, titles, monitor) = make_env(scratch.path(), "pixel_qa");
+    apply_spec_json(
+        &mut session,
+        json!({
+            "version": 1,
+            "video": { "width": 320, "height": 180, "rateNum": 30, "rateDen": 1 },
+            "media": {
+                "a": { "file": img_a },
+                "blank": { "file": img_blank },
+                "b": { "file": img_b }
+            },
+            "tracks": [{
+                "id": "V1",
+                "items": [
+                    { "kind": "clip", "id": "c1", "media": "a", "start": 0.0, "duration": 2.5 },
+                    { "kind": "clip", "id": "c_blank", "media": "blank", "start": 2.5, "duration": 0.25 },
+                    { "kind": "clip", "id": "c2", "media": "b", "start": 2.75, "duration": 1.25 }
+                ]
+            }]
+        }),
+    );
+
+    let report = agentcut_inspect::timeline_lint_with_monitor(
+        &session,
+        &titles,
+        Some(&monitor),
+        &TimelineLintOptions {
+            check_video_frames: Some(true),
+            max_static_gap: Some(1.5),
+            sample_fps: Some(4.0),
+            ..TimelineLintOptions::default()
+        },
+    )
+    .expect("pixel QA lint");
+
+    assert!(
+        report.issues.iter().any(|i| i.code == LintCode::BlankFrame),
+        "expected blank_frame issue: {report:#?}"
+    );
+    assert!(
+        report.issues.iter().any(|i| i.code == LintCode::LongStill),
+        "expected long_still issue on 2.5s static clip: {report:#?}"
+    );
+
+    // Contact sheet populates 16-hex-char dHash per frame, distinguishing pattern A vs blank vs pattern B.
+    let sheet = contact_sheet(
+        &session,
+        &titles,
+        &monitor,
+        None,
+        &ContactSheetOptions {
+            count: Some(4),
+            columns: Some(2),
+            tile_width: Some(160),
+            ..ContactSheetOptions::default()
+        },
+    )
+    .expect("contact_sheet");
+    assert_eq!(sheet.frames.len(), 4);
+    for f in &sheet.frames {
+        let h = f.dhash.as_deref().expect("dhash populated");
+        assert_eq!(h.len(), 16, "expected 16 hex chars, got {h}");
+    }
+    let h_first = sheet.frames[0].dhash.as_deref().unwrap();
+    let h_last = sheet.frames[3].dhash.as_deref().unwrap();
+    assert!(
+        agentcut_inspect::dhash_distance(h_first, h_last).unwrap() > 10,
+        "inverted patterns should have distinct dHashes: {h_first} vs {h_last}"
+    );
+}

@@ -32,6 +32,7 @@ agentcut-spec = { path = "crates/agentcut-spec" }
 agentcut-inspect = { path = "crates/agentcut-inspect" }
 agentcut-finish = { path = "crates/agentcut-finish" }
 agentcut-overlay = { path = "crates/agentcut-overlay" }
+agentcut-voice = { path = "crates/agentcut-voice" }
 
 # float_roundtrip: every number a save writes is read back as the same
 # number. Without it the parser is faster and a last digit off for about

@@ -23,6 +23,7 @@ use agentcut_spec::SymbolMap;
 use concat_core::animate::{Ease as AnimEase, Key as AnimKey, Track as AnimTrack};
 use concat_doc::TickDur;
 use concat_doc::model::{Animated, Content, Ease, Item, ItemId, LaneId, MediaKind, Take};
+use concat_host::preview::Monitor;
 use concat_host::{Session, Titles};
 use serde_json::{Map, json};
 
@@ -32,9 +33,16 @@ use crate::types::{
     InspectError, LintCode, LintIssue, LintItemRef, LintSeverity, NormalizedRect,
     TimelineLintOptions, TimelineLintReport,
 };
+use crate::visual::{prepare_visual_clips, render_tile};
 
 const DEFAULT_FLASH_FRAME_MAX_FRAMES: u32 = 3;
 const DEFAULT_SAFE_MARGIN: f64 = 0.05;
+const DEFAULT_MAX_STATIC_GAP_S: f64 = 4.0;
+const DEFAULT_SAMPLE_FPS: f64 = 4.0;
+const PIXEL_DIFF_THRESHOLD: f64 = 8.0;
+const STATIC_AREA_THRESHOLD: f64 = 0.002;
+const BLANK_MIN_MAD: f64 = 4.0;
+const BLANK_STD_RATIO: f64 = 0.5;
 
 /// Converts an `Item`'s `Animated<f64>` property into a `concat_core::animate::Track`
 /// over the item's `[0, 1]` timeline fraction, matching `concat-export::flatten`.
@@ -207,14 +215,27 @@ fn code_order(code: LintCode) -> u8 {
         LintCode::OverlappingTitles => 3,
         LintCode::TransitionLongerThanClip => 4,
         LintCode::AudioPopAtCut => 5,
+        LintCode::BlankFrame => 6,
+        LintCode::LongStill => 7,
     }
 }
 
-/// Inspects an open project's active timeline for edit, layout, transition, and
-/// audio-cut faults.
+/// Inspects an open project's active timeline for edit, layout, transition,
+/// audio-cut, and optional pixel-level visual faults.
 pub fn timeline_lint(
     session: &Session,
     titles: &Titles,
+    options: &TimelineLintOptions,
+) -> Result<TimelineLintReport, InspectError> {
+    timeline_lint_with_monitor(session, titles, None, options)
+}
+
+/// Same as [`timeline_lint`], reusing an existing [`Monitor`] when pixel-level
+/// visual checks (`checkVideoFrames` / `maxStaticGap`) are enabled.
+pub fn timeline_lint_with_monitor(
+    session: &Session,
+    titles: &Titles,
+    monitor: Option<&Monitor>,
     options: &TimelineLintOptions,
 ) -> Result<TimelineLintReport, InspectError> {
     let flash_max_frames = options
@@ -225,6 +246,22 @@ pub fn timeline_lint(
     let check_audio_pops = options.check_audio_pops.unwrap_or(true);
     let pop_min_step = options.pop_min_step.unwrap_or(DEFAULT_POP_MIN_STEP);
     let pop_min_ratio = options.pop_min_ratio.unwrap_or(DEFAULT_POP_MIN_RATIO);
+    let check_video_frames = options
+        .check_video_frames
+        .unwrap_or(options.max_static_gap.is_some());
+    let max_static_gap = options.max_static_gap.unwrap_or(DEFAULT_MAX_STATIC_GAP_S);
+    let sample_fps = options.sample_fps.unwrap_or(DEFAULT_SAMPLE_FPS);
+
+    if !max_static_gap.is_finite() || max_static_gap <= 0.0 {
+        return Err(InspectError::Invalid(format!(
+            "`maxStaticGap` must be > 0.0, got {max_static_gap}"
+        )));
+    }
+    if !sample_fps.is_finite() || !(0.5..=30.0).contains(&sample_fps) {
+        return Err(InspectError::Invalid(format!(
+            "`sampleFps` must be in [0.5, 30.0], got {sample_fps}"
+        )));
+    }
 
     if !(0.0..0.5).contains(&safe_margin_x) || !safe_margin_x.is_finite() {
         return Err(InspectError::Invalid(format!(
@@ -1004,6 +1041,167 @@ pub fn timeline_lint(
                             details,
                         });
                     }
+                }
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. Pixel-level visual QA (`blank_frame` & `long_still`).
+    // -----------------------------------------------------------------------
+    if check_video_frames && duration > 0.0 {
+        let owned_monitor;
+        let active_monitor = match monitor {
+            Some(m) => m,
+            None => {
+                owned_monitor = Monitor::new();
+                &owned_monitor
+            }
+        };
+        let step = 1.0 / sample_fps;
+        let max_samples = ((duration * sample_fps).ceil() as usize).clamp(1, 2400);
+        let actual_step = if max_samples >= 2400 {
+            duration / 2400.0
+        } else {
+            step
+        };
+        let sample_w: u32 = 160;
+        let aspect = f64::from(frame_h.max(1)) / f64::from(frame_w.max(1));
+        let sample_h = ((f64::from(sample_w) * aspect).round() as u32).clamp(16, 160);
+
+        let clips = prepare_visual_clips(session, titles, active_monitor);
+        let seed = agentcut_spec::load_seed(&document).unwrap_or(0);
+
+        let mut times: Vec<f64> = Vec::with_capacity(max_samples);
+        let mut stds: Vec<f64> = Vec::with_capacity(max_samples);
+        let mut mads: Vec<f64> = Vec::with_capacity(max_samples);
+        let mut areas: Vec<f64> = Vec::with_capacity(max_samples);
+        let mut prev_luma: Option<Vec<f32>> = None;
+
+        let mut t = 0.0;
+        while t < duration - 1e-4 && times.len() < 2400 {
+            let sample_t = t.min((duration - 1.0 / fps.max(1.0)).max(0.0));
+            let rgba = render_tile(
+                active_monitor,
+                &clips,
+                &settings,
+                sample_t,
+                sample_w,
+                sample_h,
+                seed,
+            )?;
+            let n_pix = (sample_w as usize) * (sample_h as usize);
+            let mut luma = Vec::with_capacity(n_pix);
+            let mut sum = 0.0_f64;
+            for px in rgba.chunks_exact(4).take(n_pix) {
+                let y =
+                    0.299 * f64::from(px[0]) + 0.587 * f64::from(px[1]) + 0.114 * f64::from(px[2]);
+                sum += y;
+                luma.push(y as f32);
+            }
+            let mean = sum / (n_pix.max(1) as f64);
+            let var = luma
+                .iter()
+                .map(|&v| {
+                    let d = f64::from(v) - mean;
+                    d * d
+                })
+                .sum::<f64>()
+                / (n_pix.max(1) as f64);
+            stds.push(var.sqrt());
+
+            if let Some(prev) = &prev_luma {
+                let mut mad_sum = 0.0_f64;
+                let mut changed = 0usize;
+                for (&a, &b) in prev.iter().zip(&luma) {
+                    let diff = (f64::from(a) - f64::from(b)).abs();
+                    mad_sum += diff;
+                    if diff >= PIXEL_DIFF_THRESHOLD {
+                        changed += 1;
+                    }
+                }
+                mads.push(mad_sum / (n_pix.max(1) as f64));
+                areas.push((changed as f64) / (n_pix.max(1) as f64));
+            }
+            prev_luma = Some(luma);
+            times.push(sample_t);
+            t += actual_step;
+        }
+
+        // 7a. Blank frames between two pictures (std drops below 50% of both
+        // neighbours while entering and exiting MAD >= 4.0).
+        for k in 1..stds.len().saturating_sub(1) {
+            let mad_in = mads[k - 1];
+            let mad_out = mads[k];
+            let min_neigh_std = stds[k - 1].min(stds[k + 1]);
+            if mad_in.min(mad_out) >= BLANK_MIN_MAD
+                && min_neigh_std > 1e-3
+                && stds[k] < BLANK_STD_RATIO * min_neigh_std
+            {
+                let mut details = Map::new();
+                details.insert("lumaStd".to_owned(), json!(stds[k]));
+                details.insert("prevLumaStd".to_owned(), json!(stds[k - 1]));
+                details.insert("nextLumaStd".to_owned(), json!(stds[k + 1]));
+                details.insert("madIn".to_owned(), json!(mad_in));
+                details.insert("madOut".to_owned(), json!(mad_out));
+                issues.push(LintIssue {
+                    code: LintCode::BlankFrame,
+                    severity: LintSeverity::Error,
+                    time: times[k],
+                    duration: Some(actual_step),
+                    message: format!(
+                        "nearly empty/uniform frame at {:.3}s (luma std {:.1} vs neighbours {:.1}/{:.1})",
+                        times[k],
+                        stds[k],
+                        stds[k - 1],
+                        stds[k + 1]
+                    ),
+                    items: Vec::new(),
+                    rect: None,
+                    details,
+                });
+            }
+        }
+
+        // 7b. Long still stretches (contiguous runs where < 0.2% pixels change).
+        let mut run_start: Option<usize> = None;
+        let mut run_max_area = 0.0_f64;
+        for i in 0..=areas.len() {
+            let is_static = i < areas.len() && areas[i] < STATIC_AREA_THRESHOLD;
+            if is_static {
+                if run_start.is_none() {
+                    run_start = Some(i);
+                    run_max_area = areas[i];
+                } else {
+                    run_max_area = run_max_area.max(areas[i]);
+                }
+            } else if let Some(start_idx) = run_start.take() {
+                let end_idx = i.min(times.len().saturating_sub(1));
+                let span_start = times[start_idx];
+                let span_end = if i == areas.len() {
+                    duration
+                } else {
+                    times[end_idx]
+                };
+                let span_dur = (span_end - span_start).max(0.0);
+                if span_dur > max_static_gap {
+                    let mut details = Map::new();
+                    details.insert("maxStaticGap".to_owned(), json!(max_static_gap));
+                    details.insert("sampleFps".to_owned(), json!(1.0 / actual_step));
+                    details.insert("maxChangedFraction".to_owned(), json!(run_max_area));
+                    issues.push(LintIssue {
+                        code: LintCode::LongStill,
+                        severity: LintSeverity::Warning,
+                        time: span_start,
+                        duration: Some(span_dur),
+                        message: format!(
+                            "video barely moves for {:.2}s starting at {:.2}s (<0.2% pixels changing; maxStaticGap {:.2}s)",
+                            span_dur, span_start, max_static_gap
+                        ),
+                        items: Vec::new(),
+                        rect: None,
+                        details,
+                    });
                 }
             }
         }

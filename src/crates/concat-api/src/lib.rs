@@ -50,7 +50,12 @@ pub use agentcut_inspect::{
 };
 pub use agentcut_overlay::{OverlayAssetInfo, OverlayImportOptions, OverlayKind, OverlayLicence};
 pub use agentcut_spec::{
-    EditSpec, SpecApplyResult, SpecDiagnostic, SpecDiffSummary, SpecIdMap, SpecValidation,
+    EditSpec, OtioExportResult, SpecApplyResult, SpecDiagnostic, SpecDiffSummary, SpecIdMap,
+    SpecValidation,
+};
+pub use agentcut_voice::{
+    AlignedCue, AlignedTimeline, AlignedWord, DirectedPassage, ExternalTtsEngine,
+    ExternalTtsRequest, ExternalTtsResult, TimedWord, VoiceProfile,
 };
 use base64::Engine as _;
 use concat_core::Halt;
@@ -85,6 +90,7 @@ const DEFAULT_PRESET: &str = "medium";
 /// build or the embedder is added; see [`VersionInfo::capabilities`].
 const CAPABILITIES: &[&str] = &[
     "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish", "overlays",
+    "voice",
 ];
 
 /// The JSON Schema of [`Request`]: one alternative per method, each the
@@ -648,6 +654,61 @@ impl Api {
                 self.cancel_reading(&job)?;
                 Ok(Reply::Done(Done {}))
             }
+            Request::SpeechAlign {
+                audio,
+                script,
+                language,
+                model,
+                words,
+                duration,
+                srt_output,
+            } => Ok(Reply::AlignedTimeline(self.speech_align(
+                audio.as_deref(),
+                &script,
+                language.as_deref(),
+                model.as_deref(),
+                words.as_deref(),
+                duration,
+                srt_output.as_deref(),
+            )?)),
+            Request::SpeechExternalSpeak {
+                engine,
+                text,
+                output,
+                voice,
+                language,
+                seed,
+                style,
+                model,
+                url,
+                passages,
+                align,
+                srt_output,
+            } => Ok(Reply::ExternalSpeech(self.speech_external_speak(
+                ExternalTtsRequest {
+                    engine,
+                    text,
+                    output,
+                    voice,
+                    language,
+                    seed,
+                    style,
+                    model,
+                    url,
+                    passages,
+                },
+                align,
+                srt_output.as_deref(),
+            )?)),
+            Request::SpeechExternalVoices {
+                engine,
+                url,
+                language,
+            } => Ok(Reply::ExternalVoices(self.speech_external_voices(
+                engine,
+                url.as_deref(),
+                language.as_deref(),
+            )?)),
             Request::ClipsFreeze {
                 path,
                 clip_id,
@@ -704,6 +765,9 @@ impl Api {
                 Ok(Reply::SpecApply(self.spec_apply(&path, &spec)?))
             }
             Request::SpecRead { path } => Ok(Reply::Spec(Box::new(self.spec_read(&path)?))),
+            Request::SpecExportOtio { path, output } => Ok(Reply::Otio(
+                self.spec_export_otio(&path, output.as_deref())?,
+            )),
             Request::InspectCutsFilmstrip {
                 path,
                 output,
@@ -1003,6 +1067,116 @@ impl Api {
             .map_err(overlay_error_to_api)
     }
 
+    /// [`Request::SpeechAlign`]: force-aligns `script` against either supplied
+    /// timed words or a Whisper transcription of `audio`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn speech_align(
+        &self,
+        audio: Option<&str>,
+        script: &str,
+        language: Option<&str>,
+        model: Option<&str>,
+        words: Option<&[TimedWord]>,
+        duration: Option<f64>,
+        srt_output: Option<&str>,
+    ) -> Result<AlignedTimeline, ApiError> {
+        if script.trim().is_empty() {
+            return Err(ApiError::invalid(
+                "speech.align requires a non-empty `script`",
+            ));
+        }
+        if let Some(srt_path) = srt_output {
+            self.writable(srt_path)?;
+        }
+        let mut timeline = if let Some(heard) = words {
+            agentcut_voice::align_script(script, heard, duration, "words+script")
+        } else {
+            let audio_path = audio.ok_or_else(|| {
+                ApiError::invalid("speech.align requires either `audio` or `words`")
+            })?;
+            let lang = language.unwrap_or("en");
+            let mut tl = agentcut_voice::transcribe_and_align(
+                Path::new(audio_path),
+                script,
+                lang,
+                model,
+                &self.dirs,
+                Some(&self.transcriber),
+            )
+            .map_err(voice_error_to_api)?;
+            if let Some(d) = duration {
+                tl.duration = d;
+            }
+            tl
+        };
+        if let Some(srt_path) = srt_output {
+            let srt_text = agentcut_voice::format_srt(&timeline);
+            let target = Path::new(srt_path);
+            if let Some(parent) = target.parent()
+                && !parent.as_os_str().is_empty()
+            {
+                std::fs::create_dir_all(parent)
+                    .map_err(|e| ApiError::failed(format!("create parent for {srt_path}: {e}")))?;
+            }
+            std::fs::write(target, srt_text)
+                .map_err(|e| ApiError::failed(format!("write SRT {srt_path}: {e}")))?;
+            timeline.srt_path = Some(srt_path.to_owned());
+        }
+        Ok(timeline)
+    }
+
+    /// [`Request::SpeechExternalSpeak`]: synthesises narration audio via
+    /// VoiceStudio HTTP or Gemini TTS (`*-tts` models only), optionally
+    /// running script-forced word alignment on the resulting WAV.
+    pub fn speech_external_speak(
+        &self,
+        request: ExternalTtsRequest,
+        align: bool,
+        srt_output: Option<&str>,
+    ) -> Result<ExternalTtsResult, ApiError> {
+        self.writable(&request.output)?;
+        if align && let Some(srt_path) = srt_output {
+            self.writable(srt_path)?;
+        }
+        let combined_script = if !request.passages.is_empty() {
+            request
+                .passages
+                .iter()
+                .map(|p| p.text.trim())
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join("\n\n")
+        } else {
+            request.text.clone()
+        };
+        let lang = request.language.clone();
+        let mut result = agentcut_voice::synthesize(&request).map_err(voice_error_to_api)?;
+        if align && !combined_script.trim().is_empty() {
+            let timeline = self.speech_align(
+                Some(&result.output),
+                &combined_script,
+                lang.as_deref(),
+                None,
+                None,
+                Some(result.duration),
+                srt_output,
+            )?;
+            result.alignment = Some(timeline);
+        }
+        Ok(result)
+    }
+
+    /// [`Request::SpeechExternalVoices`]: lists voices offered by VoiceStudio
+    /// HTTP or Gemini TTS.
+    pub fn speech_external_voices(
+        &self,
+        engine: ExternalTtsEngine,
+        url: Option<&str>,
+        language: Option<&str>,
+    ) -> Result<Vec<VoiceProfile>, ApiError> {
+        agentcut_voice::list_voices(engine, url, language).map_err(voice_error_to_api)
+    }
+
     /// [`Request::SpecValidate`]: validates a declarative edit spec without
     /// modifying any project, returning field-path diagnostics.
     pub fn spec_validate(
@@ -1160,16 +1334,63 @@ impl Api {
     }
 
     /// [`Request::InspectTimelineLint`]: inspects the active timeline for gaps,
-    /// flash frames, unsafe/overlapping titles, overlong transitions, and cut
-    /// audio pops.
+    /// flash frames, unsafe/overlapping titles, overlong transitions, cut
+    /// audio pops, and optional pixel-level visual faults.
     pub fn inspect_timeline_lint(
         &self,
         path: &str,
         options: &TimelineLintOptions,
     ) -> Result<TimelineLintReport, ApiError> {
         let session = self.session(path)?;
-        agentcut_inspect::timeline_lint(session, &self.titles, options)
-            .map_err(inspect_error_to_api)
+        agentcut_inspect::timeline_lint_with_monitor(
+            session,
+            &self.titles,
+            Some(&self.monitor),
+            options,
+        )
+        .map_err(inspect_error_to_api)
+    }
+
+    /// [`Request::SpecExportOtio`]: exports an open project's active timeline
+    /// as OpenTimelineIO (`Timeline.1`) JSON.
+    pub fn spec_export_otio(
+        &self,
+        path: &str,
+        output: Option<&str>,
+    ) -> Result<OtioExportResult, ApiError> {
+        if let Some(out) = output {
+            self.writable(out)?;
+        }
+        let spec = self.spec_read(path)?;
+        let (otio, track_count, item_count, duration) = agentcut_spec::export_otio(&spec);
+        if let Some(out) = output {
+            let target = Path::new(out);
+            if let Some(parent) = target.parent()
+                && !parent.as_os_str().is_empty()
+            {
+                std::fs::create_dir_all(parent)
+                    .map_err(|e| ApiError::failed(format!("create parent for {out}: {e}")))?;
+            }
+            let text = serde_json::to_string_pretty(&otio)
+                .map_err(|e| ApiError::failed(format!("serialise OTIO: {e}")))?;
+            std::fs::write(target, text)
+                .map_err(|e| ApiError::failed(format!("write OTIO {out}: {e}")))?;
+            Ok(OtioExportResult {
+                path: Some(out.to_owned()),
+                otio: None,
+                track_count,
+                item_count,
+                duration,
+            })
+        } else {
+            Ok(OtioExportResult {
+                path: None,
+                otio: Some(otio),
+                track_count,
+                item_count,
+                duration,
+            })
+        }
     }
 
     /// [`Request::TemplateInstantiate`].
@@ -2778,6 +2999,13 @@ fn overlay_error_to_api(error: agentcut_overlay::OverlayError) -> ApiError {
     }
 }
 
+fn voice_error_to_api(error: agentcut_voice::VoiceError) -> ApiError {
+    match error {
+        agentcut_voice::VoiceError::Invalid(msg) => ApiError::invalid(msg),
+        agentcut_voice::VoiceError::Failed(msg) => ApiError::failed(msg),
+    }
+}
+
 /// Writes RGBA pixels as a PNG, creating the folder above the file.
 fn write_png(output: &Path, width: u32, height: u32, pixels: &[u8]) -> Result<(), ApiError> {
     let could_not = |error: &dyn std::fmt::Display| {
@@ -2934,7 +3162,7 @@ mod tests {
             base.capabilities,
             [
                 "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish",
-                "overlays"
+                "overlays", "voice"
             ]
             .map(str::to_owned)
         );
@@ -2956,6 +3184,7 @@ mod tests {
                 "luts",
                 "finish",
                 "overlays",
+                "voice",
                 "json-rpc",
                 "unix-socket"
             ]),

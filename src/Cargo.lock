@@ -198,6 +198,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentcut-voice"
+version = "0.2.13"
+dependencies = [
+ "base64 0.22.1",
+ "concat-core",
+ "concat-host",
+ "concat-media",
+ "concat-speech",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.20",
+ "ureq 2.12.1",
+]
+
+[[package]]
 name = "ahash"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1245,6 +1262,7 @@ dependencies = [
  "agentcut-inspect",
  "agentcut-overlay",
  "agentcut-spec",
+ "agentcut-voice",
  "base64 0.22.1",
  "concat-core",
  "concat-doc",
@@ -7031,6 +7049,8 @@ dependencies = [
  "once_cell",
  "rustls",
  "rustls-pki-types",
+ "serde",
+ "serde_json",
  "socks",
  "url",
  "webpki-roots 0.26.11",

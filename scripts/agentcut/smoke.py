@@ -417,6 +417,41 @@ def main():
             )
             if not sheet_path.is_file() or len(sheet.get("frames", [])) != 6:
                 raise Failure(f"contact_sheet unexpected: {sheet}")
+            if not all(isinstance(f.get("dhash"), str) and len(f["dhash"]) == 16 for f in sheet["frames"]):
+                raise Failure(f"contact_sheet missing 16-hex dhash: {sheet['frames']}")
+
+            otio_path = work / "timeline.otio"
+            otio_res = mcp.tool(
+                "spec_export_otio",
+                note=lambda d: f"{d.get('trackCount')} tracks, {d.get('itemCount')} items -> {otio_path.name}",
+                path=path,
+                output=str(otio_path),
+            )
+            if not otio_path.is_file() or json.loads(otio_path.read_text()).get("OTIO_SCHEMA") != "Timeline.1":
+                raise Failure(f"spec_export_otio invalid: {otio_res}")
+
+            srt_path = work / "aligned.srt"
+            aligned = mcp.tool(
+                "speech_align",
+                note=lambda d: f"{len(d.get('words', []))} words, matchRatio={d.get('matchRatio', 0):.2f}",
+                script="In 1932, the cost reached $20,000.",
+                words=[
+                    {"text": "in", "start": 0.0, "end": 0.12},
+                    {"text": "nineteen", "start": 0.12, "end": 0.4},
+                    {"text": "thirty", "start": 0.4, "end": 0.65},
+                    {"text": "two", "start": 0.65, "end": 0.85},
+                    {"text": "the", "start": 0.85, "end": 0.95},
+                    {"text": "cost", "start": 0.95, "end": 1.25},
+                    {"text": "reached", "start": 1.25, "end": 1.55},
+                    {"text": "twenty", "start": 1.55, "end": 1.85},
+                    {"text": "thousand", "start": 1.85, "end": 2.2},
+                    {"text": "dollars", "start": 2.2, "end": 2.6},
+                ],
+                duration=2.7,
+                srtOutput=str(srt_path),
+            )
+            if not srt_path.is_file() or aligned.get("matchRatio", 0) < 0.99:
+                raise Failure(f"speech_align unexpected: {aligned}")
 
             audio = mcp.tool(
                 "audio_report",

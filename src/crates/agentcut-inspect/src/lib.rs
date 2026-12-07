@@ -29,14 +29,14 @@ use concat_export::{ClipKind, ExportAudioFinish, audio_buses, audio_pieces, mix_
 use concat_host::Session;
 use concat_media::audio::AudioClip;
 
-pub use lint::timeline_lint;
+pub use lint::{timeline_lint, timeline_lint_with_monitor};
 pub use types::{
     AudioReport, AudioReportOptions, ClippingEvent, ContactSheetFrame, ContactSheetOptions,
     ContactSheetResult, CutKind, CutRow, CutsFilmstripOptions, CutsFilmstripResult, FilmstripTile,
     InspectError, LintCode, LintIssue, LintItemRef, LintSeverity, NormalizedRect, SilenceSpan,
     TimelineLintOptions, TimelineLintReport,
 };
-pub use visual::{contact_sheet, cuts_filmstrip};
+pub use visual::{contact_sheet, cuts_filmstrip, dhash_distance, frame_dhash};
 
 fn validate_audio_options(
     options: &AudioReportOptions,

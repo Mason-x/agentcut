@@ -33,7 +33,10 @@ use agentcut_inspect::{
     CutsFilmstripResult, TimelineLintOptions, TimelineLintReport,
 };
 use agentcut_overlay::OverlayAssetInfo;
-use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
+use agentcut_spec::{EditSpec, OtioExportResult, SpecApplyResult, SpecValidation};
+use agentcut_voice::{
+    AlignedTimeline, DirectedPassage, ExternalTtsEngine, ExternalTtsResult, TimedWord, VoiceProfile,
+};
 use concat_host::export::Progress;
 use concat_host::media::MediaSummary;
 use concat_host::templates::TemplateInfo;
@@ -452,6 +455,80 @@ pub enum Request {
         /// The job [`Started`] named.
         job: String,
     },
+    /// Force-aligns a script to spoken audio via Whisper or supplied timed words.
+    #[serde(rename = "speech.align")]
+    SpeechAlign {
+        /// Audio file to transcribe when `words` is absent.
+        #[serde(default)]
+        audio: Option<String>,
+        /// Exact narration script to align.
+        script: String,
+        /// Language code (`"en"`, `"zh"`). Defaults to `"en"`.
+        #[serde(default)]
+        language: Option<String>,
+        /// Optional Whisper model id or `.bin` path.
+        #[serde(default)]
+        model: Option<String>,
+        /// Pre-transcribed timed words; skips Whisper when supplied.
+        #[serde(default)]
+        words: Option<Vec<TimedWord>>,
+        /// Optional duration override in seconds.
+        #[serde(default)]
+        duration: Option<f64>,
+        /// Optional `.srt` output path.
+        #[serde(default)]
+        srt_output: Option<String>,
+    },
+    /// Synthesises narration WAV via VoiceStudio HTTP or Gemini TTS (`*-tts` only).
+    #[serde(rename = "speech.externalSpeak")]
+    SpeechExternalSpeak {
+        /// Backend: `"voicestudio"` or `"gemini"`.
+        engine: ExternalTtsEngine,
+        /// Script text to speak.
+        #[serde(default)]
+        text: String,
+        /// Destination `.wav` file path.
+        output: String,
+        /// Voice or profile id.
+        #[serde(default)]
+        voice: Option<String>,
+        /// Language code (`"en"`, `"zh"`).
+        #[serde(default)]
+        language: Option<String>,
+        /// Optional deterministic seed (VoiceStudio).
+        #[serde(default)]
+        seed: Option<i64>,
+        /// Optional style/delivery direction.
+        #[serde(default)]
+        style: Option<String>,
+        /// Optional model override (Gemini: `*-tts` only).
+        #[serde(default)]
+        model: Option<String>,
+        /// Optional VoiceStudio base URL.
+        #[serde(default)]
+        url: Option<String>,
+        /// Optional directed passages (Gemini TTS).
+        #[serde(default)]
+        passages: Vec<DirectedPassage>,
+        /// Also force-align the synthesized WAV against the script.
+        #[serde(default)]
+        align: bool,
+        /// Optional `.srt` path written when `align` is true.
+        #[serde(default)]
+        srt_output: Option<String>,
+    },
+    /// Lists voices offered by VoiceStudio HTTP or Gemini TTS.
+    #[serde(rename = "speech.externalVoices")]
+    SpeechExternalVoices {
+        /// Backend: `"voicestudio"` or `"gemini"`.
+        engine: ExternalTtsEngine,
+        /// Optional VoiceStudio base URL.
+        #[serde(default)]
+        url: Option<String>,
+        /// Optional language filter (Gemini TTS).
+        #[serde(default)]
+        language: Option<String>,
+    },
 
     /// Holds the picture a video or image clip shows at `time`: the clip
     /// is split there and the still laid between its halves, the rest of
@@ -574,6 +651,15 @@ pub enum Request {
     SpecRead {
         /// The project folder.
         path: String,
+    },
+    /// Exports an open project's active timeline as OpenTimelineIO (`Timeline.1`) JSON.
+    #[serde(rename = "spec.exportOtio")]
+    SpecExportOtio {
+        /// The project folder.
+        path: String,
+        /// Optional `.otio` destination file path; inline JSON when absent.
+        #[serde(default)]
+        output: Option<String>,
     },
 
     /// Renders a composite filmstrip of frames before and after every visual
@@ -806,6 +892,8 @@ pub enum Reply {
     SpecApply(SpecApplyResult),
     /// [`Request::SpecRead`].
     Spec(Box<EditSpec>),
+    /// [`Request::SpecExportOtio`].
+    Otio(OtioExportResult),
     /// [`Request::InspectCutsFilmstrip`].
     CutsFilmstrip(CutsFilmstripResult),
     /// [`Request::InspectContactSheet`].
@@ -814,6 +902,12 @@ pub enum Reply {
     AudioReport(AudioReport),
     /// [`Request::InspectTimelineLint`].
     TimelineLint(TimelineLintReport),
+    /// [`Request::SpeechAlign`].
+    AlignedTimeline(AlignedTimeline),
+    /// [`Request::SpeechExternalSpeak`].
+    ExternalSpeech(ExternalTtsResult),
+    /// [`Request::SpeechExternalVoices`].
+    ExternalVoices(Vec<VoiceProfile>),
 }
 
 /// One title's or shape's painted block, in fractions of the frame, before

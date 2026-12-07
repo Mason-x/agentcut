@@ -19,6 +19,7 @@ agentcut-finish.workspace = true
 agentcut-overlay.workspace = true
 agentcut-spec.workspace = true
 agentcut-inspect.workspace = true
+agentcut-voice.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json.workspace = true
 # The frame method hands back a PNG: the one picture format every
@@ -38,6 +39,7 @@ schema = [
     "agentcut-overlay/schema",
     "agentcut-spec/schema",
     "agentcut-inspect/schema",
+    "agentcut-voice/schema",
 ]
 
 [dev-dependencies]

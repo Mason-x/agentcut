@@ -573,6 +573,14 @@ pub fn catalogue() -> Vec<Tool> {
             Raw,
         )
         .reading(),
+        method(
+            "spec_export_otio",
+            "Export timeline as OTIO",
+            "Exports an open project's active timeline (`path`) as standard OpenTimelineIO (`Timeline.1`) JSON for DaVinci Resolve / NLE handoff. Writes to `output` when set, else returns inline JSON.",
+            "spec.exportOtio",
+            Raw,
+        )
+        .reading(),
         Tool {
             name: "cuts_filmstrip",
             title: "Cuts filmstrip",
@@ -604,6 +612,28 @@ pub fn catalogue() -> Vec<Tool> {
             "Lint the timeline",
             "Inspects an open project's active timeline (`path`) for edit and quality faults: visual gaps (`gap`), ultra-short flash frames (`flash_frame`), title text outside the title-safe area or off-frame (`text_outside_safe_area`), spatially overlapping titles (`overlapping_titles`), transitions longer than or overhanging their clips (`transition_longer_than_clip`), and waveform pops/clicks at audio cuts (`audio_pop_at_cut`).",
             "inspect.timelineLint",
+            Raw,
+        )
+        .reading(),
+        method(
+            "speech_align",
+            "Align script to audio",
+            "Force-aligns `script` to spoken `audio` via Whisper (or pre-transcribed `words`) with English/Chinese number/year/currency expansion, returning word timestamps, sentence cues, and optional `.srt` (`srtOutput`).",
+            "speech.align",
+            Raw,
+        ),
+        method(
+            "voice_speak",
+            "Synthesize narration audio",
+            "Synthesises a `.wav` file (`output`) via local VoiceStudio HTTP (`voicestudio`) or Gemini TTS (`gemini`, `*-tts` models only), with optional script-forced Whisper alignment (`align: true`).",
+            "speech.externalSpeak",
+            Raw,
+        ),
+        method(
+            "voice_list",
+            "List external voices",
+            "Lists voice profiles offered by local VoiceStudio HTTP (`voicestudio`) or Google Gemini TTS (`gemini`, `/v1beta/voices`).",
+            "speech.externalVoices",
             Raw,
         )
         .reading(),
@@ -1315,6 +1345,10 @@ mod tests {
             ),
             ("spec_read", json!({ "path": "/tmp/Cut" })),
             (
+                "spec_export_otio",
+                json!({ "path": "/tmp/Cut", "output": "/tmp/cut.otio" }),
+            ),
+            (
                 "cuts_filmstrip",
                 json!({ "path": "/tmp/Cut", "before": 2, "after": 2, "tileHeight": 120 }),
             ),
@@ -1330,6 +1364,15 @@ mod tests {
                 "timeline_lint",
                 json!({ "path": "/tmp/Cut", "flashFrameMaxFrames": 3, "safeMarginX": 0.05, "safeMarginY": 0.05 }),
             ),
+            (
+                "speech_align",
+                json!({ "script": "In 1932, the cost reached $20,000.", "words": [{ "text": "in", "start": 0.0, "end": 0.2 }] }),
+            ),
+            (
+                "voice_speak",
+                json!({ "engine": "voicestudio", "text": "Hello world.", "output": "/tmp/voice.wav", "voice": "narrator" }),
+            ),
+            ("voice_list", json!({ "engine": "voicestudio" })),
         ]
     }
 
