@@ -28,6 +28,7 @@ concat-worker = { path = "crates/concat-worker" }
 concat-doc = { path = "crates/concat-doc" }
 concat-import = { path = "crates/concat-import" }
 concat = { path = "crates/concat" }
+agentcut-spec = { path = "crates/agentcut-spec" }
 
 # float_roundtrip: every number a save writes is read back as the same
 # number. Without it the parser is faster and a last digit off for about
