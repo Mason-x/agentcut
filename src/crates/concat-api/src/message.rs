@@ -27,6 +27,7 @@
 //! refusals.
 
 use crate::wire::{Command, ShapeStyle, VideoSettings};
+use agentcut_finish::{AudioFinishSpec, ExportPreset};
 use agentcut_inspect::{
     AudioReport, AudioReportOptions, ContactSheetOptions, ContactSheetResult, CutsFilmstripOptions,
     CutsFilmstripResult, TimelineLintOptions, TimelineLintReport,
@@ -564,14 +565,19 @@ pub enum Request {
         #[serde(flatten)]
         options: ContactSheetOptions,
     },
-    /// Mixes an open project's active timeline audio and reports ITU-R
-    /// BS.1770-4 loudness (LUFS), 4× oversampled true peak (dBTP), silence
-    /// spans, and clipping bursts.
+    /// Mixes an open project's active timeline audio (or decodes `file`
+    /// directly) and reports ITU-R BS.1770-4 loudness (LUFS), 4× oversampled
+    /// true peak (dBTP), silence spans, and clipping bursts.
     #[serde(rename = "inspect.audioReport")]
     InspectAudioReport {
-        /// The project folder.
-        path: String,
-        /// Window and detection thresholds.
+        /// The project folder (required unless `file` is given).
+        #[serde(default)]
+        path: Option<String>,
+        /// Optional path to an exported media or audio file to measure
+        /// directly instead of an open project's timeline.
+        #[serde(default)]
+        file: Option<String>,
+        /// Window, detection thresholds, and `raw` pre-finish toggle.
         #[serde(flatten)]
         options: AudioReportOptions,
     },
@@ -607,10 +613,29 @@ pub struct Fill {
 pub struct ExportSpec {
     /// The file to write.
     pub output: String,
-    /// Constant rate factor; lower is better and bigger. 20 when absent.
+    /// Named quality preset: `"draft"` (fits 1280×720 / 720×1280 portrait,
+    /// CRF 28, `veryfast`, 128 kbps audio) or `"final"` (full timeline
+    /// resolution, CRF 18, `slow`, 192 kbps audio, `-14 LUFS` / `-1 dBTP`
+    /// loudness normalisation enabled by default). Explicit `width`, `height`,
+    /// `crf`, `preset`, and `audio` fields override preset defaults.
+    #[serde(default)]
+    pub quality: Option<ExportPreset>,
+    /// Deterministic PRNG seed for procedural shaders. Overrides the project's
+    /// `EditSpec.seed` when provided; defaults to the project seed or `0`.
+    #[serde(default)]
+    pub seed: Option<u64>,
+    /// Audio finishing overrides (loudness normalisation and speech-triggered
+    /// ducking). Merges over the project's `EditSpec.audio`; under
+    /// `quality: "final"`, loudness normalisation defaults to `-14 LUFS` /
+    /// `-1 dBTP` unless explicitly disabled.
+    #[serde(default)]
+    pub audio: Option<AudioFinishSpec>,
+    /// Constant rate factor; lower is better and bigger. 20 when absent (or
+    /// 28 for `draft`, 18 for `final`).
     #[serde(default)]
     pub crf: Option<u8>,
-    /// The x264 preset name. "medium" when absent.
+    /// The x264 preset name ("medium" when absent), or `"draft"` / `"final"`
+    /// as a shorthand for `quality`.
     #[serde(default)]
     pub preset: Option<String>,
     /// Output width; the timeline's when absent.

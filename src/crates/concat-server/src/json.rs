@@ -694,7 +694,8 @@ mod tests {
         assert_eq!(
             reply["result"]["capabilities"],
             serde_json::json!([
-                "events", "captions", "models", "speech", "spec", "inspect", "luts", "json-rpc"
+                "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish",
+                "json-rpc"
             ]),
             "the transport listening is named"
         );

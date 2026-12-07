@@ -493,7 +493,7 @@ pub fn catalogue() -> Vec<Tool> {
         method(
             "export_start",
             "Start an export",
-            "Starts rendering an open project's active timeline to `output` (an .mp4 path), as the window's Export does. Returns at once with a `job` id; follow it with `export_wait` or `export_status`. Optional: crf (quality, lower is better, 20 by default), preset (x264 speed, \"medium\"), width/height, rateNum/rateDen, codec (\"h264\", \"hevc\" or \"av1\"), tenBit, colorRange, hdr. One export runs at a time; another is refused as busy.",
+            "Starts rendering an open project's active timeline to `output` (an .mp4 path), as the window's Export does. Returns at once with a `job` id; follow it with `export_wait` or `export_status`. Optional: `quality` (\"draft\" for fast 720p CRF 28 128 kbps audio, or \"final\" for full-res CRF 18 192 kbps audio with -14 LUFS / -1 dBTP loudness normalisation by default), `seed` (u64 PRNG seed for deterministic procedural shaders), `audio` ({normalize, ducking} finishing overrides), crf, preset (x264 speed or \"draft\"/\"final\"), width/height, rateNum/rateDen, codec (\"h264\", \"hevc\" or \"av1\"), tenBit, colorRange, hdr. One export runs at a time; another is refused as busy.",
             "export.run",
             Raw,
         ),
@@ -579,7 +579,7 @@ pub fn catalogue() -> Vec<Tool> {
         method(
             "audio_report",
             "Audio loudness and fault report",
-            "Mixes an open project's active timeline audio through the engine's exact export audio pipeline and reports ITU-R BS.1770-4 integrated/momentary/short-term loudness (LUFS), loudness range (LU), 4x oversampled true peak (dBTP), sample peak (dBFS), silence spans, and clipping bursts.",
+            "Analyses either an open project's active timeline (`path`, with `EditSpec.audio` ducking and loudness normalisation applied unless `raw: true`) or an exported media/audio file directly (`file`), reporting ITU-R BS.1770-4 integrated/momentary/short-term loudness (LUFS), loudness range (LU), 4x oversampled true peak (dBTP), sample peak (dBFS), silence spans, and clipping bursts.",
             "inspect.audioReport",
             Raw,
         )

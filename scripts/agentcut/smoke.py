@@ -20,6 +20,7 @@ env.sh first, so the binaries load the FFmpeg they were built against.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import pathlib
@@ -113,7 +114,7 @@ def json_rpc(binary):
             raise Failure(f"JSON-RPC {call['method']}: {json.dumps(reply)[:800]}")
     step("json-rpc version", started, json.dumps(replies[1]["result"]))
     caps = replies[1]["result"].get("capabilities", [])
-    for cap in ("spec", "inspect", "luts"):
+    for cap in ("spec", "inspect", "luts", "finish"):
         if cap not in caps:
             raise Failure(f"JSON-RPC version missing capability `{cap}`: {caps}")
     ids = [package.get("id") for package in replies[2]["result"]]
@@ -189,7 +190,7 @@ class Mcp:
         self.proc.wait(timeout=120)
 
 
-def check_export(out):
+def check_export(out, expected_size="1920x1080"):
     probe = json.loads(run([
         tool_path("ffprobe"), "-v", "error", "-count_frames",
         "-show_streams", "-show_format", "-of", "json", str(out),
@@ -208,7 +209,7 @@ def check_export(out):
     }
     wanted = {
         "video codec": "h264",
-        "size": "1920x1080",
+        "size": expected_size,
         "rate": "30/1",
         "frames": "180",
         "audio codec": "aac",
@@ -290,6 +291,7 @@ def main():
             path = (created.get("path") if isinstance(created, dict) else None) or str(work / "project")
             spec = {
                 "version": 1,
+                "seed": 42,
                 "video": {"name": "Smoke", "width": 1920, "height": 1080, "rateNum": 30, "rateDen": 1},
                 "media": {
                     "clip_a": {"file": str(media / "a.mp4")},
@@ -394,15 +396,65 @@ def main():
             if not lint.get("ok"):
                 raise Failure(f"smoke timeline_lint expected clean timeline: {lint}")
 
+            draft_out = work / "export-draft.mp4"
+            draft_job = mcp.tool(
+                "export_start",
+                path=path,
+                output=str(draft_out),
+                quality="draft",
+                codec="h264",
+            )
+            mcp.tool(
+                "export_wait",
+                note=lambda d: json.dumps(d)[:300],
+                job=draft_job["job"],
+                timeoutSeconds=600,
+            )
+
             out = work / "export.mp4"
-            job = mcp.tool("export_start", path=path, output=str(out), codec="h264")
+            job = mcp.tool(
+                "export_start",
+                path=path,
+                output=str(out),
+                quality="final",
+                codec="h264",
+            )
             exported = time.monotonic()
             mcp.tool("export_wait", note=lambda d: json.dumps(d)[:300],
                      job=job["job"], timeoutSeconds=600)
             took = time.monotonic() - exported
+
+            out_repeat = work / "export-repeat.mp4"
+            job2 = mcp.tool(
+                "export_start",
+                path=path,
+                output=str(out_repeat),
+                quality="final",
+                codec="h264",
+            )
+            mcp.tool("export_wait", note=lambda d: json.dumps(d)[:300],
+                     job=job2["job"], timeoutSeconds=600)
+
+            exported_audio = mcp.tool(
+                "audio_report",
+                note=lambda d: f"{d.get('integratedLufs', 0):.2f} LUFS, peak {d.get('truePeakDbtp', 0):.2f} dBTP",
+                file=str(out),
+            )
+            lufs = exported_audio.get("integratedLufs")
+            tp = exported_audio.get("truePeakDbtp")
+            if lufs is None or not (-14.6 <= lufs <= -13.4):
+                raise Failure(f"final export loudness out of -14 LUFS target: {exported_audio}")
+            if tp is None or tp > -0.95:
+                raise Failure(f"final export true peak exceeded -1.0 dBTP: {exported_audio}")
             mcp.close()
 
-        found, duration = check_export(out)
+        check_export(draft_out, expected_size="1280x720")
+        found, duration = check_export(out, expected_size="1920x1080")
+        sha_a = hashlib.sha256(out.read_bytes()).hexdigest()
+        sha_b = hashlib.sha256(out_repeat.read_bytes()).hexdigest()
+        if sha_a != sha_b:
+            raise Failure(f"final export is not bit-identical across runs: {sha_a} != {sha_b}")
+        print(f"ok   determinism            sha256={sha_a[:16]}... (2x identical)")
         print(f"ok   export                 {took:7.2f}s  "
               f"{', '.join(f'{k} {v}' for k, v in found.items())}, {duration:.2f} s, "
               f"{int(found['frames']) / took:.0f} frames/s")

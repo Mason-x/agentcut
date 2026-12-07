@@ -41,6 +41,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+pub use agentcut_finish::{AudioFinishSpec, DuckingSpec, ExportPreset, LoudnessSpec, TrackRole};
 pub use agentcut_inspect::{
     AudioReport, AudioReportOptions, ClippingEvent, ContactSheetFrame, ContactSheetOptions,
     ContactSheetResult, CutKind, CutRow, CutsFilmstripOptions, CutsFilmstripResult, FilmstripTile,
@@ -56,7 +57,7 @@ use concat_doc::commands::Command as DocCommand;
 use concat_doc::model::{self as dm, ItemId, Model};
 use concat_doc::{AnyId, Document};
 use concat_effects::{Catalogue, Kind, Licence, Package, Space};
-use concat_export::{ExportClip, ExportRequest};
+use concat_export::{ExportAudioFinish, ExportClip, ExportRequest};
 pub use concat_host::AppDirs;
 use concat_host::cutout::{self, AnalyseRequest, Cutouts};
 use concat_host::export::{self, Exporter};
@@ -82,7 +83,7 @@ const DEFAULT_PRESET: &str = "medium";
 /// What every build of the API serves, before what is decided by the
 /// build or the embedder is added; see [`VersionInfo::capabilities`].
 const CAPABILITIES: &[&str] = &[
-    "events", "captions", "models", "speech", "spec", "inspect", "luts",
+    "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish",
 ];
 
 /// The JSON Schema of [`Request`]: one alternative per method, each the
@@ -700,9 +701,15 @@ impl Api {
                 output.as_deref(),
                 &options,
             )?)),
-            Request::InspectAudioReport { path, options } => Ok(Reply::AudioReport(
-                self.inspect_audio_report(&path, &options)?,
-            )),
+            Request::InspectAudioReport {
+                path,
+                file,
+                options,
+            } => Ok(Reply::AudioReport(self.inspect_audio_report(
+                path.as_deref(),
+                file.as_deref(),
+                &options,
+            )?)),
             Request::InspectTimelineLint { path, options } => Ok(Reply::TimelineLint(
                 self.inspect_timeline_lint(&path, &options)?,
             )),
@@ -1047,15 +1054,28 @@ impl Api {
         .map_err(inspect_error_to_api)
     }
 
-    /// [`Request::InspectAudioReport`]: mixes active timeline audio and reports
-    /// LUFS, true peak, silences, and clipping.
+    /// [`Request::InspectAudioReport`]: mixes active timeline audio (or
+    /// measures an exported media/audio `file` directly) and reports LUFS,
+    /// true peak, silences, and clipping.
     pub fn inspect_audio_report(
         &self,
-        path: &str,
+        path: Option<&str>,
+        file: Option<&str>,
         options: &AudioReportOptions,
     ) -> Result<AudioReport, ApiError> {
-        let session = self.session(path)?;
-        agentcut_inspect::audio_report(session, options).map_err(inspect_error_to_api)
+        match (path, file) {
+            (_, Some(file_path)) => {
+                agentcut_inspect::audio_report_file(Path::new(file_path), options)
+                    .map_err(inspect_error_to_api)
+            }
+            (Some(project_path), None) => {
+                let session = self.session(project_path)?;
+                agentcut_inspect::audio_report(session, options).map_err(inspect_error_to_api)
+            }
+            (None, None) => Err(ApiError::invalid(
+                "inspect.audioReport requires either `path` (open project folder) or `file` (media/audio file path)",
+            )),
+        }
     }
 
     /// [`Request::InspectTimelineLint`]: inspects the active timeline for gaps,
@@ -1133,15 +1153,84 @@ impl Api {
             ));
         }
         let frame = session.frame();
+        let quality_preset = spec
+            .quality
+            .or_else(|| spec.preset.as_deref().and_then(ExportPreset::parse));
+        let preset_defaults =
+            quality_preset.map(|p| p.defaults(frame.width.get(), frame.height.get()));
+        let explicit_encoder_preset = if spec.quality.is_none()
+            && spec
+                .preset
+                .as_deref()
+                .and_then(ExportPreset::parse)
+                .is_some()
+        {
+            None
+        } else {
+            spec.preset.as_deref()
+        };
+
+        let (default_width, default_height) = preset_defaults
+            .as_ref()
+            .map(|d| (d.width, d.height))
+            .unwrap_or((frame.width.get(), frame.height.get()));
         let (width, height) = checked_size(
-            spec.width.unwrap_or(frame.width.get()),
-            spec.height.unwrap_or(frame.height.get()),
+            spec.width.unwrap_or(default_width),
+            spec.height.unwrap_or(default_height),
         )?;
         if let Some(crf) = spec.crf
             && crf > MAX_CRF
         {
             return Err(ApiError::invalid(format!("crf {crf} is over {MAX_CRF}")));
         }
+        let default_crf = preset_defaults.as_ref().map_or(DEFAULT_CRF, |d| d.crf);
+        let default_encoder_preset = preset_defaults
+            .as_ref()
+            .map_or(DEFAULT_PRESET, |d| d.encoder_preset);
+        let audio_bitrate_bps = preset_defaults
+            .as_ref()
+            .map_or(192_000, |d| d.audio_bitrate_bps);
+
+        let seed = spec
+            .seed
+            .or_else(|| agentcut_spec::load_seed(&document))
+            .unwrap_or(0);
+
+        let mut finish_spec = agentcut_spec::load_audio_finish(&document).unwrap_or_default();
+        if let Some(override_audio) = &spec.audio {
+            if let Some(norm) = &override_audio.normalize {
+                finish_spec.normalize = Some(norm.clone());
+            }
+            if let Some(duck) = &override_audio.ducking {
+                finish_spec.ducking = Some(duck.clone());
+            }
+        }
+        if finish_spec.normalize.is_none()
+            && let Some(default_norm) = preset_defaults.and_then(|d| d.default_normalize)
+        {
+            finish_spec.normalize = Some(default_norm);
+        }
+        finish_spec.validate().map_err(ApiError::invalid)?;
+
+        let (speech_tracks, ducked_tracks) = match (
+            finish_spec.ducking.as_ref().filter(|d| d.enabled),
+            document.view.showing,
+        ) {
+            (Some(duck), Some(sequence)) => {
+                agentcut_spec::resolve_ducking_track_indices(document.tables(), sequence, duck)
+            }
+            _ => (Vec::new(), Vec::new()),
+        };
+        let export_audio_finish = ExportAudioFinish {
+            spec: finish_spec,
+            speech_tracks,
+            ducked_tracks,
+            audio_bitrate_bps,
+        };
+        let audio_finish = export_audio_finish
+            .needs_finish_pipeline()
+            .then_some(export_audio_finish);
+
         let rate_num = spec.rate_num.unwrap_or(i64::from(frame.rate.num()));
         let rate_den = spec.rate_den.unwrap_or(i64::from(frame.rate.den()));
         checked_rate(rate_num, rate_den)?;
@@ -1168,11 +1257,10 @@ impl Api {
         };
         let host_spec = export::ExportSpec {
             output: spec.output.clone(),
-            crf: spec.crf.unwrap_or(DEFAULT_CRF),
-            preset: spec
-                .preset
-                .clone()
-                .unwrap_or_else(|| DEFAULT_PRESET.to_owned()),
+            crf: spec.crf.unwrap_or(default_crf),
+            preset: explicit_encoder_preset
+                .unwrap_or(default_encoder_preset)
+                .to_owned(),
             codec,
             ten_bit: spec.ten_bit.unwrap_or(false),
             rate_mode: export::RateMode::Vbr,
@@ -1196,15 +1284,18 @@ impl Api {
         // exports are: a crash there is an `export.failed` for the caller,
         // not this process gone (#762). The worker paints the titles.
         let render = match concat_host::export_apart::program() {
-            Some(_) => Render::Apart(Box::new(concat_host::export_apart::Order::new(
-                &document,
-                project_dir.clone(),
-                &host_spec,
-                width,
-                height,
-                rate_num,
-                rate_den,
-            ))),
+            Some(_) => Render::Apart(Box::new(
+                concat_host::export_apart::Order::new(
+                    &document,
+                    project_dir.clone(),
+                    &host_spec,
+                    width,
+                    height,
+                    rate_num,
+                    rate_den,
+                )
+                .with_finish(seed, audio_finish),
+            )),
             None => {
                 let titles = self.title_clips(session, width, height);
                 let mut request = export::request(session, &host_spec, titles);
@@ -1212,6 +1303,8 @@ impl Api {
                 request.height = height;
                 request.rate_num = rate_num;
                 request.rate_den = rate_den;
+                request.seed = seed;
+                request.audio_finish = audio_finish;
                 Render::Here(Box::new(request))
             }
         };
@@ -1399,6 +1492,7 @@ impl Api {
         size: Option<(u32, u32)>,
     ) -> Result<(u32, u32, Vec<u8>), ApiError> {
         let session = self.session(path)?;
+        let seed = agentcut_spec::load_seed(&session.document()).unwrap_or(0);
         let settings = session.frame();
         let (width, height) = size.unwrap_or((settings.width.get(), settings.height.get()));
         let (width, height) = checked_size(width, height)?;
@@ -1408,7 +1502,7 @@ impl Api {
         clips.extend(self.title_pictures(path)?);
         let pixels = self
             .monitor
-            .frame(
+            .frame_seeded(
                 Arc::new(clips),
                 &settings,
                 FrameSpec {
@@ -1426,6 +1520,7 @@ impl Api {
                     ],
                     nearest: false,
                 },
+                seed,
             )
             .map_err(ApiError::failed)?;
         Ok((width, height, pixels))
@@ -2746,7 +2841,7 @@ mod tests {
         assert_eq!(
             base.capabilities,
             [
-                "events", "captions", "models", "speech", "spec", "inspect", "luts"
+                "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish"
             ]
             .map(str::to_owned)
         );
@@ -2766,6 +2861,7 @@ mod tests {
                 "spec",
                 "inspect",
                 "luts",
+                "finish",
                 "json-rpc",
                 "unix-socket"
             ]),
