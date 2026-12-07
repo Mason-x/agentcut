@@ -453,6 +453,21 @@ pub fn catalogue() -> Vec<Tool> {
             Raw,
         ),
         method(
+            "overlays_list",
+            "List overlays",
+            "Lists built-in and imported overlays (Noto Lottie emojis, Fluent APNG emojis, Iconify Lucide/Tabler/MDI SVG icons, and imported sequences) with licence metadata. Place any entry in `EditSpec.media` as `overlay:<id>` with optional `color`, `fps`, `size`, and `loop`.",
+            "overlay.list",
+            Raw,
+        )
+        .reading(),
+        method(
+            "overlay_import",
+            "Import an overlay",
+            "Imports a Lottie `.json`, `.apng`, animated `.png`, `.svg`, Iconify JSON icon set, or image sequence into the local overlay library after commercial-use licence checks, returning the installed overlay entries.",
+            "overlay.import",
+            Raw,
+        ),
+        method(
             "project_cover",
             "Write the project's cover",
             "Writes the project's cover to `output` as a PNG: the picture or frame set with `edit_apply` and a `setCover` command ({\"kind\":\"frame\",\"time\":s} or {\"kind\":\"picture\",\"path\":file}), or with none a frame early in the edit. `width` and `height` default to the timeline's.",
@@ -1244,6 +1259,25 @@ mod tests {
                         "spdx": "CC0-1.0",
                         "author": "Test",
                         "source": "https://example.com/warm.cube",
+                        "evidence": "LICENSE.txt",
+                        "checked": "2026-12-07"
+                    }
+                }),
+            ),
+            (
+                "overlays_list",
+                json!({ "kind": "lottie", "collection": "noto" }),
+            ),
+            (
+                "overlay_import",
+                json!({
+                    "file": "/tmp/badge.json",
+                    "name": "Badge",
+                    "tags": ["badge"],
+                    "licence": {
+                        "spdx": "CC0-1.0",
+                        "author": "Test",
+                        "source": "https://example.com/badge.json",
                         "evidence": "LICENSE.txt",
                         "checked": "2026-12-07"
                     }

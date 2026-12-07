@@ -695,7 +695,7 @@ mod tests {
             reply["result"]["capabilities"],
             serde_json::json!([
                 "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish",
-                "json-rpc"
+                "overlays", "json-rpc"
             ]),
             "the transport listening is named"
         );

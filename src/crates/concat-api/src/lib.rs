@@ -48,6 +48,7 @@ pub use agentcut_inspect::{
     LintCode, LintIssue, LintItemRef, LintSeverity, NormalizedRect, SilenceSpan,
     TimelineLintOptions, TimelineLintReport,
 };
+pub use agentcut_overlay::{OverlayAssetInfo, OverlayImportOptions, OverlayKind, OverlayLicence};
 pub use agentcut_spec::{
     EditSpec, SpecApplyResult, SpecDiagnostic, SpecDiffSummary, SpecIdMap, SpecValidation,
 };
@@ -83,7 +84,7 @@ const DEFAULT_PRESET: &str = "medium";
 /// What every build of the API serves, before what is decided by the
 /// build or the embedder is added; see [`VersionInfo::capabilities`].
 const CAPABILITIES: &[&str] = &[
-    "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish",
+    "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish", "overlays",
 ];
 
 /// The JSON Schema of [`Request`]: one alternative per method, each the
@@ -320,6 +321,7 @@ impl Api {
         if effects.is_dir() {
             let _ = Catalogue::install(&effects);
         }
+        concat_host::init_overlays(&dirs);
         let book = Arc::new(job::Book::default());
         let events: EventSink = {
             let book = Arc::clone(&book);
@@ -534,6 +536,25 @@ impl Api {
                 semantics,
                 licence,
             )?)),
+            Request::OverlayList {
+                kind,
+                collection,
+                query,
+            } => Ok(Reply::Overlays(self.list_overlays(
+                kind.as_deref(),
+                collection.as_deref(),
+                query.as_deref(),
+            )?)),
+            Request::OverlayImport {
+                file,
+                name,
+                collection,
+                tags,
+                fps,
+                licence,
+            } => Ok(Reply::Overlays(
+                self.import_overlay(&file, name, collection, tags, fps, licence)?,
+            )),
             Request::TemplateList => Ok(Reply::Templates(templates::list(&self.dirs.config))),
             Request::ShapesList => Ok(Reply::Shapes(shape_cards())),
             Request::ClipsBounds { path } => Ok(Reply::Bounds(self.bounds(&path)?)),
@@ -923,6 +944,65 @@ impl Api {
         Ok(package_info(package))
     }
 
+    /// [`Request::OverlayList`]: returns built-in and user-imported overlays
+    /// matching the optional `kind`, `collection`, and `query` filters.
+    pub fn list_overlays(
+        &self,
+        kind: Option<&str>,
+        collection: Option<&str>,
+        query: Option<&str>,
+    ) -> Result<Vec<OverlayAssetInfo>, ApiError> {
+        let parsed_kind = match kind {
+            None => None,
+            Some("lottie") => Some(OverlayKind::Lottie),
+            Some("apng") => Some(OverlayKind::Apng),
+            Some("svg") => Some(OverlayKind::Svg),
+            Some("sequence") => Some(OverlayKind::Sequence),
+            Some(other) => {
+                return Err(ApiError::invalid(format!(
+                    "{other:?} is not an overlay kind: lottie, apng, svg or sequence"
+                )));
+            }
+        };
+        concat_host::init_overlays(&self.dirs);
+        Ok(agentcut_overlay::list_overlays(
+            parsed_kind,
+            collection,
+            query,
+        ))
+    }
+
+    /// [`Request::OverlayImport`]: imports a Lottie, APNG, SVG, Iconify JSON
+    /// icon set, or image sequence into `dirs.data/overlays`, enforcing the
+    /// commercial-use licence policy.
+    pub fn import_overlay(
+        &self,
+        file: &str,
+        name: Option<String>,
+        collection: Option<String>,
+        tags: Vec<String>,
+        fps: Option<f64>,
+        licence: Option<LicenceInfo>,
+    ) -> Result<Vec<OverlayAssetInfo>, ApiError> {
+        concat_host::init_overlays(&self.dirs);
+        let options = OverlayImportOptions {
+            name,
+            collection,
+            tags,
+            fps,
+            licence: licence.map(|lic| OverlayLicence {
+                spdx: lic.spdx,
+                author: lic.author,
+                source: lic.source,
+                evidence: lic.evidence,
+                checked: lic.checked,
+            }),
+        };
+        let overlays_dir = self.dirs.data.join("overlays");
+        agentcut_overlay::import_overlay(&overlays_dir, Path::new(file), &options)
+            .map_err(overlay_error_to_api)
+    }
+
     /// [`Request::SpecValidate`]: validates a declarative edit spec without
     /// modifying any project, returning field-path diagnostics.
     pub fn spec_validate(
@@ -941,16 +1021,17 @@ impl Api {
             if sym.trim().is_empty() || media_spec.file.trim().is_empty() {
                 continue;
             }
+            let resolved_path = media_spec.resolved_path();
             if let Some(existing) = doc
                 .as_ref()
-                .and_then(|d| d.media.iter().find(|(_, m)| m.path == media_spec.file))
+                .and_then(|d| d.media.iter().find(|(_, m)| m.path == resolved_path))
                 .map(|(_, m)| m.as_ref().clone())
             {
                 known_media.insert(sym.clone(), existing);
                 continue;
             }
             if !skip_media_probe {
-                match media::probe(&media_spec.file) {
+                match media::probe(&resolved_path) {
                     Ok(summary) => {
                         known_media.insert(sym.clone(), summary.to_new_media());
                     }
@@ -2686,6 +2767,17 @@ fn inspect_error_to_api(error: agentcut_inspect::InspectError) -> ApiError {
     }
 }
 
+/// Maps an `agentcut_overlay::OverlayError` into an [`ApiError`].
+fn overlay_error_to_api(error: agentcut_overlay::OverlayError) -> ApiError {
+    match error {
+        agentcut_overlay::OverlayError::Invalid(msg) => ApiError::invalid(msg),
+        agentcut_overlay::OverlayError::NotFound(id) => {
+            ApiError::new(ErrorCode::NotFound, format!("unknown overlay `{id}`"))
+        }
+        agentcut_overlay::OverlayError::Failed(msg) => ApiError::failed(msg),
+    }
+}
+
 /// Writes RGBA pixels as a PNG, creating the folder above the file.
 fn write_png(output: &Path, width: u32, height: u32, pixels: &[u8]) -> Result<(), ApiError> {
     let could_not = |error: &dyn std::fmt::Display| {
@@ -2841,7 +2933,8 @@ mod tests {
         assert_eq!(
             base.capabilities,
             [
-                "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish"
+                "events", "captions", "models", "speech", "spec", "inspect", "luts", "finish",
+                "overlays"
             ]
             .map(str::to_owned)
         );
@@ -2862,6 +2955,7 @@ mod tests {
                 "inspect",
                 "luts",
                 "finish",
+                "overlays",
                 "json-rpc",
                 "unix-socket"
             ]),

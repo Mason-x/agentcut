@@ -32,6 +32,7 @@ use agentcut_inspect::{
     AudioReport, AudioReportOptions, ContactSheetOptions, ContactSheetResult, CutsFilmstripOptions,
     CutsFilmstripResult, TimelineLintOptions, TimelineLintReport,
 };
+use agentcut_overlay::OverlayAssetInfo;
 use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
 use concat_host::export::Progress;
 use concat_host::media::MediaSummary;
@@ -197,6 +198,44 @@ pub enum Request {
         semantics: Vec<String>,
         /// Optional provenance and licence metadata; rejected if disallowed
         /// (NC, ND, SA, copyleft, or unknown SPDX).
+        #[serde(default)]
+        licence: Option<LicenceInfo>,
+    },
+
+    /// Lists built-in and imported overlays (Lottie, APNG, SVG icons, image
+    /// sequences) with commercial licence metadata.
+    #[serde(rename = "overlay.list")]
+    OverlayList {
+        /// Restrict to one kind: `"lottie"`, `"apng"`, `"svg"`, or `"sequence"`.
+        #[serde(default)]
+        kind: Option<String>,
+        /// Restrict to one collection (e.g. `"noto"`, `"fluent"`, `"lucide"`).
+        #[serde(default)]
+        collection: Option<String>,
+        /// Case-insensitive substring filter over id, name, collection, and tags.
+        #[serde(default)]
+        query: Option<String>,
+    },
+
+    /// Imports a Lottie `.json`, `.apng`, animated `.png`, `.svg`, Iconify JSON
+    /// icon set, or image sequence into the local overlay library.
+    #[serde(rename = "overlay.import")]
+    OverlayImport {
+        /// Path to the overlay file, directory, printf pattern, or `.seq.json`.
+        file: String,
+        /// Optional display name (also sets the `user.<slug>` overlay id).
+        #[serde(default)]
+        name: Option<String>,
+        /// Optional collection namespace.
+        #[serde(default)]
+        collection: Option<String>,
+        /// Optional semantic tags.
+        #[serde(default)]
+        tags: Vec<String>,
+        /// Optional default fps for imported image sequences.
+        #[serde(default)]
+        fps: Option<f64>,
+        /// Optional provenance and licence metadata; rejected if disallowed.
         #[serde(default)]
         licence: Option<LicenceInfo>,
     },
@@ -737,6 +776,8 @@ pub enum Reply {
     Packages(Vec<PackageInfo>),
     /// [`Request::CatalogueImportLut`].
     Package(PackageInfo),
+    /// [`Request::OverlayList`] and [`Request::OverlayImport`].
+    Overlays(Vec<OverlayAssetInfo>),
     /// [`Request::TemplateList`].
     Templates(Vec<TemplateInfo>),
     /// [`Request::TemplateSave`].

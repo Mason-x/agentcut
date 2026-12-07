@@ -9,6 +9,7 @@
 
 use crate::message::EditorView;
 use agentcut_inspect::{AudioReport, ContactSheetResult, CutsFilmstripResult, TimelineLintReport};
+use agentcut_overlay::OverlayAssetInfo;
 use agentcut_spec::{EditSpec, SpecApplyResult, SpecValidation};
 use concat_host::{ProjectInfo, media::MediaSummary, templates::TemplateInfo};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
@@ -91,6 +92,7 @@ fn reply_schema(method: &str, generator: &mut SchemaGenerator) -> Option<Value> 
         "project.cover" => of::<Written>(generator),
         "catalogue.list" => of::<Vec<PackageInfo>>(generator),
         "catalogue.importLut" => of::<PackageInfo>(generator),
+        "overlay.list" | "overlay.import" => of::<Vec<OverlayAssetInfo>>(generator),
         "template.list" => of::<Vec<TemplateInfo>>(generator),
         "template.save" => of::<TemplateInfo>(generator),
         "export.run"

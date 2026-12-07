@@ -114,7 +114,7 @@ def json_rpc(binary):
             raise Failure(f"JSON-RPC {call['method']}: {json.dumps(reply)[:800]}")
     step("json-rpc version", started, json.dumps(replies[1]["result"]))
     caps = replies[1]["result"].get("capabilities", [])
-    for cap in ("spec", "inspect", "luts", "finish"):
+    for cap in ("spec", "inspect", "luts", "finish", "overlays"):
         if cap not in caps:
             raise Failure(f"JSON-RPC version missing capability `{cap}`: {caps}")
     ids = [package.get("id") for package in replies[2]["result"]]
@@ -287,6 +287,16 @@ def main():
             if imported_lut.get("id") != "user.smoke-identity":
                 raise Failure(f"unexpected lut_import result: {imported_lut}")
 
+            # Verify M5 built-in overlay catalogue (Noto Lottie, Fluent APNG, Iconify SVGs).
+            overlays = mcp.tool(
+                "overlays_list",
+                note=lambda d: f"{len(d)} overlays",
+            )
+            overlay_ids = {o.get("id") for o in overlays}
+            for expected in ("noto.fire", "fluent.fire", "lucide.sparkles"):
+                if expected not in overlay_ids:
+                    raise Failure(f"missing built-in overlay `{expected}`")
+
             created = mcp.tool("project_create", location=str(work), name="project")
             path = (created.get("path") if isinstance(created, dict) else None) or str(work / "project")
             spec = {
@@ -296,6 +306,8 @@ def main():
                 "media": {
                     "clip_a": {"file": str(media / "a.mp4")},
                     "clip_b": {"file": str(media / "b.mp4")},
+                    "fire_emoji": {"file": "overlay:noto.fire", "loop": True, "size": 256},
+                    "spark_icon": {"file": "overlay:lucide.sparkles", "color": "#ffcc00", "size": 192},
                 },
                 "tracks": [
                     {
@@ -332,6 +344,32 @@ def main():
                                 "duration": 0.8,
                                 "package": "kdenlive.luma-wipe",
                                 "params": {"luma": 4.0, "softness": 0.15},
+                            },
+                        ],
+                    },
+                    {
+                        "id": "V_overlay_emoji",
+                        "items": [
+                            {
+                                "kind": "clip",
+                                "id": "ov_fire",
+                                "media": "fire_emoji",
+                                "start": 0.0,
+                                "duration": 6.0,
+                                "transform": {"offsetX": 0.38, "offsetY": -0.34, "scale": 0.22},
+                            },
+                        ],
+                    },
+                    {
+                        "id": "V_overlay_icon",
+                        "items": [
+                            {
+                                "kind": "clip",
+                                "id": "ov_spark",
+                                "media": "spark_icon",
+                                "start": 0.0,
+                                "duration": 6.0,
+                                "transform": {"offsetX": -0.38, "offsetY": -0.34, "scale": 0.16},
                             },
                         ],
                     },

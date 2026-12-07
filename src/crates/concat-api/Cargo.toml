@@ -16,6 +16,7 @@ concat-host.workspace = true
 # scheduler's background lane like the window's Captions sheet.
 concat-speech.workspace = true
 agentcut-finish.workspace = true
+agentcut-overlay.workspace = true
 agentcut-spec.workspace = true
 agentcut-inspect.workspace = true
 serde = { version = "1", features = ["derive"] }
@@ -34,6 +35,7 @@ schema = [
     "dep:schemars",
     "concat-host/schema",
     "agentcut-finish/schema",
+    "agentcut-overlay/schema",
     "agentcut-spec/schema",
     "agentcut-inspect/schema",
 ]
