@@ -133,9 +133,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
+name = "agentcut-finish"
+version = "0.2.13"
+dependencies = [
+ "schemars",
+ "serde",
+ "thiserror 2.0.20",
+]
+
+[[package]]
 name = "agentcut-inspect"
 version = "0.2.13"
 dependencies = [
+ "agentcut-finish",
  "agentcut-spec",
  "base64 0.22.1",
  "concat-core",
@@ -156,6 +166,7 @@ dependencies = [
 name = "agentcut-spec"
 version = "0.2.13"
 dependencies = [
+ "agentcut-finish",
  "concat-doc",
  "concat-effects",
  "schemars",
@@ -1202,6 +1213,7 @@ dependencies = [
 name = "concat-api"
 version = "0.2.13"
 dependencies = [
+ "agentcut-finish",
  "agentcut-inspect",
  "agentcut-spec",
  "base64 0.22.1",
@@ -1286,6 +1298,7 @@ dependencies = [
 name = "concat-export"
 version = "0.2.13"
 dependencies = [
+ "agentcut-finish",
  "concat-core",
  "concat-doc",
  "concat-effects",

@@ -126,6 +126,8 @@ pub struct TransitionPass {
     /// The package's 2D grayscale luma map (or atlas), bound at group 3 and
     /// read through `luma_at(uv)`; None binds the identity reveal map.
     pub luma: Option<Arc<RevealMap>>,
+    /// Deterministic shader seed (`0.0` when unseeded), passed as `frame.seed`.
+    pub seed: f32,
     /// The shape a compositor that runs no shaders draws instead: the
     /// FFmpeg `xfade` name the package's manifest declares, which the CPU
     /// reference knows how to draw in plain arithmetic. None, or a name it

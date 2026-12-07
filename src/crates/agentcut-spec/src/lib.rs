@@ -26,6 +26,7 @@ pub mod spec;
 pub mod symbols;
 pub mod validate;
 
+pub use agentcut_finish::{AudioFinishSpec, DuckingSpec, ExportPreset, LoudnessSpec, TrackRole};
 pub use apply::{ApplyOutcome, PreparedSpec, apply_to_draft, prepare};
 pub use error::{
     SpecApplyResult, SpecDiagnostic, SpecDiffSummary, SpecError, SpecIdMap, SpecValidation,
@@ -37,5 +38,9 @@ pub use spec::{
     SoundLayerSpec, TakeSpec, TextAlignSpec, TextCaseSpec, TextRunSpec, TitleSpec, TrackSpec,
     TransformSpec, TransitionSpec, VideoSpec,
 };
-pub use symbols::{SYMBOLS_RESIDUAL_KEY, SymbolMap};
+pub use symbols::{
+    AUDIO_FINISH_RESIDUAL_KEY, SEED_RESIDUAL_KEY, SYMBOLS_RESIDUAL_KEY, SymbolMap,
+    TRACK_ROLES_RESIDUAL_KEY, load_audio_finish, load_seed, load_track_roles,
+    resolve_ducking_track_indices, store_audio_finish, store_seed, store_track_roles,
+};
 pub use validate::validate;

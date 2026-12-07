@@ -266,6 +266,10 @@ pub struct AudioReportOptions {
     /// clipping; `-0.05` dBFS when absent.
     #[serde(default)]
     pub clip_threshold_dbfs: Option<f64>,
+    /// When `true`, analyse the raw pre-finish timeline mix without applying
+    /// the project's `EditSpec.audio` ducking or loudness normalisation.
+    #[serde(default)]
+    pub raw: bool,
 }
 
 /// One contiguous silent stretch detected in the mixed timeline audio.
@@ -349,6 +353,17 @@ pub struct AudioReport {
     pub silences: Vec<SilenceSpan>,
     /// Detected clipping bursts.
     pub clipping: Vec<ClippingEvent>,
+    /// True when speech-triggered ducking from `EditSpec.audio` was applied
+    /// before measurement.
+    #[serde(default)]
+    pub ducking_applied: bool,
+    /// True when loudness normalisation from `EditSpec.audio` was applied
+    /// before measurement.
+    #[serde(default)]
+    pub normalize_applied: bool,
+    /// Broad gain applied by loudness normalisation in dB, when active.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub applied_gain_db: Option<f64>,
 }
 
 // ---------------------------------------------------------------------------

@@ -1299,6 +1299,7 @@ fn a_transition_kept_on_the_device_matches_the_read_back_one() {
         )],
         treatments: Vec::new(),
         output: concat_core::frame::Signal::Sdr,
+        seed: 0.0,
     };
     let (from, to) = (plan([220, 30, 30, 255]), plan([30, 30, 220, 255]));
     let catalogue = concat_effects::Catalogue::builtin();
@@ -1354,6 +1355,7 @@ fn a_frame_drawn_before_is_not_uploaded_again() {
             layers: vec![PlannedLayer::picture(detached_clip(), Arc::clone(frame))],
             treatments: Vec::new(),
             output: concat_core::frame::Signal::Sdr,
+            seed: 0.0,
         };
         gpu.render_texture(&plan).expect("draws");
     };
@@ -1419,6 +1421,7 @@ fn running_out_of_memory_halves_the_pool() {
         )],
         treatments: Vec::new(),
         output: concat_core::frame::Signal::Sdr,
+        seed: 0.0,
     };
     gpu.render_texture(&plan).expect("draws");
     assert!(gpu.pool_budget() <= (before / 2).max(POOL_FLOOR));
@@ -1438,6 +1441,7 @@ fn the_pool_stays_within_its_limits() {
             layers: vec![PlannedLayer::picture(detached_clip(), frame)],
             treatments: Vec::new(),
             output: concat_core::frame::Signal::Sdr,
+            seed: 0.0,
         };
         gpu.render_texture(&plan).expect("draws");
     }
@@ -2011,7 +2015,7 @@ fn treated(
     gpu.used.values_mut().for_each(|used| *used = 0);
     gpu.composites += 1;
     let source = written(gpu, size, picture);
-    let drawn = gpu.run_passes(size.0, size.1, source, passes, 0.0, 0.0);
+    let drawn = gpu.run_passes(size.0, size.1, source, passes, 0.0, 0.0, 0.0);
     let out = read_floats(gpu, size, drawn);
     gpu.retire();
     out
@@ -3168,4 +3172,42 @@ fn windows_rungs_ask_dx12_alone() {
             },
         ]
     );
+}
+
+/// Shaders using `hash()` read `frame.seed`: identical seeds produce
+/// bit-identical pixels, distinct seeds produce distinct grain, and `seed = 0`
+/// leaves unseeded output untouched.
+#[test]
+fn a_seed_deterministically_varies_random_shaders() {
+    let Some(mut gpu) = gpu() else { return };
+    let grain = concat_effects::Catalogue::builtin()
+        .get("concat.film-grain")
+        .expect("concat.film-grain");
+    let pass = grain
+        .pass(
+            &std::collections::BTreeMap::from([("amount".to_owned(), 80.0)]),
+            None,
+        )
+        .expect("pass");
+    let base = Arc::new(solid(32, 32, [128, 128, 128, 255]));
+    let render = |gpu: &mut WgpuCompositor, seed: f32| {
+        let mut layer = PlannedLayer::picture(detached_clip(), Arc::clone(&base));
+        layer.effects = vec![pass.clone()];
+        let plan = FramePlan {
+            time: concat_core::time::Rational::from_int(1),
+            width: 32,
+            height: 32,
+            canvas: [0, 0, 0, 255],
+            layers: vec![layer],
+            treatments: Vec::new(),
+            output: concat_core::frame::Signal::Sdr,
+            seed,
+        };
+        gpu.render(&plan).into_pixels()
+    };
+    let s1_a = render(&mut gpu, 1.25);
+    let s1_b = render(&mut gpu, 1.25);
+    let s2 = render(&mut gpu, 1.75);
+    assert_eq!(s1_a, s1_b, "same seed must render bit-identically");
+    assert_ne!(s1_a, s2, "different seeds must produce distinct grain");
 }

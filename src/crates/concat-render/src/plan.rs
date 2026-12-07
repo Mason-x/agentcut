@@ -785,6 +785,8 @@ pub struct FramePlan {
     /// timeline an HDR clip keeps its light above white as it uploads, and
     /// the resolve rolls the frame off for an SDR screen.
     pub output: Signal,
+    /// Deterministic shader seed (`0.0` when unseeded), passed as `frame.seed`.
+    pub seed: f32,
 }
 
 impl FramePlan {
@@ -798,6 +800,7 @@ impl FramePlan {
             layers: Vec::new(),
             treatments: Vec::new(),
             output: Signal::Sdr,
+            seed: 0.0,
         }
     }
 
@@ -957,6 +960,7 @@ pub fn plan_frame(timeline: &Timeline, time: Rational) -> FramePlan {
         layers,
         treatments: Vec::new(),
         output: Signal::Sdr,
+        seed: 0.0,
     }
 }
 

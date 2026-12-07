@@ -10,7 +10,9 @@
 //! - Clipping burst detection.
 //! - Cut-boundary step-discontinuity (pop/click) detection.
 
-use std::sync::OnceLock;
+use agentcut_finish::loudness::{
+    db_to_linear, linear_to_db, measure_stereo_f32, true_peak_envelope,
+};
 
 use crate::types::{AudioReport, AudioReportOptions, ClippingEvent, SilenceSpan};
 
@@ -30,196 +32,14 @@ pub const DEFAULT_POP_MIN_STEP: f64 = 0.08;
 /// Default minimum ratio of cut step vs surrounding local RMS step delta.
 pub const DEFAULT_POP_MIN_RATIO: f64 = 4.0;
 
-/// Direct Form II Transposed biquad filter in `f64`.
-#[derive(Clone, Copy, Debug)]
-struct Biquad {
-    b0: f64,
-    b1: f64,
-    b2: f64,
-    a1: f64,
-    a2: f64,
-    z1: f64,
-    z2: f64,
-}
-
-impl Biquad {
-    const fn new(b0: f64, b1: f64, b2: f64, a1: f64, a2: f64) -> Self {
-        Self {
-            b0,
-            b1,
-            b2,
-            a1,
-            a2,
-            z1: 0.0,
-            z2: 0.0,
-        }
-    }
-
-    #[inline]
-    fn process(&mut self, x: f64) -> f64 {
-        let y = self.b0 * x + self.z1;
-        self.z1 = self.b1 * x - self.a1 * y + self.z2;
-        self.z2 = self.b2 * x - self.a2 * y;
-        y
-    }
-}
-
-/// ITU-R BS.1770-4 K-weighting filter for one channel at 48 kHz.
-#[derive(Clone, Copy, Debug)]
-struct KWeight {
-    stage1: Biquad,
-    stage2: Biquad,
-}
-
-impl KWeight {
-    const fn new_48k() -> Self {
-        Self {
-            // Stage 1: pre-filter (+4 dB high-shelf, ITU-R BS.1770-4 Table 1).
-            stage1: Biquad::new(
-                1.53512485958697,
-                -2.69169618940638,
-                1.19839281085285,
-                -1.69065929318241,
-                0.73248077421585,
-            ),
-            // Stage 2: RLB high-pass weighting (ITU-R BS.1770-4 Table 2).
-            stage2: Biquad::new(1.0, -2.0, 1.0, -1.99004745483398, 0.99007225036621),
-        }
-    }
-
-    #[inline]
-    fn process(&mut self, x: f64) -> f64 {
-        let y1 = self.stage1.process(x);
-        self.stage2.process(y1)
-    }
-}
-
-/// Number of FIR taps per polyphase branch for 4× true-peak oversampling
-/// (4 phases × 12 taps = 48 taps, matching ITU-R BS.1770-4 Annex 2).
-const TP_TAPS: usize = 12;
-const TP_PHASES: usize = 4;
-
-/// Modified Bessel function of the first kind, order 0, for Kaiser windowing.
-fn bessel_i0(x: f64) -> f64 {
-    let mut sum = 1.0_f64;
-    let mut term = 1.0_f64;
-    let half_x = x * 0.5;
-    for k in 1..=25 {
-        term *= (half_x / f64::from(k)).powi(2);
-        sum += term;
-        if term < 1e-16 * sum {
-            break;
-        }
-    }
-    sum
-}
-
-/// Polyphase 4× oversampling low-pass FIR kernels (`phases[p][k]`):
-/// - Phase 0 is the exact identity sample (`1.0` at centre tap) so integer
-///   samples are never attenuated.
-/// - Phases 1, 2, 3 are fractional-delay Kaiser-windowed sinc filters (`+0.25`,
-///   `+0.50`, `+0.75` samples) normalised to exact unity DC gain.
-fn true_peak_kernels() -> &'static [[f64; TP_TAPS]; TP_PHASES] {
-    static KERNELS: OnceLock<[[f64; TP_TAPS]; TP_PHASES]> = OnceLock::new();
-    KERNELS.get_or_init(|| {
-        let mut table = [[0.0_f64; TP_TAPS]; TP_PHASES];
-        let beta = 6.0_f64;
-        let denom = bessel_i0(beta);
-        let half_span = (TP_TAPS as f64) / 2.0; // 6.0 input samples each side
-        let centre = (TP_TAPS / 2 - 1) as isize; // tap 5 is offset 0
-
-        // Phase 0: exact sample at `centre`.
-        table[0][centre as usize] = 1.0;
-
-        for (phase, row) in table.iter_mut().enumerate().skip(1) {
-            let frac = (phase as f64) / (TP_PHASES as f64); // 0.25, 0.50, 0.75
-            let mut sum = 0.0_f64;
-            for (k, slot) in row.iter_mut().enumerate() {
-                // Distance from fractional sample position (centre + frac) to tap k.
-                let dt = (k as isize - centre) as f64 - frac;
-                let sinc = if dt.abs() < 1e-12 {
-                    1.0
-                } else {
-                    let pi_t = std::f64::consts::PI * dt;
-                    pi_t.sin() / pi_t
-                };
-                let norm_pos = dt / half_span;
-                let window = if norm_pos.abs() >= 1.0 {
-                    0.0
-                } else {
-                    bessel_i0(beta * (1.0 - norm_pos * norm_pos).sqrt()) / denom
-                };
-                let coeff = sinc * window;
-                *slot = coeff;
-                sum += coeff;
-            }
-            if sum.abs() > 1e-12 {
-                for slot in row.iter_mut() {
-                    *slot /= sum;
-                }
-            }
-        }
-        table
-    })
-}
-
-/// Computes the 4× oversampled true peak magnitude at each sample index of a
-/// single channel, returning `(max_true_peak, peak_sample_index)` and invoking
-/// `on_sample(idx, true_peak_abs)` for every input sample.
-fn scan_channel_true_peak(
-    samples: &[f32],
-    mut on_sample: impl FnMut(usize, f64),
-) -> (f64, Option<usize>) {
-    let kernels = true_peak_kernels();
-    let centre = TP_TAPS / 2 - 1;
-    let n = samples.len();
-    let mut max_tp = 0.0_f64;
-    let mut max_idx = None;
-    for i in 0..n {
-        let mut local_max = f64::from(samples[i]).abs();
-        for phase in kernels.iter().skip(1) {
-            let mut acc = 0.0_f64;
-            for (k, &h) in phase.iter().enumerate() {
-                let src = i as isize + k as isize - centre as isize;
-                if src >= 0 && (src as usize) < n {
-                    acc += h * f64::from(samples[src as usize]);
-                }
-            }
-            let mag = acc.abs();
-            if mag > local_max {
-                local_max = mag;
-            }
-        }
-        if local_max > max_tp {
-            max_tp = local_max;
-            max_idx = Some(i);
-        }
-        on_sample(i, local_max);
-    }
-    (max_tp, max_idx)
-}
-
 /// Converts a linear amplitude (`> 0`) to decibels, returning `None` for zero.
 pub fn lin_to_db(amp: f64) -> Option<f64> {
-    if amp > 0.0 && amp.is_finite() {
-        Some(20.0 * amp.log10())
-    } else {
-        None
-    }
+    linear_to_db(amp)
 }
 
 /// Converts decibels to linear amplitude.
 pub fn db_to_lin(db: f64) -> f64 {
-    10.0_f64.powf(db / 20.0)
-}
-
-/// Computes ITU-R BS.1770-4 loudness from a mean-square energy sum `z`.
-fn energy_to_lufs(z: f64) -> Option<f64> {
-    if z > 0.0 && z.is_finite() {
-        Some(-0.691 + 10.0 * z.log10())
-    } else {
-        None
-    }
+    db_to_linear(db)
 }
 
 /// Analyses interleaved stereo 48 kHz float samples (`[L0, R0, L1, R1, ...]`)
@@ -274,140 +94,36 @@ pub fn analyse_stereo_f32(
             total_clipped_samples: 0,
             silences,
             clipping: Vec::new(),
+            ducking_applied: false,
+            normalize_applied: false,
+            applied_gain_db: None,
         };
     }
 
     let mut left = Vec::with_capacity(frames);
     let mut right = Vec::with_capacity(frames);
-    let mut sample_peak = 0.0_f64;
-
     for pair in interleaved.chunks_exact(2) {
-        let l = pair[0];
-        let r = pair[1];
-        left.push(l);
-        right.push(r);
-        let lp = f64::from(l).abs();
-        let rp = f64::from(r).abs();
-        if lp > sample_peak {
-            sample_peak = lp;
-        }
-        if rp > sample_peak {
-            sample_peak = rp;
-        }
+        left.push(pair[0]);
+        right.push(pair[1]);
     }
 
-    // 1. K-weighted loudness (ITU-R BS.1770-4): 100 ms sub-block energies
-    //    (4,800 samples at 48 kHz), summed in 4-step (400 ms) and 30-step (3 s)
-    //    windows.
-    let hop = (SAMPLE_RATE as usize) / 10; // 4,800 samples = 100 ms
-    let mut kw_l = KWeight::new_48k();
-    let mut kw_r = KWeight::new_48k();
-
-    let mut hop_energy: Vec<f64> = Vec::with_capacity(frames / hop + 1);
-    let mut total_kw_energy = 0.0_f64;
-    let mut acc = 0.0_f64;
-    let mut in_hop = 0usize;
-    for i in 0..frames {
-        let fl = kw_l.process(f64::from(left[i]));
-        let fr = kw_r.process(f64::from(right[i]));
-        let e = fl * fl + fr * fr;
-        acc += e;
-        total_kw_energy += e;
-        in_hop += 1;
-        if in_hop == hop {
-            hop_energy.push(acc / (hop as f64));
-            acc = 0.0;
-            in_hop = 0;
-        }
-    }
-
-    // 400 ms gating blocks (4 consecutive 100 ms hops).
-    let mut block_400ms: Vec<f64> = Vec::new();
-    if hop_energy.len() >= 4 {
-        for w in hop_energy.windows(4) {
-            let z = (w[0] + w[1] + w[2] + w[3]) * 0.25;
-            block_400ms.push(z);
-        }
-    }
-
-    let momentary_max_lufs = block_400ms
-        .iter()
-        .copied()
-        .filter_map(energy_to_lufs)
-        .reduce(f64::max)
-        .or_else(|| {
-            let z = total_kw_energy / (frames as f64);
-            energy_to_lufs(z).filter(|&l| l > -70.0)
-        });
-
-    let integrated_lufs = if !block_400ms.is_empty() {
-        let abs_gated: Vec<f64> = block_400ms
-            .iter()
-            .copied()
-            .filter(|&z| energy_to_lufs(z).is_some_and(|l| l > -70.0))
-            .collect();
-        if abs_gated.is_empty() {
-            None
-        } else {
-            let abs_mean = abs_gated.iter().sum::<f64>() / (abs_gated.len() as f64);
-            let rel_thresh = -0.691 + 10.0 * abs_mean.log10() - 10.0;
-            let rel_gated: Vec<f64> = abs_gated
-                .into_iter()
-                .filter(|&z| energy_to_lufs(z).is_some_and(|l| l > rel_thresh))
-                .collect();
-            if rel_gated.is_empty() {
-                None
+    // 1. ITU-R BS.1770-4 loudness + 4× oversampled true peak via agentcut-finish
+    //    (single source of truth shared with the loudness normaliser).
+    let metrics = measure_stereo_f32(interleaved);
+    let frame_tp = true_peak_envelope(interleaved);
+    let (true_peak_idx, true_peak_amp) = frame_tp.iter().copied().enumerate().fold(
+        (None, 0.0_f64),
+        |(best_idx, best_val), (idx, val)| {
+            if val > best_val {
+                (Some(idx), val)
             } else {
-                let rel_mean = rel_gated.iter().sum::<f64>() / (rel_gated.len() as f64);
-                energy_to_lufs(rel_mean)
+                (best_idx, best_val)
             }
-        }
-    } else {
-        // Clip shorter than 400 ms: fall back to whole-span K-weighted energy.
-        let z = total_kw_energy / (frames as f64);
-        energy_to_lufs(z).filter(|&l| l > -70.0)
-    };
-
-    // 3 s short-term loudness blocks (30 consecutive 100 ms hops).
-    let mut st_blocks_z: Vec<f64> = Vec::new();
-    if hop_energy.len() >= 30 {
-        let mut sum: f64 = hop_energy[..30].iter().sum();
-        st_blocks_z.push(sum / 30.0);
-        for i in 30..hop_energy.len() {
-            sum += hop_energy[i] - hop_energy[i - 30];
-            st_blocks_z.push((sum / 30.0).max(0.0));
-        }
-    }
-    let short_term_max_lufs = st_blocks_z
-        .iter()
-        .copied()
-        .filter_map(energy_to_lufs)
-        .reduce(f64::max)
-        .or(momentary_max_lufs);
-
-    // Loudness Range (EBU Tech 3342): 95th - 10th percentile of gated 3 s blocks.
-    let loudness_range_lu = compute_lra(&st_blocks_z);
-
-    // 2. 4× oversampled true peak + per-frame clipping burst tracking.
-    let mut frame_tp = vec![0.0_f64; frames];
-    let (tp_l, tp_l_idx) = scan_channel_true_peak(&left, |i, tp| {
-        frame_tp[i] = tp;
-    });
-    let (tp_r, tp_r_idx) = scan_channel_true_peak(&right, |i, tp| {
-        if tp > frame_tp[i] {
-            frame_tp[i] = tp;
-        }
-    });
-    let (true_peak_amp, true_peak_idx) = if tp_l >= tp_r {
-        (tp_l, tp_l_idx)
-    } else {
-        (tp_r, tp_r_idx)
-    };
-    let true_peak_dbtp = lin_to_db(true_peak_amp);
+        },
+    );
     let true_peak_time = true_peak_idx
-        .filter(|_| true_peak_amp > 0.0)
+        .filter(|_| true_peak_amp > 1e-10)
         .map(|i| from + (i as f64) / sr);
-    let sample_peak_dbfs = lin_to_db(sample_peak);
 
     // 3. Clipping detection (merged within 50 ms).
     let merge_gap = (0.050 * sr).round() as usize;
@@ -499,52 +215,20 @@ pub fn analyse_stereo_f32(
         duration,
         sample_rate: SAMPLE_RATE,
         has_audio,
-        integrated_lufs,
-        momentary_max_lufs,
-        short_term_max_lufs,
-        loudness_range_lu,
-        true_peak_dbtp,
+        integrated_lufs: metrics.integrated_lufs,
+        momentary_max_lufs: metrics.momentary_max_lufs,
+        short_term_max_lufs: metrics.short_term_max_lufs,
+        loudness_range_lu: metrics.loudness_range_lu,
+        true_peak_dbtp: metrics.true_peak_dbtp,
         true_peak_time,
-        sample_peak_dbfs,
+        sample_peak_dbfs: metrics.sample_peak_dbfs,
         total_clipped_samples,
         silences,
         clipping,
+        ducking_applied: false,
+        normalize_applied: false,
+        applied_gain_db: None,
     }
-}
-
-/// Computes EBU Tech 3342 Loudness Range (LRA) from 3 s short-term block
-/// mean-square energies.
-fn compute_lra(st_blocks_z: &[f64]) -> Option<f64> {
-    let abs_gated: Vec<f64> = st_blocks_z
-        .iter()
-        .copied()
-        .filter(|&z| energy_to_lufs(z).is_some_and(|l| l > -70.0))
-        .collect();
-    if abs_gated.len() < 2 {
-        return None;
-    }
-    let abs_mean = abs_gated.iter().sum::<f64>() / (abs_gated.len() as f64);
-    let rel_thresh = -0.691 + 10.0 * abs_mean.log10() - 20.0;
-    let mut gated_lufs: Vec<f64> = abs_gated
-        .into_iter()
-        .filter_map(energy_to_lufs)
-        .filter(|&l| l > rel_thresh)
-        .collect();
-    if gated_lufs.len() < 2 {
-        return None;
-    }
-    gated_lufs.sort_by(f64::total_cmp);
-    let p10 = percentile_sorted(&gated_lufs, 0.10);
-    let p95 = percentile_sorted(&gated_lufs, 0.95);
-    Some((p95 - p10).max(0.0))
-}
-
-fn percentile_sorted(sorted: &[f64], p: f64) -> f64 {
-    if sorted.is_empty() {
-        return 0.0;
-    }
-    let pos = (p.clamp(0.0, 1.0) * (sorted.len() - 1) as f64).round() as usize;
-    sorted[pos.min(sorted.len() - 1)]
 }
 
 /// Detects contiguous silence spans whose 10 ms stereo RMS stays below

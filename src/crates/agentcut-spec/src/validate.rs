@@ -155,6 +155,7 @@ impl<'a> Validator<'a> {
         }
 
         self.check_tracks();
+        self.check_audio_finish();
 
         for key in self.spec.media.keys() {
             if !key.trim().is_empty() && !self.used_media.contains(key) {
@@ -162,6 +163,63 @@ impl<'a> Validator<'a> {
                     format!("media.{key}"),
                     "unused_media",
                     format!("media `{key}` is declared in the bin but not referenced by any clip or background"),
+                );
+            }
+        }
+    }
+
+    fn check_audio_finish(&mut self) {
+        let Some(audio) = &self.spec.audio else {
+            return;
+        };
+        if let Some(norm) = &audio.normalize
+            && let Err(msg) = norm.validate()
+        {
+            self.error("audio.normalize", "out_of_range", msg);
+        }
+        if let Some(duck) = &audio.ducking {
+            if let Err(msg) = duck.validate() {
+                self.error("audio.ducking", "out_of_range", msg);
+            }
+            let track_ids: BTreeSet<&str> =
+                self.spec.tracks.iter().map(|t| t.id.as_str()).collect();
+            for (i, id) in duck.speech_tracks.iter().enumerate() {
+                if !track_ids.contains(id.as_str()) {
+                    self.error(
+                        format!("audio.ducking.speechTracks[{i}]"),
+                        "unknown_track",
+                        format!("track `{id}` is not declared in spec.tracks"),
+                    );
+                }
+            }
+            for (i, id) in duck.ducked_tracks.iter().enumerate() {
+                if !track_ids.contains(id.as_str()) {
+                    self.error(
+                        format!("audio.ducking.duckedTracks[{i}]"),
+                        "unknown_track",
+                        format!("track `{id}` is not declared in spec.tracks"),
+                    );
+                }
+                if duck.speech_tracks.contains(id) {
+                    self.error(
+                        format!("audio.ducking.duckedTracks[{i}]"),
+                        "conflicting_track",
+                        format!("track `{id}` cannot be in both speechTracks and duckedTracks"),
+                    );
+                }
+            }
+            if duck.enabled
+                && duck.speech_tracks.is_empty()
+                && !self
+                    .spec
+                    .tracks
+                    .iter()
+                    .any(|t| t.role == Some(agentcut_finish::TrackRole::Speech))
+            {
+                self.warn(
+                    "audio.ducking",
+                    "no_speech_tracks",
+                    "ducking is enabled but no track has role \"speech\" or is listed in speechTracks",
                 );
             }
         }

@@ -801,6 +801,7 @@ fn open_mix_encoder(
     codec_name: &'static str,
     mix_format: Sample,
     wav: bool,
+    bit_rate: usize,
     global_header: bool,
     destination: &Path,
 ) -> Result<(ffmpeg::Codec, encoder::audio::Encoder)> {
@@ -816,7 +817,8 @@ fn open_mix_encoder(
     audio.set_format(mix_format);
     audio.set_ch_layout(ChannelLayout::STEREO);
     if !wav {
-        audio.set_bit_rate(192_000);
+        let rate = if bit_rate == 0 { 192_000 } else { bit_rate };
+        audio.set_bit_rate(rate);
     }
     audio.set_time_base(ffmpeg::Rational::new(1, MIX_RATE as i32));
     if global_header {
@@ -898,7 +900,14 @@ fn mix_into(
     let mut failure = None;
     let mut opened = None;
     for (codec_name, mix_format) in candidates {
-        match open_mix_encoder(codec_name, mix_format, wav, global_header, destination) {
+        match open_mix_encoder(
+            codec_name,
+            mix_format,
+            wav,
+            192_000,
+            global_header,
+            destination,
+        ) {
             Ok((codec, encoder)) => {
                 opened = Some((codec_name, mix_format, codec, encoder));
                 break;
@@ -948,6 +957,11 @@ fn mix_into(
                 (*(*stream.as_mut_ptr()).codecpar).initial_padding += lead.shift as i32;
             }
         }
+    }
+    // Bit-exact container headers so identical audio mixes hash the same.
+    // SAFETY: `output` owns a live AVFormatContext before write_header.
+    unsafe {
+        (*output.as_mut_ptr()).flags |= ffmpeg::sys::AVFMT_FLAG_BITEXACT;
     }
     output
         .write_header()
@@ -1049,6 +1063,282 @@ fn mix_into(
 
     // Flushed and closed whichever way the mix ended: an m4a without its
     // trailer cannot be opened by the muxer.
+    encoder
+        .send_eof()
+        .map_err(|error| ffi::fail("encode", destination, error))?;
+    drain(&mut encoder, &mut output, true)?;
+    output
+        .write_trailer()
+        .map_err(|error| ffi::fail("write trailer", destination, error))
+}
+
+/// Converts interleaved 48 kHz stereo float samples (`[L0, R0, L1, R1, ...]`)
+/// into one FFmpeg `Audio` frame in `format` (`I16(Packed)`, `F32(Planar)`, or
+/// `F32(Packed)`).
+fn stereo_frame(format: Sample, interleaved: &[f32]) -> Option<Audio> {
+    use ffmpeg::util::channel_layout::ChannelLayoutMask;
+    use ffmpeg::util::format::sample::Type;
+
+    let n_samples = interleaved.len() / 2;
+    let mut frame = Audio::new(format, n_samples, ChannelLayoutMask::STEREO);
+    frame.set_ch_layout(ChannelLayout::STEREO);
+    frame.set_rate(MIX_RATE);
+    match format {
+        Sample::I16(Type::Packed) => {
+            let bytes = frame.data_mut(0);
+            for (dst, pair) in bytes
+                .chunks_exact_mut(4)
+                .take(n_samples)
+                .zip(interleaved.chunks_exact(2))
+            {
+                let l = ((pair[0].clamp(-1.0, 1.0) * 32767.0).round() as i16).to_le_bytes();
+                let r = ((pair[1].clamp(-1.0, 1.0) * 32767.0).round() as i16).to_le_bytes();
+                dst[..2].copy_from_slice(&l);
+                dst[2..].copy_from_slice(&r);
+            }
+        }
+        Sample::F32(Type::Planar) => {
+            {
+                let left = frame.plane_mut::<f32>(0);
+                for (dst, pair) in left
+                    .iter_mut()
+                    .take(n_samples)
+                    .zip(interleaved.chunks_exact(2))
+                {
+                    *dst = pair[0];
+                }
+            }
+            {
+                let right = frame.plane_mut::<f32>(1);
+                for (dst, pair) in right
+                    .iter_mut()
+                    .take(n_samples)
+                    .zip(interleaved.chunks_exact(2))
+                {
+                    *dst = pair[1];
+                }
+            }
+        }
+        Sample::F32(Type::Packed) => {
+            let bytes = frame.data_mut(0);
+            for (dst, &sample) in bytes
+                .chunks_exact_mut(4)
+                .take(n_samples * 2)
+                .zip(interleaved.iter())
+            {
+                dst.copy_from_slice(&sample.to_ne_bytes());
+            }
+        }
+        _ => return None,
+    }
+    Some(frame)
+}
+
+/// Encodes interleaved 48 kHz stereo `f32` samples (`[L0, R0, L1, R1, ...]`)
+/// into an audio file at `destination` (WAV PCM, Opus, or AAC based on file
+/// extension, matching [`mix_to_file_until`]) with bit-exact container headers.
+///
+/// `bit_rate` is in bits per second for lossy codecs (`0` defaults to 192 kbps).
+/// Removes any partial file when `cancelled` fires.
+pub fn encode_f32_to_file(
+    samples: &[f32],
+    duration: f64,
+    destination: &Path,
+    bit_rate: usize,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<()> {
+    let encoded = encode_f32_into(samples, duration, destination, bit_rate, cancelled);
+    if matches!(encoded, Err(Error::Cancelled)) {
+        let _ = std::fs::remove_file(destination);
+    }
+    encoded
+}
+
+fn encode_f32_into(
+    samples: &[f32],
+    duration: f64,
+    destination: &Path,
+    bit_rate: usize,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<()> {
+    let extension = destination
+        .extension()
+        .map(|extension| extension.to_string_lossy().to_ascii_lowercase());
+    let wav = extension.as_deref() == Some("wav");
+    let opus = matches!(extension.as_deref(), Some("webm" | "opus" | "ogg" | "mka"));
+    ffi::init();
+
+    let candidates = if wav {
+        vec![(
+            "pcm_s16le",
+            Sample::I16(ffmpeg::util::format::sample::Type::Packed),
+        )]
+    } else if opus {
+        vec![opus_encoder()?]
+    } else {
+        aac_encoders()?
+    };
+
+    let mut output = ffmpeg::format::output(destination)
+        .map_err(|error| ffi::fail("create", destination, error))?;
+    let global_header = output
+        .format()
+        .flags()
+        .contains(ffmpeg::format::Flags::GLOBAL_HEADER);
+    let mut failure = None;
+    let mut opened = None;
+    for (codec_name, mix_format) in candidates {
+        match open_mix_encoder(
+            codec_name,
+            mix_format,
+            wav,
+            bit_rate,
+            global_header,
+            destination,
+        ) {
+            Ok((codec, encoder)) => {
+                opened = Some((codec_name, mix_format, codec, encoder));
+                break;
+            }
+            Err(error) => {
+                log::warn!("{codec_name} would not open for finished audio: {error}");
+                failure = Some(error);
+            }
+        }
+    }
+    let Some((codec_name, mix_format, codec, mut encoder)) = opened else {
+        drop(output);
+        let _ = std::fs::remove_file(destination);
+        return Err(failure.unwrap_or_else(|| Error::Missing {
+            what: "encoder",
+            name: "audio".to_owned(),
+        }));
+    };
+
+    let frame_size = if wav {
+        lead::FRAME
+    } else {
+        lead::frame_size(encoder.frame_size())
+    };
+    let lead = lead::of(codec_name, mix_format);
+    {
+        let mut stream = output
+            .add_stream(codec)
+            .map_err(|error| ffi::fail("add stream", destination, error))?;
+        stream.copy_parameters_from_context(&encoder);
+        stream.set_time_base(ffmpeg::Rational::new(1, MIX_RATE as i32));
+        if lead.shift > 0 {
+            // SAFETY: stream was just added to `output`, which owns its codecpar.
+            unsafe {
+                (*(*stream.as_mut_ptr()).codecpar).initial_padding += lead.shift as i32;
+            }
+        }
+    }
+    // Bit-exact container headers so identical finished mixes hash the same.
+    // SAFETY: `output` owns a live AVFormatContext before write_header.
+    unsafe {
+        (*output.as_mut_ptr()).flags |= ffmpeg::sys::AVFMT_FLAG_BITEXACT;
+    }
+    output
+        .write_header()
+        .map_err(|error| ffi::fail("write header", destination, error))?;
+    let stream_time_base = output
+        .stream(0)
+        .map(|stream| stream.time_base())
+        .unwrap_or(ffmpeg::Rational::new(1, MIX_RATE as i32));
+    let encoder_time_base = ffmpeg::Rational::new(1, MIX_RATE as i32);
+
+    let total_samples = (duration.max(0.0) * f64::from(MIX_RATE)).round() as i64;
+    let drain = |encoder: &mut encoder::audio::Encoder,
+                 output: &mut ffmpeg::format::context::Output,
+                 flushing: bool|
+     -> Result<()> {
+        let mut waits = 0;
+        loop {
+            let mut packet = ffmpeg::Packet::empty();
+            match encoder.receive_packet(&mut packet) {
+                Ok(()) => {
+                    if lead.shift != 0 {
+                        let (pts, dts) = (packet.pts(), packet.dts());
+                        packet.set_pts(pts.map(|pts| pts - lead.shift));
+                        packet.set_dts(dts.map(|dts| dts - lead.shift));
+                    }
+                    if let Some(pts) = packet.pts() {
+                        if pts >= total_samples {
+                            continue;
+                        }
+                        if pts + packet.duration() > total_samples {
+                            packet.set_duration(total_samples - pts);
+                        }
+                    }
+                    packet.set_stream(0);
+                    packet.rescale_ts(encoder_time_base, stream_time_base);
+                    packet
+                        .write_interleaved(output)
+                        .map_err(|error| ffi::fail("write packet", destination, error))?;
+                }
+                Err(ffmpeg::Error::Eof) => return Ok(()),
+                Err(error) if ffi::is_again(&error) => {
+                    if !flushing || waits >= lead::FLUSH_WAITS {
+                        if flushing {
+                            log::warn!("{codec_name}: gave no end of stream when flushed");
+                        }
+                        return Ok(());
+                    }
+                    waits += 1;
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+                Err(error) => return Err(ffi::fail("encode", destination, error)),
+            }
+        }
+    };
+
+    let silence = vec![0.0f32; frame_size as usize * 2];
+    for fed in (0..lead.silence).step_by(frame_size as usize) {
+        let mut quiet = stereo_frame(mix_format, &silence).ok_or_else(|| Error::Missing {
+            what: "sample format",
+            name: mix_format.name().to_owned(),
+        })?;
+        quiet.set_pts(Some(fed));
+        encoder
+            .send_frame(&quiet)
+            .map_err(|error| ffi::fail("encode", destination, error))?;
+        drain(&mut encoder, &mut output, false)?;
+    }
+
+    let chunk_frames = frame_size as usize;
+    let total_frames = total_samples.max(0) as usize;
+    let available_frames = samples.len() / 2;
+    let mut pad_buf = Vec::with_capacity(chunk_frames * 2);
+    let mut offset = 0usize;
+    while offset < total_frames {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let take = (total_frames - offset).min(chunk_frames);
+        let slice = if offset + take <= available_frames {
+            &samples[offset * 2..(offset + take) * 2]
+        } else {
+            pad_buf.clear();
+            let have = available_frames.saturating_sub(offset).min(take);
+            if have > 0 {
+                pad_buf.extend_from_slice(&samples[offset * 2..(offset + have) * 2]);
+            }
+            pad_buf.resize(take * 2, 0.0);
+            &pad_buf
+        };
+        let mut frame = stereo_frame(mix_format, slice).ok_or_else(|| Error::Missing {
+            what: "sample format",
+            name: mix_format.name().to_owned(),
+        })?;
+        frame.set_pts(Some(offset as i64 + lead.silence));
+        encoder
+            .send_frame(&frame)
+            .map_err(|error| ffi::fail("encode", destination, error))?;
+        drain(&mut encoder, &mut output, false)?;
+        offset += take;
+    }
+
     encoder
         .send_eof()
         .map_err(|error| ffi::fail("encode", destination, error))?;
@@ -1503,6 +1793,11 @@ pub fn mux(video: &Path, audio: &Path, output: &Path) -> Result<()> {
     } else {
         ffmpeg::dict! { "movflags" => "+faststart" }
     };
+    // Bit-exact container headers so identical muxed exports hash the same.
+    // SAFETY: `out` owns a live AVFormatContext before write_header.
+    unsafe {
+        (*out.as_mut_ptr()).flags |= ffmpeg::sys::AVFMT_FLAG_BITEXACT;
+    }
     out.write_header_with(header)
         .map_err(|error| ffi::fail("write header", output, error))?;
     let out_video_tb = out
@@ -2775,5 +3070,52 @@ mod tests {
             peak_boosted > 1.45,
             "boosted float mix should preserve >1.0 headroom (~1.5), got {peak_boosted}"
         );
+    }
+
+    #[test]
+    fn encode_f32_to_file_is_bitexact_and_round_trips() {
+        let dir = std::env::temp_dir().join(format!("concat-encode-f32-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("a folder");
+
+        let frames = MIX_RATE as usize; // 1.0 s
+        let mut pcm = Vec::with_capacity(frames * 2);
+        for i in 0..frames {
+            let t = i as f64 / f64::from(MIX_RATE);
+            let s = (0.35 * (2.0 * std::f64::consts::PI * 440.0 * t).sin()) as f32;
+            pcm.push(s);
+            pcm.push(s * 0.5);
+        }
+
+        let m4a_a = dir.join("a.m4a");
+        let m4a_b = dir.join("b.m4a");
+        let wav_out = dir.join("out.wav");
+        encode_f32_to_file(&pcm, 1.0, &m4a_a, 128_000, &|| false).expect("encode m4a a");
+        encode_f32_to_file(&pcm, 1.0, &m4a_b, 128_000, &|| false).expect("encode m4a b");
+        encode_f32_to_file(&pcm, 1.0, &wav_out, 0, &|| false).expect("encode wav");
+
+        let bytes_a = std::fs::read(&m4a_a).expect("read a");
+        let bytes_b = std::fs::read(&m4a_b).expect("read b");
+        assert!(!bytes_a.is_empty());
+        assert_eq!(bytes_a, bytes_b, "identical f32 encodes must be bit-exact");
+
+        let probe_m4a = crate::probe::probe(&m4a_a).expect("probe m4a");
+        assert!(probe_m4a.audio.is_some());
+        let dur_m4a = probe_m4a.duration.map(|d| d.as_f64()).unwrap_or(0.0);
+        assert!(
+            (dur_m4a - 1.0).abs() < 0.08,
+            "m4a duration {:?}",
+            probe_m4a.duration
+        );
+
+        let probe_wav = crate::probe::probe(&wav_out).expect("probe wav");
+        assert!(probe_wav.audio.is_some());
+        let dur_wav = probe_wav.duration.map(|d| d.as_f64()).unwrap_or(0.0);
+        assert!(
+            (dur_wav - 1.0).abs() < 0.02,
+            "wav duration {:?}",
+            probe_wav.duration
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

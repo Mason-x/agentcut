@@ -1841,6 +1841,12 @@ impl Encoder {
         } else {
             ffmpeg::dict! { "movflags" => "+faststart" }
         };
+        // Bit-exact container headers (no wall-clock timestamps or random IDs)
+        // so identical renders produce byte-identical output files.
+        // SAFETY: `output` owns a live AVFormatContext before write_header.
+        unsafe {
+            (*output.as_mut_ptr()).flags |= ffmpeg::sys::AVFMT_FLAG_BITEXACT;
+        }
         output
             .write_header_with(header)
             .map_err(|error| ffi::fail("write header", path, error))?;

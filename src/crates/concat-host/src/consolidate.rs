@@ -150,6 +150,8 @@ impl Consolidation {
             effect_time_offset: start,
             clips,
             resume: None,
+            seed: 0,
+            audio_finish: None,
         }
     }
 }

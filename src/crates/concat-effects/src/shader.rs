@@ -72,6 +72,8 @@ struct Frame {
     /// stack, a synthesized ground - carry zero here always, which reads
     /// as "just started" forever; a look that only loops is unaffected.
     clip_time: f32,
+    /// Deterministic timeline seed (`0.0` when unseeded), mixed into `hash()`.
+    seed: f32,
 }
 
 @group(0) @binding(0) var source: texture_2d<f32>;
@@ -189,12 +191,14 @@ fn sample_premultiplied(uv: vec2<f32>) -> vec4<f32> {
 /// (or atlas) at group 3.
 const TRANSITION_HEAD: &str = r#"// ── the host's half of a transition; see concat-effects/src/shader.rs ──
 struct Frame {
-    /// The layer's size in pixels.
-    size: vec2<f32>,
+    /// The layer's size in pixels. Aligned to 16 so the block is 32 bytes.
+    @align(16) size: vec2<f32>,
     /// Seconds into the timeline.
     time: f32,
     /// How far through the cut, 0 the outgoing picture, 1 the incoming one.
     progress: f32,
+    /// Deterministic timeline seed (`0.0` when unseeded), mixed into `hash()`.
+    seed: f32,
 }
 
 @group(0) @binding(0) var from_texture: texture_2d<f32>;
@@ -545,7 +549,10 @@ const FORMAT2_BASICS: &str = r#"
 /// last bits of a sine do not agree. Whole numbers make the steadiest
 /// points: a pixel, a slice, a cell.
 fn hash(p: vec2<f32>, seed: f32) -> f32 {
-    var h = bitcast<u32>(p.x) ^ (bitcast<u32>(p.y) * 0x9e3779b9u) ^ (bitcast<u32>(seed) * 0x85ebca6bu);
+    var h = bitcast<u32>(p.x)
+        ^ (bitcast<u32>(p.y) * 0x9e3779b9u)
+        ^ (bitcast<u32>(seed) * 0x85ebca6bu)
+        ^ (bitcast<u32>(frame.seed) * 0xc2b2ae35u);
     h = (h ^ (h >> 16u)) * 0x7feb352du;
     h = (h ^ (h >> 15u)) * 0x846ca68bu;
     h = h ^ (h >> 16u);
@@ -1860,6 +1867,7 @@ impl TransitionShader {
             progress,
             lut,
             luma,
+            seed: 0.0,
             xfade: None,
         }
     }

@@ -8,6 +8,7 @@ publish = false
 description = "Declarative edit specifications for agentcut: validate, diff-apply in one atomic transaction, and read back."
 
 [dependencies]
+agentcut-finish.workspace = true
 concat-doc.workspace = true
 concat-effects.workspace = true
 serde = { version = "1", features = ["derive"] }
@@ -16,7 +17,7 @@ thiserror.workspace = true
 schemars = { workspace = true, optional = true }
 
 [features]
-schema = ["dep:schemars"]
+schema = ["dep:schemars", "agentcut-finish/schema"]
 
 [lints]
 workspace = true

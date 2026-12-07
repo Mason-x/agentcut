@@ -1,0 +1,19 @@
+[package]
+name = "agentcut-finish"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Determinism and broadcast finishing for agentcut: seeded rendering, draft/final presets, speech-triggered ducking, and ITU-R BS.1770-4 loudness normalisation with true-peak limiting."
+
+[features]
+default = []
+schema = ["dep:schemars"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+schemars = { workspace = true, optional = true }
+thiserror.workspace = true
+
+[lints]
+workspace = true

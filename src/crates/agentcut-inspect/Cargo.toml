@@ -7,6 +7,7 @@ license.workspace = true
 description = "Eyes and ears for agentcut: cut filmstrips, contact sheets, broadcast loudness/audio reporting, and timeline fault linting."
 
 [dependencies]
+agentcut-finish.workspace = true
 agentcut-spec.workspace = true
 base64 = "0.22"
 concat-core.workspace = true
@@ -21,7 +22,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 
 [features]
-schema = ["dep:schemars", "agentcut-spec/schema"]
+schema = ["dep:schemars", "agentcut-finish/schema", "agentcut-spec/schema"]
 
 [dev-dependencies]
 concat-effects.workspace = true

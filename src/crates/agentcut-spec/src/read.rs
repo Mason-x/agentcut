@@ -35,6 +35,7 @@ pub fn read_spec(document: &Document<Model>) -> Result<EditSpec, SpecError> {
         .ok_or(SpecError::NoActiveSequence)?;
 
     let symbols = SymbolMap::load(model);
+    let track_roles = crate::symbols::load_track_roles(model);
     let rev_media = symbols.reverse_media();
     let rev_tracks = symbols.reverse_tracks();
     let rev_items = symbols.reverse_items();
@@ -85,6 +86,7 @@ pub fn read_spec(document: &Document<Model>) -> Result<EditSpec, SpecError> {
             continue;
         };
         let lane_str = lane_id.to_string();
+        let role = track_roles.get(&lane_str).copied();
         let track_sym = rev_tracks.get(&lane_str).cloned().unwrap_or(lane_str);
 
         let mut items = Vec::new();
@@ -104,6 +106,7 @@ pub fn read_spec(document: &Document<Model>) -> Result<EditSpec, SpecError> {
 
         tracks.push(TrackSpec {
             id: track_sym,
+            role,
             visible: lane.visible,
             muted: lane.muted,
             items,
@@ -115,6 +118,8 @@ pub fn read_spec(document: &Document<Model>) -> Result<EditSpec, SpecError> {
         video: Some(video),
         media: media_spec_map,
         tracks,
+        seed: crate::symbols::load_seed(model),
+        audio: crate::symbols::load_audio_finish(model),
     })
 }
 

@@ -72,6 +72,14 @@ pub struct Order {
     /// none exported the edit without every imported effect and look the
     /// preview showed, and said nothing.
     pub packages: Vec<String>,
+    /// Deterministic PRNG seed propagated to procedural shaders (`0` keeps
+    /// legacy unseeded shader behaviour).
+    #[serde(default)]
+    pub seed: u64,
+    /// Optional audio finishing chain (ducking, loudness normalisation, and
+    /// target audio bitrate).
+    #[serde(default)]
+    pub audio_finish: Option<concat_export::ExportAudioFinish>,
 }
 
 /// An export's progress on the wire: [`Progress`] with its stage as text.
@@ -143,7 +151,21 @@ impl Order {
                 .filter(|package| package.folder.is_some())
                 .map(|package| package.id().to_owned())
                 .collect(),
+            seed: 0,
+            audio_finish: None,
         }
+    }
+
+    /// Attaches a deterministic PRNG `seed` and optional `audio_finish`
+    /// pipeline to this worker export order.
+    pub fn with_finish(
+        mut self,
+        seed: u64,
+        audio_finish: Option<concat_export::ExportAudioFinish>,
+    ) -> Self {
+        self.seed = seed;
+        self.audio_finish = audio_finish;
+        self
     }
 
     /// The edit, read back.
@@ -254,6 +276,8 @@ fn render(
     request.height = order.height;
     request.rate_num = order.rate_num;
     request.rate_den = order.rate_den;
+    request.seed = order.seed;
+    request.audio_finish = order.audio_finish.clone();
     crate::export::run_on(&request, None, cancel, progress)
 }
 

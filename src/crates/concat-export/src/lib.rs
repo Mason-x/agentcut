@@ -58,7 +58,7 @@ use concat_render::{
     WgpuCompositor, plan_frame,
 };
 use concat_vision::{Mapping, MaskStore};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// What a timeline's picture is output in: standard range, or one of the
 /// two HDR transfers.
@@ -605,6 +605,115 @@ pub struct ExportRequest {
     /// None: an export that stops starts over.
     #[serde(skip)]
     pub resume: Option<parts::Resume>,
+    /// Deterministic PRNG seed propagated to procedural shaders (`0` keeps
+    /// legacy unseeded shader behaviour).
+    #[serde(default)]
+    pub seed: u64,
+    /// Optional audio finishing chain (speech-triggered ducking, ITU-R
+    /// BS.1770-4 loudness normalisation, and custom audio bitrate).
+    #[serde(default)]
+    pub audio_finish: Option<ExportAudioFinish>,
+}
+
+/// Audio finishing instructions attached to an [`ExportRequest`]:
+/// loudness normalisation, speech-triggered ducking track assignments, and
+/// lossy audio bitrate.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportAudioFinish {
+    /// Loudness normalisation and ducking settings.
+    #[serde(default)]
+    pub spec: agentcut_finish::AudioFinishSpec,
+    /// Flattened track indices that carry speech (trigger ducking).
+    #[serde(default)]
+    pub speech_tracks: Vec<usize>,
+    /// Flattened track indices attenuated while speech is active.
+    #[serde(default)]
+    pub ducked_tracks: Vec<usize>,
+    /// Target audio bitrate in bits per second for lossy codecs (`0` uses the
+    /// encoder default of 192 kbps).
+    #[serde(default)]
+    pub audio_bitrate_bps: usize,
+}
+
+impl ExportAudioFinish {
+    /// Whether this finishing config diverges from the raw 192 kbps mix path.
+    pub fn needs_finish_pipeline(&self) -> bool {
+        self.spec.is_active() || (self.audio_bitrate_bps != 0 && self.audio_bitrate_bps != 192_000)
+    }
+}
+
+/// Mixes `sound` clips (already filtered to audible clips that carry audio)
+/// with `buses` over `[0.0, duration)` and applies speech-triggered ducking
+/// and ITU-R BS.1770-4 loudness normalisation according to `finish`.
+pub fn mix_finished_f32(
+    sound: &[&ExportClip],
+    buses: &[audio::AudioBus],
+    duration: f64,
+    finish: &ExportAudioFinish,
+    codec_headroom_db: f64,
+    cancelled: &dyn Fn() -> bool,
+) -> concat_media::Result<(Vec<f32>, agentcut_finish::FinishReport)> {
+    let mix_stem =
+        |pieces: &[AudioClip], use_buses: &[audio::AudioBus]| -> concat_media::Result<Vec<f32>> {
+            if pieces.is_empty() {
+                return Ok(Vec::new());
+            }
+            let mut buf = Vec::new();
+            audio::mix_f32(pieces, use_buses, 0.0, duration, |chunk| {
+                if cancelled() {
+                    return Err(concat_media::Error::Cancelled);
+                }
+                buf.extend_from_slice(chunk);
+                Ok(())
+            })?;
+            Ok(buf)
+        };
+
+    let duck_active = finish.spec.ducking.as_ref().is_some_and(|d| d.enabled)
+        && !finish.speech_tracks.is_empty()
+        && !finish.ducked_tracks.is_empty();
+
+    if duck_active {
+        let mut speech_pieces = Vec::new();
+        let mut ducked_pieces = Vec::new();
+        let mut other_pieces = Vec::new();
+        for clip in sound {
+            if finish.speech_tracks.contains(&clip.track) {
+                speech_pieces.extend(audio_pieces(clip));
+            } else if finish.ducked_tracks.contains(&clip.track) {
+                ducked_pieces.extend(audio_pieces(clip));
+            } else {
+                other_pieces.extend(audio_pieces(clip));
+            }
+        }
+        let speech_buf = (!speech_pieces.is_empty())
+            .then(|| mix_stem(&speech_pieces, buses))
+            .transpose()?;
+        let ducked_buf = (!ducked_pieces.is_empty())
+            .then(|| mix_stem(&ducked_pieces, buses))
+            .transpose()?;
+        let other_buf = (!other_pieces.is_empty())
+            .then(|| mix_stem(&other_pieces, buses))
+            .transpose()?;
+        Ok(agentcut_finish::finish_mix(
+            speech_buf.as_deref(),
+            ducked_buf,
+            other_buf.as_deref(),
+            &finish.spec,
+            codec_headroom_db,
+        ))
+    } else {
+        let all_pieces: Vec<AudioClip> = sound.iter().flat_map(|c| audio_pieces(c)).collect();
+        let all_buf = mix_stem(&all_pieces, buses)?;
+        Ok(agentcut_finish::finish_mix(
+            None,
+            None,
+            Some(&all_buf),
+            &finish.spec,
+            codec_headroom_db,
+        ))
+    }
 }
 
 /// The engine's word for a document's colour range: the two enums are one
@@ -1219,7 +1328,7 @@ pub fn render_on(
         container,
         ranges: parts::ranges(total_frames, rate, resume.part_frames),
         identity: format!(
-            "{}\n{}x{} {}/{} {:?} {} {total_frames}\n{}",
+            "{}\n{}x{} {}/{} {:?} {} {} {total_frames}\n{}",
             resume.key,
             request.width,
             request.height,
@@ -1227,6 +1336,7 @@ pub fn render_on(
             request.rate_den,
             request.canvas,
             request.effect_time_offset,
+            request.seed,
             env!("CARGO_PKG_VERSION"),
         ),
         stop_after: resume.stop_after,
@@ -1260,17 +1370,51 @@ pub fn render_on(
         let buses = audio_buses(&resolved);
         let cancel = reporter.cancel;
         let picture_failed = AtomicBool::new(false);
+        let finish_cfg = request
+            .audio_finish
+            .as_ref()
+            .filter(|f| f.needs_finish_pipeline());
         let (picture, sound_mixed) = std::thread::scope(|scope| {
             let mixing = (!sound.is_empty()).then(|| {
-                let (mix, buses, mixed, picture_failed) = (&mix, &buses, &mixed, &picture_failed);
+                let (sound, mix, buses, mixed, picture_failed) =
+                    (&sound, &mix, &buses, &mixed, &picture_failed);
                 std::thread::Builder::new()
                     .name("export mix".to_owned())
                     .spawn_scoped(scope, move || {
                         let began = std::time::Instant::now();
-                        audio::mix_to_file_until(mix, buses, timeline_end.as_f64(), mixed, &|| {
+                        let stop = || {
                             cancel.load(Ordering::Relaxed) || picture_failed.load(Ordering::Relaxed)
-                        })
-                        .map(|()| began.elapsed())
+                        };
+                        if let Some(finish) = finish_cfg {
+                            // 0.25 dB safety margin for lossy AAC/Opus overshoot so decoded
+                            // output still strictly respects `true_peak_dbtp`.
+                            const LOSSY_CODEC_HEADROOM_DB: f64 = 0.25;
+                            let (master, _report) = mix_finished_f32(
+                                sound,
+                                buses,
+                                timeline_end.as_f64(),
+                                finish,
+                                LOSSY_CODEC_HEADROOM_DB,
+                                &stop,
+                            )?;
+                            audio::encode_f32_to_file(
+                                &master,
+                                timeline_end.as_f64(),
+                                mixed,
+                                finish.audio_bitrate_bps,
+                                &stop,
+                            )?;
+                            Ok(began.elapsed())
+                        } else {
+                            audio::mix_to_file_until(
+                                mix,
+                                buses,
+                                timeline_end.as_f64(),
+                                mixed,
+                                &stop,
+                            )
+                            .map(|()| began.elapsed())
+                        }
                     })
             });
             op.step("render");
@@ -2270,6 +2414,7 @@ fn render_picture(
                 ),
                 treatments: Vec::new(),
                 output: output_of(request.color_space),
+                seed: agentcut_finish::seed_to_f32(request.seed),
             };
             let drawing = std::time::Instant::now();
             spent.seeking += drawing - seeking;
@@ -3133,6 +3278,7 @@ fn transition_stages(plan: &FramePlan, span: &TransitionSpan) -> (FramePlan, Fra
             layers,
             treatments: Vec::new(),
             output: plan.output,
+            seed: plan.seed,
         }
     };
     (stage(&span.to), stage(&span.from))
@@ -3220,6 +3366,7 @@ fn over_the_lane(
         layers,
         treatments: over,
         output: plan.output,
+        seed: plan.seed,
     })
 }
 
@@ -3233,8 +3380,9 @@ fn combine_transition(
     span: &TransitionSpan,
     treatments: &[PlannedTreatment],
 ) -> Option<Frame> {
-    let pass =
+    let mut pass =
         Catalogue::builtin().transition_pass(&span.id, &span.params, span.progress(plan.time))?;
+    pass.seed = plan.seed;
     // Nothing is ever on the transition's own lane while it runs: the lane
     // is its, so each treatment is either side of it.
     let (below, over): (Vec<PlannedTreatment>, Vec<PlannedTreatment>) = treatments
@@ -3346,6 +3494,13 @@ impl PreviewSources {
         self.exact
     }
 
+    /// Attaches a deterministic PRNG `seed` to the frame plan so procedural
+    /// preview shaders match seeded exports bit-for-bit.
+    pub fn with_seed(mut self, seed: u64) -> Self {
+        self.plan.seed = agentcut_finish::seed_to_f32(seed);
+        self
+    }
+
     /// The frame's description, with every treatment that is shaders
     /// alone already in it; a compositor draws this and nothing else. A
     /// treatment that needs FFmpeg is not in it: see
@@ -3412,8 +3567,9 @@ impl PreviewSources {
         {
             return None;
         }
-        let pass =
+        let mut pass =
             Catalogue::builtin().transition_pass(&span.id, &span.params, span.progress(time))?;
+        pass.seed = self.plan.seed;
         let (from, to) = transition_stages(&self.plan, span);
         gpu.render_transition_texture(&from, &to, &pass)
     }
@@ -3564,6 +3720,7 @@ pub fn preview_sources_of(
         ),
         treatments: Vec::new(),
         output: plan.output,
+        seed: 0.0,
     };
     // Every live treatment goes into the plan now, so a caller drawing the
     // plan itself has them.
@@ -3645,6 +3802,8 @@ pub fn preview_plan(
         canvas,
         clips: Vec::new(),
         resume: None,
+        seed: 0,
+        audio_finish: None,
     };
     PreviewPlan {
         built: build_timeline(&shim, rate, &visible, transitions),
@@ -3846,6 +4005,7 @@ mod tests {
                 layers: vec![ground, top],
                 treatments: Vec::new(),
                 output: concat_core::frame::Signal::Sdr,
+                seed: 0.0,
             }
         };
         let mono = Treatment {
@@ -3952,6 +4112,7 @@ mod tests {
                 layers: vec![outgoing, incoming],
                 treatments: Vec::new(),
                 output: concat_core::frame::Signal::Sdr,
+                seed: 0.0,
             }
         };
         let span = TransitionSpan {
@@ -4979,6 +5140,8 @@ mod tests {
             effect_time_offset: 0.0,
             clips: vec![footage.clone()],
             resume: None,
+            seed: 0,
+            audio_finish: None,
         };
         let render = |request: &ExportRequest, stop: bool| {
             let cancel = AtomicBool::new(stop);
@@ -5068,6 +5231,8 @@ mod tests {
             effect_time_offset: 0.0,
             clips: vec![footage],
             resume: None,
+            seed: 0,
+            audio_finish: None,
         };
         assert!(!nested.exists());
         let cancel = AtomicBool::new(false);
@@ -5151,6 +5316,8 @@ mod tests {
             effect_time_offset: 0.0,
             clips: vec![footage],
             resume: None,
+            seed: 0,
+            audio_finish: None,
         };
         let cancel = AtomicBool::new(false);
         let mut progress = |_: i64, _: i64, _: &'static str| {};
@@ -5255,6 +5422,8 @@ mod tests {
             effect_time_offset: 0.0,
             clips: vec![footage.clone(), sound.clone()],
             resume: None,
+            seed: 0,
+            audio_finish: None,
         };
         let render = |request: &ExportRequest| {
             let cancel = AtomicBool::new(false);
@@ -5449,6 +5618,8 @@ mod tests {
             effect_time_offset: 0.0,
             clips: vec![clip],
             resume: None,
+            seed: 0,
+            audio_finish: None,
         };
         let render = |request: &ExportRequest, lent: WgpuCompositor| {
             let cancel = AtomicBool::new(false);
@@ -5565,6 +5736,8 @@ mod tests {
             effect_time_offset: 0.0,
             clips: vec![clip],
             resume: None,
+            seed: 0,
+            audio_finish: None,
         };
         let middles = |clip: ExportClip, name: &str, lent: WgpuCompositor| {
             let cancel = AtomicBool::new(false);
@@ -5964,6 +6137,8 @@ mod tests {
             effect_time_offset: 0.0,
             clips: pictures.into_iter().chain([sound]).collect(),
             resume: None,
+            seed: 0,
+            audio_finish: None,
         };
         let cancel = AtomicBool::new(false);
         let mut progress = |_: i64, _: i64, _: &'static str| {};

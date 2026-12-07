@@ -7,11 +7,12 @@
 use std::collections::BTreeMap;
 
 use agentcut_spec::{
-    AudioSpec, BackgroundSpec, BlendSpec, ClipSpec, ColorSpaceSpec, CropSpec, CutInSpec, EditSpec,
-    EffectLayerSpec, EffectSpec, ItemSpec, KeyPropertySpec, KeyframeSpec, MediaSpec, SPEC_VERSION,
-    SoundLayerSpec, SpecError, TakeSpec, TextAlignSpec, TextCaseSpec, TextRunSpec, TitleSpec,
-    TrackSpec, TransformSpec, TransitionSpec, VideoSpec, apply_to_draft, prepare, read_spec,
-    validate,
+    AudioFinishSpec, AudioSpec, BackgroundSpec, BlendSpec, ClipSpec, ColorSpaceSpec, CropSpec,
+    CutInSpec, DuckingSpec, EditSpec, EffectLayerSpec, EffectSpec, ItemSpec, KeyPropertySpec,
+    KeyframeSpec, LoudnessSpec, MediaSpec, SPEC_VERSION, SoundLayerSpec, SpecError, TakeSpec,
+    TextAlignSpec, TextCaseSpec, TextRunSpec, TitleSpec, TrackRole, TrackSpec, TransformSpec,
+    TransitionSpec, VideoSpec, apply_to_draft, load_audio_finish, load_seed, prepare, read_spec,
+    resolve_ducking_track_indices, validate,
 };
 use concat_doc::model::{
     Frame, Lane, Media, MediaKind, Model, OrderKey, Sequence, Size, SoundStream,
@@ -163,6 +164,8 @@ fn sample_full_spec() -> EditSpec {
 
     EditSpec {
         version: SPEC_VERSION,
+        seed: None,
+        audio: None,
         video: Some(VideoSpec {
             name: Some("Main Cut".to_owned()),
             width: 1920,
@@ -180,6 +183,7 @@ fn sample_full_spec() -> EditSpec {
         tracks: vec![
             TrackSpec {
                 id: "V1".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![
@@ -262,6 +266,7 @@ fn sample_full_spec() -> EditSpec {
             },
             TrackSpec {
                 id: "V_trans".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![ItemSpec::Transition(TransitionSpec {
@@ -277,6 +282,7 @@ fn sample_full_spec() -> EditSpec {
             },
             TrackSpec {
                 id: "V_titles".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![ItemSpec::Title(TitleSpec {
@@ -329,6 +335,7 @@ fn sample_full_spec() -> EditSpec {
             },
             TrackSpec {
                 id: "FX".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![ItemSpec::EffectLayer(EffectLayerSpec {
@@ -358,6 +365,7 @@ fn sample_full_spec() -> EditSpec {
             },
             TrackSpec {
                 id: "A1".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![ItemSpec::Clip(ClipSpec {
@@ -390,6 +398,7 @@ fn sample_full_spec() -> EditSpec {
             },
             TrackSpec {
                 id: "A_bus".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![ItemSpec::SoundLayer(SoundLayerSpec {
@@ -526,6 +535,8 @@ fn fractional_frame_times_round_trip_without_drift() {
     let third = 1.0 / 3.0;
     let spec = EditSpec {
         version: SPEC_VERSION,
+        seed: None,
+        audio: None,
         video: Some(VideoSpec {
             name: Some("Grid".to_owned()),
             width: 1920,
@@ -540,6 +551,7 @@ fn fractional_frame_times_round_trip_without_drift() {
         media,
         tracks: vec![TrackSpec {
             id: "V1".to_owned(),
+            role: None,
             visible: true,
             muted: false,
             items: vec![
@@ -644,6 +656,8 @@ fn validation_errors_point_to_exact_offending_fields() {
 
     let bad = EditSpec {
         version: 99,
+        seed: None,
+        audio: None,
         video: Some(VideoSpec {
             name: Some("   ".to_owned()),
             width: 0,
@@ -661,6 +675,7 @@ fn validation_errors_point_to_exact_offending_fields() {
         tracks: vec![
             TrackSpec {
                 id: "V1".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![
@@ -764,6 +779,7 @@ fn validation_errors_point_to_exact_offending_fields() {
             // Duplicate track id and duplicate item id.
             TrackSpec {
                 id: "V1".to_owned(),
+                role: None,
                 visible: true,
                 muted: false,
                 items: vec![ItemSpec::Title(TitleSpec {
@@ -926,4 +942,151 @@ fn unknown_json_fields_are_rejected_and_omitted_video_preserves_settings() {
     assert!(out3.summary.video_updated);
     let read3 = read_spec(&doc3).expect("read3");
     assert!(read3.video.unwrap().background.is_none());
+}
+
+#[test]
+fn seed_track_roles_and_audio_finish_round_trip_and_validate() {
+    let doc0 = fresh_doc();
+    let mut spec = sample_full_spec();
+    spec.seed = Some(42_007);
+    spec.tracks[0].role = Some(TrackRole::Speech);
+    spec.tracks[4].role = Some(TrackRole::Music);
+    spec.audio = Some(AudioFinishSpec {
+        normalize: Some(LoudnessSpec {
+            enabled: true,
+            target_lufs: -14.0,
+            true_peak_dbtp: -1.0,
+            max_gain_db: 24.0,
+        }),
+        ducking: Some(DuckingSpec {
+            enabled: true,
+            speech_tracks: vec!["V1".to_owned()],
+            ducked_tracks: Vec::new(),
+            threshold_db: -32.0,
+            reduction_db: -12.0,
+            attack_ms: 30.0,
+            hold_ms: 120.0,
+            release_ms: 300.0,
+            lookahead_ms: 20.0,
+        }),
+    });
+
+    let (doc1, _out1, changed1) = apply_spec(&doc0, &spec).expect("apply M4 spec");
+    assert!(changed1);
+    assert_eq!(load_seed(&doc1), Some(42_007));
+    assert_eq!(load_audio_finish(&doc1), spec.audio);
+
+    // Second apply is a strict zero-change no-op.
+    let (doc2, out2, changed2) = apply_spec(&doc1, &spec).expect("re-apply M4 spec");
+    assert!(!changed2, "M4 metadata must be idempotent");
+    assert!(out2.summary.is_empty());
+    assert_eq!(doc2.revision(), doc1.revision());
+
+    // File save + reload preserves seed, track roles, and audio finish.
+    let bytes = concat_doc::file::write(&doc1);
+    let reopened = concat_doc::file::read(bytes.as_bytes())
+        .expect("reopen")
+        .document;
+    let read = read_spec(&reopened).expect("read back");
+    assert_eq!(read.seed, Some(42_007));
+    assert_eq!(read.tracks[0].role, Some(TrackRole::Speech));
+    assert_eq!(read.tracks[4].role, Some(TrackRole::Music));
+    assert_eq!(read.audio, spec.audio);
+
+    // Track-index resolution for ducking picks V1 (index 0) as speech and A1 (index 4) as ducked.
+    let seq_id = reopened.tables().view.showing.expect("active sequence");
+    let duck = read.audio.as_ref().unwrap().ducking.as_ref().unwrap();
+    let (speech, ducked) = resolve_ducking_track_indices(reopened.tables(), seq_id, duck);
+    assert_eq!(speech, vec![0]);
+    assert_eq!(ducked, vec![4]);
+
+    // Clearing seed / roles / audio updates the document cleanly.
+    let mut cleared = spec.clone();
+    cleared.seed = None;
+    cleared.audio = None;
+    cleared.tracks[0].role = None;
+    cleared.tracks[4].role = None;
+    let (doc3, _, changed3) = apply_spec(&doc1, &cleared).expect("clear M4 fields");
+    assert!(changed3);
+    assert_eq!(load_seed(&doc3), None);
+    assert_eq!(load_audio_finish(&doc3), None);
+    let read3 = read_spec(&doc3).expect("read cleared");
+    assert_eq!(read3.tracks[0].role, None);
+    assert_eq!(read3.tracks[4].role, None);
+
+    // Validation catches out-of-range loudness/ducking values and unknown/conflicting tracks.
+    let catalogue = Catalogue::builtin();
+    let mut known = BTreeMap::new();
+    known.insert(
+        "shot_a".to_owned(),
+        fake_media("/media/a.mp4", MediaKind::Video, Some(5.0)),
+    );
+    known.insert(
+        "shot_b".to_owned(),
+        fake_media("/media/b.mp4", MediaKind::Video, Some(5.0)),
+    );
+    known.insert(
+        "bgm".to_owned(),
+        fake_media("/media/bgm.wav", MediaKind::Audio, Some(10.0)),
+    );
+    known.insert(
+        "bg_still".to_owned(),
+        fake_media("/media/bg.png", MediaKind::Image, None),
+    );
+
+    let mut invalid = spec.clone();
+    invalid.audio = Some(AudioFinishSpec {
+        normalize: Some(LoudnessSpec {
+            enabled: true,
+            target_lufs: -2.0,
+            true_peak_dbtp: 1.0,
+            max_gain_db: 24.0,
+        }),
+        ducking: Some(DuckingSpec {
+            enabled: true,
+            speech_tracks: vec!["NO_SUCH_TRACK".to_owned(), "V1".to_owned()],
+            ducked_tracks: vec!["V1".to_owned()],
+            threshold_db: -32.0,
+            reduction_db: 5.0,
+            attack_ms: 30.0,
+            hold_ms: 120.0,
+            release_ms: 300.0,
+            lookahead_ms: 20.0,
+        }),
+    });
+    let report = validate(&invalid, catalogue, &known);
+    assert!(!report.valid);
+    let paths: Vec<&str> = report.errors.iter().map(|e| e.path.as_str()).collect();
+    for expected in [
+        "audio.normalize",
+        "audio.ducking",
+        "audio.ducking.speechTracks[0]",
+        "audio.ducking.duckedTracks[0]",
+    ] {
+        assert!(
+            paths.contains(&expected),
+            "expected diagnostic `{expected}`, got {paths:#?}"
+        );
+    }
+
+    // Enabling ducking without any speech track emits a warning.
+    let mut no_speech = spec.clone();
+    no_speech.tracks[0].role = None;
+    no_speech.audio = Some(AudioFinishSpec {
+        normalize: None,
+        ducking: Some(DuckingSpec {
+            enabled: true,
+            ..DuckingSpec::default()
+        }),
+    });
+    let warn_report = validate(&no_speech, catalogue, &known);
+    assert!(warn_report.valid);
+    assert!(
+        warn_report
+            .warnings
+            .iter()
+            .any(|w| w.path == "audio.ducking" && w.code == "no_speech_tracks"),
+        "expected no_speech_tracks warning, got {:?}",
+        warn_report.warnings
+    );
 }

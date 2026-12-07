@@ -460,8 +460,18 @@ pub fn apply_to_draft(
         summary.media_removed += 1;
     }
 
-    // ── 11. Persist symbol map in root residual (only if changed) ────────────
-    new_symbols.store(&mut draft.tables_mut().residual);
+    // ── 11. Persist symbol map and M4 finish metadata in root residual ───────
+    let mut track_roles: BTreeMap<String, agentcut_finish::TrackRole> = BTreeMap::new();
+    for track in &spec.tracks {
+        if let (Some(role), Some(lane_str)) = (track.role, new_symbols.tracks.get(&track.id)) {
+            track_roles.insert(lane_str.clone(), role);
+        }
+    }
+    let residual = &mut draft.tables_mut().residual;
+    new_symbols.store(residual);
+    crate::symbols::store_seed(residual, spec.seed);
+    crate::symbols::store_audio_finish(residual, spec.audio.as_ref());
+    crate::symbols::store_track_roles(residual, &track_roles);
 
     let ids = SpecIdMap {
         sequence: seq_id.to_string(),

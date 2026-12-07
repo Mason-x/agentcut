@@ -344,7 +344,19 @@ impl Monitor {
         settings: &DocumentSettings,
         spec: FrameSpec,
     ) -> Result<Vec<u8>, String> {
-        self.pixels_of(clips, settings, spec, true)
+        self.frame_seeded(clips, settings, spec, 0)
+    }
+
+    /// [`Monitor::frame`] with a deterministic PRNG `seed` propagated to
+    /// procedural shaders so previews match seeded exports bit-for-bit.
+    pub fn frame_seeded(
+        &self,
+        clips: Arc<Vec<ExportClip>>,
+        settings: &DocumentSettings,
+        spec: FrameSpec,
+        seed: u64,
+    ) -> Result<Vec<u8>, String> {
+        self.pixels_of_seeded(clips, settings, spec, true, seed)
             .map(|(pixels, _)| pixels)
     }
 
@@ -374,6 +386,17 @@ impl Monitor {
         spec: FrameSpec,
         strict: bool,
     ) -> Result<(Vec<u8>, bool), String> {
+        self.pixels_of_seeded(clips, settings, spec, strict, 0)
+    }
+
+    fn pixels_of_seeded(
+        &self,
+        clips: Arc<Vec<ExportClip>>,
+        settings: &DocumentSettings,
+        spec: FrameSpec,
+        strict: bool,
+        seed: u64,
+    ) -> Result<(Vec<u8>, bool), String> {
         let plan = self.plan_for(clips, settings, spec);
         let sources = concat_export::preview_sources_of(
             &self.pool,
@@ -381,7 +404,8 @@ impl Monitor {
             spec.time,
             spec.proxy,
             spec.nearest,
-        )?;
+        )?
+        .with_seed(seed);
         let exact = sources.exact();
         sources.pixels(strict).map(|pixels| (pixels, exact))
     }

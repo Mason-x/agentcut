@@ -60,9 +60,10 @@ fn render_tile(
     time: f64,
     tile_w: u32,
     tile_h: u32,
+    seed: u64,
 ) -> Result<Vec<u8>, InspectError> {
     monitor
-        .frame(
+        .frame_seeded(
             Arc::clone(clips),
             settings,
             FrameSpec {
@@ -80,6 +81,7 @@ fn render_tile(
                 ],
                 nearest: false,
             },
+            seed,
         )
         .map_err(InspectError::Failed)
 }
@@ -456,6 +458,7 @@ pub fn cuts_filmstrip(
     }
 
     let clips = prepare_visual_clips(session, titles, monitor);
+    let seed = agentcut_spec::load_seed(&document).unwrap_or(0);
     let mut canvas = Canvas::filled(sheet_w, sheet_h, BG_CANVAS);
     let mut cut_rows = Vec::with_capacity(selected.len());
 
@@ -525,6 +528,7 @@ pub fn cuts_filmstrip(
                 sample_time,
                 tile_width,
                 tile_height,
+                seed,
             )?;
             canvas.blit(tile_x, tiles_y, tile_width, tile_height, &pixels);
 
@@ -675,6 +679,7 @@ pub fn contact_sheet(
     }
 
     let clips = prepare_visual_clips(session, titles, monitor);
+    let seed = agentcut_spec::load_seed(&document).unwrap_or(0);
     let mut canvas = Canvas::filled(sheet_w, sheet_h, BG_CANVAS);
 
     if draw_labels {
@@ -701,7 +706,15 @@ pub fn contact_sheet(
             start_frame + ((end_frame - start_frame) as f64 * frac).round() as i64
         };
         let time = (frame_idx as f64) / fps;
-        let pixels = render_tile(monitor, &clips, &settings, time, tile_width, tile_height)?;
+        let pixels = render_tile(
+            monitor,
+            &clips,
+            &settings,
+            time,
+            tile_width,
+            tile_height,
+            seed,
+        )?;
         let tile_x = pad + col * (tile_width + gap);
         let tile_y = pad + header_h + row * (tile_height + gap);
         canvas.blit(tile_x, tile_y, tile_width, tile_height, &pixels);

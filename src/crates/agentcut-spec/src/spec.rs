@@ -11,6 +11,7 @@
 
 use std::collections::BTreeMap;
 
+use agentcut_finish::{AudioFinishSpec, TrackRole};
 use concat_doc::model::{Blend, Color, ColorSpace, Ease, TextAlign, TextCase, Title};
 use serde::{Deserialize, Serialize};
 
@@ -67,6 +68,15 @@ pub struct EditSpec {
     /// Tracks ordered from bottom (`tracks[0]`, the main lane) to top.
     #[serde(default)]
     pub tracks: Vec<TrackSpec>,
+    /// Deterministic seed for procedural shaders and random choices (default
+    /// unseeded / `0`). Persists in project metadata so re-renders hash
+    /// identically.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seed: Option<u64>,
+    /// Timeline-level audio finishing settings (loudness normalisation and
+    /// ducking under speech).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audio: Option<AudioFinishSpec>,
 }
 
 impl Default for EditSpec {
@@ -76,6 +86,8 @@ impl Default for EditSpec {
             video: None,
             media: BTreeMap::new(),
             tracks: Vec::new(),
+            seed: None,
+            audio: None,
         }
     }
 }
@@ -193,6 +205,10 @@ pub struct MediaSpec {
 pub struct TrackSpec {
     /// Agent-chosen unique symbolic track id (e.g. `"V1"`, `"titles"`, `"A1"`).
     pub id: String,
+    /// Optional editorial role (`"video"`, `"speech"`, `"music"`, `"sfx"`,
+    /// `"ambience"`) used by automatic speech-triggered ducking.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<TrackRole>,
     /// Whether pictures on this track are drawn (default `true`).
     #[serde(default = "default_true", skip_serializing_if = "is_true")]
     pub visible: bool,

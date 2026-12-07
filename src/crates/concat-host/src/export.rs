@@ -116,6 +116,8 @@ pub fn request_for(
         canvas: [canvas.r, canvas.g, canvas.b, canvas.a],
         clips,
         resume,
+        seed: 0,
+        audio_finish: None,
     }
 }
 

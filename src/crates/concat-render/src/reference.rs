@@ -951,6 +951,7 @@ mod tests {
             progress: 1.0,
             lut: None,
             luma: None,
+            seed: 0.0,
             xfade: xfade.map(str::to_owned),
         };
         let done = CpuCompositor

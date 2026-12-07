@@ -2346,6 +2346,7 @@ impl WgpuCompositor {
                 &treatment.effects,
                 seconds,
                 treatment.start as f32,
+                plan.seed,
             );
             ground = Some(if strength >= 1.0 {
                 treated
@@ -2407,6 +2408,7 @@ impl WgpuCompositor {
                 &layer.effects,
                 seconds,
                 clip_start,
+                plan.seed,
             );
             (
                 geometry.fitted,
@@ -2424,6 +2426,7 @@ impl WgpuCompositor {
                     &layer.effects,
                     seconds,
                     clip_start,
+                    plan.seed,
                 );
             }
             (
@@ -2795,7 +2798,7 @@ impl WgpuCompositor {
         self.used.values_mut().for_each(|used| *used = 0);
         self.composites += 1;
         let source = self.filled(side, colour);
-        let drawn = self.run_passes(side, side, source, passes, seconds, seconds);
+        let drawn = self.run_passes(side, side, source, passes, seconds, seconds, 0.0);
         self.middle_of(side, drawn)
     }
 
@@ -3690,7 +3693,7 @@ impl WgpuCompositor {
         }
         let frame = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("concat transition frame"),
-            size: 16,
+            size: 32,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -3769,10 +3772,20 @@ impl WgpuCompositor {
             ],
         });
 
-        // The frame block carries progress where a pass carries intensity.
+        // The frame block carries progress where a pass carries intensity, plus
+        // the deterministic timeline seed at slot 4 (32-byte aligned).
         {
             let shader = &self.transitions[&pass.key];
-            let frame_block: [f32; 4] = [width as f32, height as f32, time, pass.progress];
+            let frame_block: [f32; 8] = [
+                width as f32,
+                height as f32,
+                time,
+                pass.progress,
+                pass.seed,
+                0.0,
+                0.0,
+                0.0,
+            ];
             let frame_bytes: Vec<u8> = frame_block.iter().flat_map(|v| v.to_le_bytes()).collect();
             self.queue.write_buffer(&shader.frame, 0, &frame_bytes);
             let mut params = pass.params.clone();
@@ -4047,6 +4060,7 @@ impl WgpuCompositor {
         passes: &[ShaderPass],
         time: f32,
         clip_start: f32,
+        seed: f32,
     ) -> usize {
         let mut current = source;
         let mut turns: [Option<usize>; 2] = [None, None];
@@ -4075,7 +4089,7 @@ impl WgpuCompositor {
                     (width, height),
                     (current, target),
                     pass,
-                    [time, time - clip_start],
+                    [time, time - clip_start, seed],
                     (lut_id, reveal_id),
                     &mut spare,
                 );
@@ -4092,7 +4106,7 @@ impl WgpuCompositor {
                 time,
                 pass.intensity,
                 time - clip_start,
-                0.0,
+                seed,
             ];
             let frame_bytes: Vec<u8> = frame_block.iter().flat_map(|v| v.to_le_bytes()).collect();
             self.queue.write_buffer(&shader.frame, 0, &frame_bytes);
@@ -4154,7 +4168,7 @@ impl WgpuCompositor {
         (width, height): (u32, u32),
         (layer, into): (usize, usize),
         pass: &ShaderPass,
-        [time, clip_time]: [f32; 2],
+        [time, clip_time, seed]: [f32; 3],
         (lut_id, reveal_id): (u64, u64),
         spare: &mut HashMap<(u32, u32), Vec<usize>>,
     ) {
@@ -4180,7 +4194,7 @@ impl WgpuCompositor {
             time,
             pass.intensity,
             clip_time,
-            0.0,
+            seed,
         ];
         let frame_bytes: Vec<u8> = frame_block.iter().flat_map(|v| v.to_le_bytes()).collect();
         self.queue.write_buffer(&shader.frame, 0, &frame_bytes);
