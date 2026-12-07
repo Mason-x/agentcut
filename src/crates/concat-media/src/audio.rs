@@ -1099,6 +1099,49 @@ pub fn mix_pcm(
     )
 }
 
+/// The mix of the timeline's `[from, to)` as interleaved 32-bit float stereo
+/// samples (`[L0, R0, L1, R1, ...]`) at [`MIX_RATE`], handed to `write` a
+/// frame at a time. Preserves floating-point headroom past `±1.0` so loudness,
+/// true-peak, clipping, and cut-pop inspection see the exact unclipped mix.
+pub fn mix_f32(
+    clips: &[AudioClip],
+    buses: &[AudioBus],
+    from: f64,
+    to: f64,
+    mut write: impl FnMut(&[f32]) -> Result<()>,
+) -> Result<()> {
+    ffi::init();
+    for chain in clips
+        .iter()
+        .map(|clip| &clip.filter_chain)
+        .chain(buses.iter().map(|bus| &bus.filter_chain))
+    {
+        validate_chain(chain)?;
+    }
+    let mut scratch = Vec::new();
+    run_mix(
+        clips,
+        buses,
+        (from, to),
+        "flt",
+        None,
+        Path::new("the mix"),
+        |mixed| {
+            // Packed: one plane, two channels of four bytes a sample.
+            let floats = mixed.samples() * 2;
+            let bytes = floats * 4;
+            let plane = mixed.data(0);
+            let slice = &plane[..bytes.min(plane.len())];
+            scratch.clear();
+            scratch.reserve(slice.len() / 4);
+            for chunk in slice.chunks_exact(4) {
+                scratch.push(f32::from_ne_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]));
+            }
+            write(&scratch)
+        },
+    )
+}
+
 /// Opens the clips heard inside `window`, builds their graph and runs it,
 /// handing `take` every frame of the mix in `format` (stereo, at
 /// [`MIX_RATE`]) until the window's length has been taken. `frame_size`,
@@ -2686,5 +2729,51 @@ mod tests {
         ] {
             assert!(validate_chain(good).is_ok(), "{good:?} should be fine");
         }
+    }
+
+    #[test]
+    fn mix_f32_returns_stereo_float_and_preserves_headroom() {
+        let dir = std::env::temp_dir().join(format!("concat-mix-f32-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("a folder");
+        let source = dir.join("tone.wav");
+        tone_wav(&source, 0.5);
+
+        let mut a = clip("tone.wav");
+        a.path = source.clone();
+        a.duration = 0.5;
+        a.volume = 1.2;
+        let b = a.clone();
+
+        // Two overlapping ~0.6-peak tones sum to ~1.2 in float without clamping at 1.0.
+        let mut stereo = Vec::new();
+        mix_f32(&[a.clone(), b], &[], 0.0, 0.5, |chunk| {
+            stereo.extend_from_slice(chunk);
+            Ok(())
+        })
+        .expect("mixes f32");
+
+        // Also test single clip boosted with volume = 3.0 (0.5 * 3.0 = 1.5).
+        let mut hot = a;
+        hot.volume = 3.0;
+        let mut boosted = Vec::new();
+        mix_f32(&[hot], &[], 0.0, 0.5, |chunk| {
+            boosted.extend_from_slice(chunk);
+            Ok(())
+        })
+        .expect("mixes boosted f32");
+
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert_eq!(stereo.len(), (0.5 * f64::from(MIX_RATE)) as usize * 2);
+        let peak_sum = stereo.iter().map(|s| s.abs()).fold(0.0_f32, f32::max);
+        assert!(
+            peak_sum > 1.15,
+            "summed float mix should exceed 1.0 (~1.2), got {peak_sum}"
+        );
+        let peak_boosted = boosted.iter().map(|s| s.abs()).fold(0.0_f32, f32::max);
+        assert!(
+            peak_boosted > 1.45,
+            "boosted float mix should preserve >1.0 headroom (~1.5), got {peak_boosted}"
+        );
     }
 }

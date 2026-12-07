@@ -1,0 +1,31 @@
+[package]
+name = "agentcut-inspect"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Eyes and ears for agentcut: cut filmstrips, contact sheets, broadcast loudness/audio reporting, and timeline fault linting."
+
+[dependencies]
+agentcut-spec.workspace = true
+base64 = "0.22"
+concat-core.workspace = true
+concat-doc.workspace = true
+concat-export.workspace = true
+concat-host.workspace = true
+concat-media.workspace = true
+png = "0.17"
+schemars = { workspace = true, optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+thiserror.workspace = true
+
+[features]
+schema = ["dep:schemars", "agentcut-spec/schema"]
+
+[dev-dependencies]
+concat-effects.workspace = true
+tempfile = "3"
+
+[lints]
+workspace = true
