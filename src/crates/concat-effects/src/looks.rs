@@ -19,7 +19,7 @@
 
 use std::path::Path;
 
-use crate::manifest::{Kind, Manifest, Space};
+use crate::manifest::{Kind, Licence, Manifest, Space};
 
 /// What a look's table is called in its folder.
 pub const TABLE: &str = "look.cube";
@@ -53,29 +53,112 @@ pub fn space_of(path: &Path, table: &str) -> Space {
     }
 }
 
+/// Optional metadata when importing a `.cube` look-up table.
+#[derive(Clone, Debug, Default)]
+pub struct ImportOptions {
+    /// Display name for the package (also determines the `user.<slug>` id);
+    /// defaults to the file stem.
+    pub name: Option<String>,
+    /// Working space (`Display` or `Log`); auto-detected from the file name
+    /// and `TITLE` when `None`.
+    pub space: Option<Space>,
+    /// Asset family for de-duplication and stylistic grouping.
+    pub family: Option<String>,
+    /// Semantic tags describing editorial intent.
+    pub semantics: Vec<String>,
+    /// Provenance and licence metadata; validated against
+    /// [`crate::licence::check_licence`] when provided.
+    pub licence: Option<Licence>,
+}
+
 /// The manifest of the look `id`, called `name`, reading the table `file`
 /// in `space`.
 pub fn manifest(id: &str, name: &str, file: &str, space: Space) -> String {
+    manifest_with_options(id, name, file, space, &ImportOptions::default())
+}
+
+/// The manifest of the look `id` with optional `family`, `semantics`, and `[licence]`.
+pub fn manifest_with_options(
+    id: &str,
+    name: &str,
+    file: &str,
+    space: Space,
+    options: &ImportOptions,
+) -> String {
     let space = match space {
         Space::Log => "log",
         Space::Linear | Space::Display => "display",
     };
-    format!(
+    let mut out = format!(
         "format = 2\n\n[effect]\nid = \"{id}\"\nname = {name:?}\nkind = \"filter\"\ncategory = \"Imported\"\n\
-         description = \"A look imported from a .cube table.\"\n\n[lut]\nfile = {file:?}\n\n\
-         [wgsl]\nentry = \"effect.wgsl\"\nspace = \"{space}\"\n"
-    )
+         description = \"A look imported from a .cube table.\"\n"
+    );
+    if let Some(family) = options
+        .family
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        out.push_str(&format!("family = {family:?}\n"));
+    }
+    let semantics: Vec<&str> = options
+        .semantics
+        .iter()
+        .map(String::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .collect();
+    if !semantics.is_empty() {
+        let items: Vec<String> = semantics.iter().map(|s| format!("{s:?}")).collect();
+        out.push_str(&format!("semantics = [{}]\n", items.join(", ")));
+    }
+    if let Some(licence) = &options.licence {
+        out.push_str(&format!(
+            "\n[licence]\nspdx = {:?}\nauthor = {:?}\nsource = {:?}\nevidence = {:?}\nchecked = {:?}\n",
+            licence.spdx.trim(),
+            licence.author.trim(),
+            licence.source.trim(),
+            licence.evidence.trim(),
+            licence.checked.trim(),
+        ));
+    }
+    out.push_str(&format!(
+        "\n[lut]\nfile = {file:?}\n\n[wgsl]\nentry = \"effect.wgsl\"\nspace = \"{space}\"\n"
+    ));
+    out
 }
 
 /// Makes a package folder under `dir` from the table at `path`, and
 /// returns the package's id: `user.` and the file's name, slugged. A second
 /// import of the same name replaces the first.
 pub fn import(dir: &Path, path: &Path) -> Result<String, String> {
+    import_with_options(dir, path, &ImportOptions::default())
+}
+
+/// [`import`] with optional display name, colour space override, `family`,
+/// `semantics`, and `[licence]` metadata (validated against the asset licence
+/// policy before writing anything to disk).
+pub fn import_with_options(
+    dir: &Path,
+    path: &Path,
+    options: &ImportOptions,
+) -> Result<String, String> {
     let stem = path
         .file_stem()
         .map(|stem| stem.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let mut slug: String = stem
+    let display_name = options
+        .name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| stem.trim());
+    let slug_source = if display_name.is_empty() {
+        "look"
+    } else {
+        display_name
+    };
+    let mut slug: String = slug_source
         .to_lowercase()
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
@@ -88,13 +171,22 @@ pub fn import(dir: &Path, path: &Path) -> Result<String, String> {
         slug = "look".to_owned();
     }
     let id = format!("user.{slug}");
+    if let Some(licence) = &options.licence {
+        crate::licence::check_licence(&id, licence).map_err(|err| err.to_string())?;
+    }
     let text = std::fs::read_to_string(path).map_err(|error| error.to_string())?;
     // A byte-order mark would hide a `TITLE` on the first line from `space_of`.
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     crate::cube::parse(text)?;
+    let space = options.space.unwrap_or_else(|| space_of(path, text));
+    let final_name = if display_name.is_empty() {
+        slug.as_str()
+    } else {
+        display_name
+    };
+    let written = manifest_with_options(&id, final_name, TABLE, space, options);
     let folder = dir.join(&id);
     std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
-    let written = manifest(&id, stem.trim(), TABLE, space_of(path, text));
     std::fs::write(folder.join("effect.toml"), written).map_err(|error| error.to_string())?;
     std::fs::write(folder.join("effect.wgsl"), SHADER).map_err(|error| error.to_string())?;
     std::fs::write(folder.join(TABLE), text).map_err(|error| error.to_string())?;
@@ -303,6 +395,58 @@ mod tests {
         assert!(mine.to_string().contains("format 1"), "{mine}");
         let mut catalogue = Catalogue::new();
         assert_eq!(catalogue.load_dir(&dir).len(), 1, "user.mine alone");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn import_with_options_writes_metadata_and_enforces_licence_policy() {
+        let dir = scratch("options");
+        let source = dir.join("raw_lut.cube");
+        std::fs::write(&source, table("Warm")).expect("a table");
+        let looks = dir.join("looks");
+
+        let nc = ImportOptions {
+            name: Some("Blocked".to_owned()),
+            licence: Some(Licence {
+                spdx: "CC-BY-NC-4.0".to_owned(),
+                author: "Someone".to_owned(),
+                source: "https://example.com".to_owned(),
+                evidence: "page".to_owned(),
+                checked: "2026-12-07".to_owned(),
+            }),
+            ..Default::default()
+        };
+        let err = import_with_options(&looks, &source, &nc).expect_err("NC rejected");
+        assert!(err.contains("non-commercial"), "{err}");
+        assert!(!looks.join("user.blocked").exists());
+
+        let good = ImportOptions {
+            name: Some("Warm Cinema".to_owned()),
+            space: Some(Space::Log),
+            family: Some("film-stock".to_owned()),
+            semantics: vec!["warm".to_owned(), "cinema".to_owned()],
+            licence: Some(Licence {
+                spdx: "CC0-1.0".to_owned(),
+                author: "Author".to_owned(),
+                source: "https://example.com/warm.cube".to_owned(),
+                evidence: "LICENSE.txt".to_owned(),
+                checked: "2026-12-07".to_owned(),
+            }),
+        };
+        let id = import_with_options(&looks, &source, &good).expect("imports");
+        assert_eq!(id, "user.warm-cinema");
+        let pkg = Package::from_folder(&looks.join(&id)).expect("loads");
+        assert_eq!(pkg.manifest.effect.family, "film-stock");
+        assert_eq!(pkg.manifest.effect.semantics, vec!["warm", "cinema"]);
+        assert_eq!(
+            pkg.manifest.wgsl.as_ref().map(|w| w.space),
+            Some(Space::Log)
+        );
+        assert_eq!(
+            pkg.manifest.licence.as_ref().map(|l| l.spdx.as_str()),
+            Some("CC0-1.0")
+        );
+        assert!(crate::licence::check_package(&pkg).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

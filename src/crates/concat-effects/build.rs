@@ -26,8 +26,18 @@ fn main() {
 
     let mut table = String::from(
         "/// Every built-in package: its folder name, its manifest, its \
-         fixtures if it has any, and its shader if it has one.\n\
-         pub(crate) static BUILTIN_SOURCES: &[(&str, &str, Option<&str>, Option<&str>)] = &[\n",
+         fixtures if it has any, its shader if it has one, its embedded `.cube` \
+         table `(filename, text)` if it ships one, and its embedded `.png` luma \
+         map `(filename, bytes)` if it ships one.\n\
+         #[allow(clippy::type_complexity)]\n\
+         pub(crate) static BUILTIN_SOURCES: &[(\n\
+             &str,\n\
+             &str,\n\
+             Option<&str>,\n\
+             Option<&str>,\n\
+             Option<(&str, &str)>,\n\
+             Option<(&str, &[u8])>,\n\
+         )] = &[\n",
     );
     for id in &ids {
         let dir = packages.join(id);
@@ -51,9 +61,53 @@ fn main() {
         } else {
             "None".to_owned()
         };
+        let mut cube_files: Vec<PathBuf> = std::fs::read_dir(&dir)
+            .expect("package dir")
+            .filter_map(Result::ok)
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.is_file()
+                    && path
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("cube"))
+            })
+            .collect();
+        cube_files.sort();
+        let lut = if let Some(cube) = cube_files.first() {
+            println!("cargo:rerun-if-changed={}", cube.display());
+            let name = cube.file_name().expect("file name").to_string_lossy();
+            format!(
+                "Some(({name:?}, include_str!({:?})))",
+                cube.display().to_string()
+            )
+        } else {
+            "None".to_owned()
+        };
+        let mut png_files: Vec<PathBuf> = std::fs::read_dir(&dir)
+            .expect("package dir")
+            .filter_map(Result::ok)
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.is_file()
+                    && path
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("png"))
+            })
+            .collect();
+        png_files.sort();
+        let luma = if let Some(png) = png_files.first() {
+            println!("cargo:rerun-if-changed={}", png.display());
+            let name = png.file_name().expect("file name").to_string_lossy();
+            format!(
+                "Some(({name:?}, include_bytes!({:?}) as &[u8]))",
+                png.display().to_string()
+            )
+        } else {
+            "None".to_owned()
+        };
         writeln!(
             table,
-            "    ({id:?}, include_str!({:?}), {fixtures}, {shader}),",
+            "    ({id:?}, include_str!({:?}), {fixtures}, {shader}, {lut}, {luma}),",
             manifest.display().to_string()
         )
         .expect("write");

@@ -55,8 +55,7 @@ use concat_core::Halt;
 use concat_doc::commands::Command as DocCommand;
 use concat_doc::model::{self as dm, ItemId, Model};
 use concat_doc::{AnyId, Document};
-use concat_effects::Catalogue;
-use concat_effects::manifest::Kind;
+use concat_effects::{Catalogue, Kind, Licence, Package, Space};
 use concat_export::{ExportClip, ExportRequest};
 pub use concat_host::AppDirs;
 use concat_host::cutout::{self, AnalyseRequest, Cutouts};
@@ -69,9 +68,9 @@ pub use wire::{Command, VideoSettings};
 
 pub use message::{
     API_VERSION, ApiError, CaptionSegment, ClipBounds, Dirs, Done, EditorView, ErrorCode, Event,
-    ExportSpec, Fill, JobState, JobStatus, ModelInfo, ModelsInfo, PackageInfo, ParamInfo,
-    PeaksInfo, Picture, Reply, Request, Response, SettingsView, ShapeCard, Started, VersionInfo,
-    VoiceItem, Written,
+    ExportSpec, Fill, JobState, JobStatus, LicenceInfo, ModelInfo, ModelsInfo, PackageInfo,
+    ParamInfo, PeaksInfo, Picture, Reply, Request, Response, SettingsView, ShapeCard, Started,
+    VersionInfo, VoiceItem, Written,
 };
 
 /// The export sheet's middle quality, and what an export gets when the
@@ -82,7 +81,9 @@ const DEFAULT_PRESET: &str = "medium";
 
 /// What every build of the API serves, before what is decided by the
 /// build or the embedder is added; see [`VersionInfo::capabilities`].
-const CAPABILITIES: &[&str] = &["events", "captions", "models", "speech", "spec", "inspect"];
+const CAPABILITIES: &[&str] = &[
+    "events", "captions", "models", "speech", "spec", "inspect", "luts",
+];
 
 /// The JSON Schema of [`Request`]: one alternative per method, each the
 /// object its params are with `method` naming it, and every type a request
@@ -314,6 +315,10 @@ impl Api {
     /// An API over the given directories: a test's scratch, or an embedder
     /// with a home of its own.
     pub fn with_dirs(dirs: AppDirs, events: EventSink) -> Api {
+        let effects = dirs.effects();
+        if effects.is_dir() {
+            let _ = Catalogue::install(&effects);
+        }
         let book = Arc::new(job::Book::default());
         let events: EventSink = {
             let book = Arc::clone(&book);
@@ -513,6 +518,21 @@ impl Api {
             }
             Request::MediaImport { path, file } => view(self.import(&path, &file)?),
             Request::CatalogueList { kind } => Ok(Reply::Packages(catalogue(kind.as_deref())?)),
+            Request::CatalogueImportLut {
+                file,
+                name,
+                space,
+                family,
+                semantics,
+                licence,
+            } => Ok(Reply::Package(self.import_lut(
+                &file,
+                name,
+                space.as_deref(),
+                family,
+                semantics,
+                licence,
+            )?)),
             Request::TemplateList => Ok(Reply::Templates(templates::list(&self.dirs.config))),
             Request::ShapesList => Ok(Reply::Shapes(shape_cards())),
             Request::ClipsBounds { path } => Ok(Reply::Bounds(self.bounds(&path)?)),
@@ -847,6 +867,53 @@ impl Api {
     pub fn import(&mut self, path: &str, file: &str) -> Result<EditorView, ApiError> {
         let media = media::probe(file).map_err(ApiError::failed)?.to_new_media();
         self.apply_doc(path, DocCommand::AddMedia { media })
+    }
+
+    /// [`Request::CatalogueImportLut`]: imports a `.cube` 3D LUT file into the
+    /// local effects directory as a format-2 filter package, validates any
+    /// supplied licence metadata against the asset licence policy, refreshes
+    /// the active catalogue, and returns the installed package.
+    pub fn import_lut(
+        &self,
+        file: &str,
+        name: Option<String>,
+        space: Option<&str>,
+        family: Option<String>,
+        semantics: Vec<String>,
+        licence: Option<LicenceInfo>,
+    ) -> Result<PackageInfo, ApiError> {
+        let space = match space {
+            None => None,
+            Some("display") => Some(Space::Display),
+            Some("log") => Some(Space::Log),
+            Some(other) => {
+                return Err(ApiError::invalid(format!(
+                    "{other:?} is not a LUT space: \"display\" or \"log\""
+                )));
+            }
+        };
+        let options = concat_effects::looks::ImportOptions {
+            name,
+            space,
+            family,
+            semantics,
+            licence: licence.map(|lic| Licence {
+                spdx: lic.spdx,
+                author: lic.author,
+                source: lic.source,
+                evidence: lic.evidence,
+                checked: lic.checked,
+            }),
+        };
+        let effects_dir = self.dirs.effects();
+        let id =
+            concat_effects::looks::import_with_options(&effects_dir, Path::new(file), &options)
+                .map_err(ApiError::invalid)?;
+        let _ = Catalogue::install(&effects_dir);
+        let package = Catalogue::builtin().get(&id).ok_or_else(|| {
+            ApiError::failed(format!("imported LUT package `{id}` failed to load"))
+        })?;
+        Ok(package_info(package))
     }
 
     /// [`Request::SpecValidate`]: validates a declarative edit spec without
@@ -2357,6 +2424,46 @@ fn facts(document: &Model, clip_id: &str) -> Result<Facts, ApiError> {
     })
 }
 
+/// Converts a catalogue [`Package`] into its API [`PackageInfo`].
+fn package_info(package: &Package) -> PackageInfo {
+    let meta = &package.manifest.effect;
+    PackageInfo {
+        id: meta.id.clone(),
+        name: meta.name.clone(),
+        kind: format!("{:?}", meta.kind).to_ascii_lowercase(),
+        category: meta.category.clone(),
+        description: meta.description.clone(),
+        family: meta.family.clone(),
+        semantics: meta.semantics.clone(),
+        licence: concat_effects::effective_licence(package).map(|lic| LicenceInfo {
+            spdx: lic.spdx,
+            author: lic.author,
+            source: lic.source,
+            evidence: lic.evidence,
+            checked: lic.checked,
+        }),
+        intensity: meta.intensity.clone(),
+        params: package
+            .manifest
+            .params
+            .iter()
+            .map(|param| ParamInfo {
+                key: param.key.clone(),
+                label: param.label.clone(),
+                kind: format!("{:?}", param.kind).to_ascii_lowercase(),
+                min: param.min,
+                max: param.max,
+                default: param.default,
+                step: param.step,
+                unit: param.unit.clone(),
+                animate: param.animate,
+                values: param.values.clone(),
+                labels: param.labels.clone(),
+            })
+            .collect(),
+    }
+}
+
 /// [`Request::CatalogueList`]: the built-in packages plus whatever
 /// [`Catalogue::install`] added, in id order.
 fn catalogue(kind: Option<&str>) -> Result<Vec<PackageInfo>, ApiError> {
@@ -2376,35 +2483,7 @@ fn catalogue(kind: Option<&str>) -> Result<Vec<PackageInfo>, ApiError> {
     let mut packages: Vec<PackageInfo> = Catalogue::builtin()
         .packages()
         .filter(|package| kind.is_none_or(|kind| package.kind() == kind))
-        .map(|package| {
-            let meta = &package.manifest.effect;
-            PackageInfo {
-                id: meta.id.clone(),
-                name: meta.name.clone(),
-                kind: format!("{:?}", meta.kind).to_ascii_lowercase(),
-                category: meta.category.clone(),
-                description: meta.description.clone(),
-                intensity: meta.intensity.clone(),
-                params: package
-                    .manifest
-                    .params
-                    .iter()
-                    .map(|param| ParamInfo {
-                        key: param.key.clone(),
-                        label: param.label.clone(),
-                        kind: format!("{:?}", param.kind).to_ascii_lowercase(),
-                        min: param.min,
-                        max: param.max,
-                        default: param.default,
-                        step: param.step,
-                        unit: param.unit.clone(),
-                        animate: param.animate,
-                        values: param.values.clone(),
-                        labels: param.labels.clone(),
-                    })
-                    .collect(),
-            }
-        })
+        .map(package_info)
         .collect();
     packages.sort_by(|left, right| left.id.cmp(&right.id));
     Ok(packages)
@@ -2666,7 +2745,10 @@ mod tests {
         assert_eq!(base.api_version, API_VERSION);
         assert_eq!(
             base.capabilities,
-            ["events", "captions", "models", "speech", "spec", "inspect"].map(str::to_owned)
+            [
+                "events", "captions", "models", "speech", "spec", "inspect", "luts"
+            ]
+            .map(str::to_owned)
         );
         assert!(!base.capabilities.iter().any(|name| name == "gpu"));
 
@@ -2683,6 +2765,7 @@ mod tests {
                 "speech",
                 "spec",
                 "inspect",
+                "luts",
                 "json-rpc",
                 "unix-socket"
             ]),

@@ -440,11 +440,18 @@ pub fn catalogue() -> Vec<Tool> {
         method(
             "effects_list",
             "List effects",
-            "Every effect package this build has - id, name, kind (\"effect\", \"filter\", \"audio\", \"transition\" or \"generator\"), category and each parameter's key, range, default and unit - so an effect chain, a layer or a transition can be built correctly. `kind` narrows the list.",
+            "Every effect package this build has - id, name, kind (\"effect\", \"filter\", \"audio\", \"transition\" or \"generator\"), category, family, semantics, licence provenance, and each parameter's key, range, default and unit - so an effect chain, a layer or a transition can be built correctly. `kind` narrows the list.",
             "catalogue.list",
             Raw,
         )
         .reading(),
+        method(
+            "lut_import",
+            "Import a .cube LUT",
+            "Imports a 3D `.cube` look-up table file into the local effects catalogue as a format-2 filter package (`user.<slug>`), validates any supplied `licence` metadata against the commercial-use licence policy (rejecting NC, ND, SA, copyleft, and unknown SPDX), reloads the catalogue immediately, and returns the installed package info.",
+            "catalogue.importLut",
+            Raw,
+        ),
         method(
             "project_cover",
             "Write the project's cover",
@@ -1225,6 +1232,23 @@ mod tests {
                 json!({ "path": "/tmp/Cut", "timelineId": "tl1", "on": false }),
             ),
             ("effects_list", json!({ "kind": "transition" })),
+            (
+                "lut_import",
+                json!({
+                    "file": "/tmp/warm.cube",
+                    "name": "Warm Film",
+                    "space": "display",
+                    "family": "film-stock",
+                    "semantics": ["warm", "film"],
+                    "licence": {
+                        "spdx": "CC0-1.0",
+                        "author": "Test",
+                        "source": "https://example.com/warm.cube",
+                        "evidence": "LICENSE.txt",
+                        "checked": "2026-12-07"
+                    }
+                }),
+            ),
             ("template_list", json!({})),
             ("shapes_list", json!({})),
             ("clips_bounds", json!({ "path": "/tmp/Cut" })),

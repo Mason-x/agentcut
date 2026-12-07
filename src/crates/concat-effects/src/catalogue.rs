@@ -59,6 +59,8 @@ pub struct Package {
     pub folder: Option<std::path::PathBuf>,
     /// The table the manifest's `[lut]` names, read at load.
     lut: Option<Arc<Lut>>,
+    /// The 2D grayscale luma map (or atlas) the manifest's `[luma]` names, read at load.
+    luma: Option<Arc<RevealMap>>,
 }
 
 /// Where a fixture's parameters start from.
@@ -185,16 +187,91 @@ impl Package {
         fixtures: Option<&str>,
         shader: Option<&str>,
     ) -> Result<Package, Error> {
-        Package::from_manifest(Manifest::parse(manifest)?, fixtures, shader, None)
+        Package::from_manifest(
+            Manifest::parse(manifest)?,
+            fixtures,
+            shader,
+            None,
+            None,
+            None,
+        )
     }
 
-    /// `from_sources` with the manifest already parsed, and the table its
-    /// `[lut]` names read from `folder`, when it has one.
+    /// Compiles a built-in package from its embedded manifest, optional
+    /// fixtures, optional shader, optional `.cube` table, and optional `.png`
+    /// luma map.
+    fn from_embedded(
+        manifest: &str,
+        fixtures: Option<&str>,
+        shader: Option<&str>,
+        embedded_lut: Option<(&str, &str)>,
+        embedded_luma: Option<(&str, &[u8])>,
+    ) -> Result<Package, Error> {
+        let manifest = Manifest::parse(manifest)?;
+        let lut = match &manifest.lut {
+            Some(table) => {
+                let (name, text) = embedded_lut.ok_or_else(|| Error::Invalid {
+                    id: manifest.effect.id.clone(),
+                    message: format!(
+                        "[lut] names `{}` but no embedded `.cube` file was found",
+                        table.file
+                    ),
+                })?;
+                if name != table.file {
+                    return Err(Error::Invalid {
+                        id: manifest.effect.id.clone(),
+                        message: format!(
+                            "[lut] names `{}` but embedded file is `{name}`",
+                            table.file
+                        ),
+                    });
+                }
+                let parsed = crate::cube::parse(text).map_err(|message| Error::Invalid {
+                    id: manifest.effect.id.clone(),
+                    message: format!("{}: {message}", table.file),
+                })?;
+                Some(Arc::new(parsed))
+            }
+            None => None,
+        };
+        let luma = match &manifest.luma {
+            Some(table) => {
+                let (name, bytes) = embedded_luma.ok_or_else(|| Error::Invalid {
+                    id: manifest.effect.id.clone(),
+                    message: format!(
+                        "[luma] names `{}` but no embedded `.png` file was found",
+                        table.file
+                    ),
+                })?;
+                if name != table.file {
+                    return Err(Error::Invalid {
+                        id: manifest.effect.id.clone(),
+                        message: format!(
+                            "[luma] names `{}` but embedded file is `{name}`",
+                            table.file
+                        ),
+                    });
+                }
+                let decoded = decode_luma_png(bytes).map_err(|message| Error::Invalid {
+                    id: manifest.effect.id.clone(),
+                    message: format!("{}: {message}", table.file),
+                })?;
+                Some(Arc::new(decoded))
+            }
+            None => None,
+        };
+        Package::from_manifest(manifest, fixtures, shader, None, lut, luma)
+    }
+
+    /// `from_sources` with the manifest already parsed, and any pre-loaded
+    /// LUT table or luma map attached.
     fn from_manifest(
         manifest: Manifest,
         fixtures: Option<&str>,
         shader: Option<&str>,
-        table: Option<(std::path::PathBuf, Arc<Lut>)>,
+        folder: Option<std::path::PathBuf>,
+        lut: Option<Arc<Lut>>,
+        luma: Option<Arc<RevealMap>>,
     ) -> Result<Package, Error> {
         let invalid = |message: String| Error::Invalid {
             id: manifest.effect.id.clone(),
@@ -375,17 +452,18 @@ impl Package {
             }
         }
 
-        if manifest.lut.is_some() && table.is_none() {
+        if manifest.lut.is_some() && lut.is_none() {
             // The table is a file beside the manifest, and only a folder
-            // has one; see `from_folder`.
+            // or embedded package has one; see `from_folder`.
             return Err(invalid(
                 "a package with a [lut] must be loaded from its folder".to_owned(),
             ));
         }
-        let (folder, lut) = match table {
-            Some((folder, lut)) => (Some(folder), Some(lut)),
-            None => (None, None),
-        };
+        if manifest.luma.is_some() && luma.is_none() {
+            return Err(invalid(
+                "a package with a [luma] must be loaded from its folder".to_owned(),
+            ));
+        }
         let package = Package {
             manifest,
             chain,
@@ -395,6 +473,7 @@ impl Package {
             probes,
             folder,
             lut,
+            luma,
         };
         // Render at every bound now, so a type error in an expression is a
         // load failure and never a silent gap in an export.
@@ -525,6 +604,7 @@ impl Package {
             &self.manifest.params,
             probe.progress.unwrap_or(0.0).clamp(0.0, 1.0),
             self.lut.clone(),
+            self.luma.clone(),
         ))
     }
 
@@ -784,21 +864,39 @@ impl Package {
             }
             None => None,
         };
-        let mut package = Package::from_manifest(
+        let luma = match &manifest.luma {
+            Some(table) => {
+                let path = folder.join(&table.file);
+                let bytes = std::fs::read(&path).map_err(|error| Error::Io {
+                    path,
+                    message: error.to_string(),
+                })?;
+                let map = decode_luma_png(&bytes).map_err(|message| Error::Invalid {
+                    id: manifest.effect.id.clone(),
+                    message: format!("{}: {message}", table.file),
+                })?;
+                Some(Arc::new(map))
+            }
+            None => None,
+        };
+        Package::from_manifest(
             manifest,
             fixtures.as_deref(),
             shader.as_deref(),
-            table.map(|lut| (folder.to_path_buf(), lut)),
-        )?;
-        if package.folder.is_none() {
-            package.folder = Some(folder.to_path_buf());
-        }
-        Ok(package)
+            Some(folder.to_path_buf()),
+            table,
+            luma,
+        )
     }
 
     /// The table the package ships, if it does.
     pub fn lut(&self) -> Option<&Arc<Lut>> {
         self.lut.as_ref()
+    }
+
+    /// The 2D grayscale luma map (or atlas) the package ships, if it does.
+    pub fn luma(&self) -> Option<&Arc<RevealMap>> {
+        self.luma.as_ref()
     }
 
     /// Renders every fixture and reports the ones whose chain came out
@@ -848,6 +946,39 @@ impl Package {
         problems.extend(package.check_fixtures());
         problems
     }
+}
+
+/// Decodes a grayscale PNG luma map (or vertical atlas) into an 8-bit `RevealMap`.
+fn decode_luma_png(bytes: &[u8]) -> Result<RevealMap, String> {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
+    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
+    let mut reader = decoder
+        .read_info()
+        .map_err(|error| format!("png header: {error}"))?;
+    let mut buf = vec![0u8; reader.output_buffer_size()];
+    let info = reader
+        .next_frame(&mut buf)
+        .map_err(|error| format!("png frame: {error}"))?;
+    let pixels = &buf[..info.buffer_size()];
+    let gray: Vec<u8> = match info.color_type {
+        png::ColorType::Grayscale => pixels.to_vec(),
+        png::ColorType::GrayscaleAlpha => pixels.chunks_exact(2).map(|p| p[0]).collect(),
+        png::ColorType::Rgb => pixels
+            .chunks_exact(3)
+            .map(|p| {
+                ((u16::from(p[0]) * 54 + u16::from(p[1]) * 183 + u16::from(p[2]) * 19) >> 8) as u8
+            })
+            .collect(),
+        png::ColorType::Rgba => pixels
+            .chunks_exact(4)
+            .map(|p| {
+                ((u16::from(p[0]) * 54 + u16::from(p[1]) * 183 + u16::from(p[2]) * 19) >> 8) as u8
+            })
+            .collect(),
+        other => return Err(format!("unsupported png color type {other:?}")),
+    };
+    RevealMap::from_gray(info.width, info.height, gray)
+        .ok_or_else(|| format!("invalid luma dimensions {}x{}", info.width, info.height))
 }
 
 /// The option a chain names a file through, if it does: `file=`,
@@ -1026,8 +1157,8 @@ impl Catalogue {
     /// The packages compiled into the binary, and nothing else.
     fn compiled_in() -> Catalogue {
         let mut catalogue = Catalogue::new();
-        for (folder, manifest, fixtures, shader) in crate::builtins::BUILTIN_SOURCES {
-            let package = Package::from_sources(manifest, *fixtures, *shader)
+        for (folder, manifest, fixtures, shader, lut, luma) in crate::builtins::BUILTIN_SOURCES {
+            let package = Package::from_embedded(manifest, *fixtures, *shader, *lut, *luma)
                 .unwrap_or_else(|error| panic!("built-in package {folder}: {error}"));
             assert_eq!(
                 package.id(),
@@ -1244,6 +1375,7 @@ impl Catalogue {
             &package.manifest.params,
             progress.clamp(0.0, 1.0) as f32,
             package.lut.clone(),
+            package.luma.clone(),
         ))
     }
 

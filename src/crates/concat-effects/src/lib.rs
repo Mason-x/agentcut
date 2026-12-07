@@ -29,6 +29,7 @@ pub mod catalogue;
 pub mod cube;
 pub mod expr;
 pub mod filters;
+pub mod licence;
 pub mod looks;
 pub mod manifest;
 pub mod shader;
@@ -40,7 +41,10 @@ mod builtins {
 
 pub use applied::{AppliedFilter, ParamKey};
 pub use catalogue::{At, Catalogue, Fixture, Package, Probe, package_folders, package_stamp};
-pub use manifest::{CardSettings, FORMAT, Kind, Manifest, Param, ParamType, Space};
+pub use licence::{LicenceViolation, check_licence, check_package, effective_licence};
+pub use manifest::{
+    CardSettings, FORMAT, Kind, Licence, LumaTable, Manifest, Param, ParamType, Space,
+};
 pub use shader::{Contract, Shader, TransitionShader};
 
 /// Why a package could not be loaded.
@@ -331,8 +335,18 @@ mod tests {
     #[test]
     fn built_in_ids_are_namespaced_and_bare_aliases_still_resolve() {
         let catalogue = Catalogue::builtin();
+        const BUILTIN_AUTHORS: &[&str] = &["concat", "gl", "kdenlive", "daedal"];
         for package in catalogue.packages() {
-            assert!(package.id().starts_with("concat."), "{}", package.id());
+            let author = package
+                .id()
+                .split_once('.')
+                .map(|(a, _)| a)
+                .unwrap_or_default();
+            assert!(
+                BUILTIN_AUTHORS.contains(&author),
+                "unexpected built-in author on `{}`",
+                package.id()
+            );
         }
         assert_eq!(catalogue.get("glow").map(Package::id), Some("concat.glow"));
         assert_eq!(
@@ -340,6 +354,20 @@ mod tests {
             Some("concat.glow")
         );
         assert!(catalogue.get("from-the-future").is_none());
+    }
+
+    #[test]
+    fn every_builtin_package_passes_licence_policy() {
+        let catalogue = Catalogue::builtin();
+        let failures: Vec<String> = catalogue
+            .packages()
+            .filter_map(|package| licence::check_package(package).err().map(|e| e.to_string()))
+            .collect();
+        assert!(
+            failures.is_empty(),
+            "licence policy violations:\n{}",
+            failures.join("\n")
+        );
     }
 
     #[test]

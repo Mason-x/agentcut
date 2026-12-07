@@ -3648,6 +3648,7 @@ impl WgpuCompositor {
                     Some(&self.transition_layout),
                     Some(&self.uniform_layout),
                     Some(&self.lut_layout),
+                    Some(&self.reveal_layout),
                 ],
                 immediate_size: 0,
             });
@@ -3744,6 +3745,7 @@ impl WgpuCompositor {
             return None;
         }
         let lut_id = self.lut_group(pass.lut.as_deref());
+        let luma_id = self.reveal_group(pass.luma.as_deref());
         let inputs = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("concat transition inputs"),
             layout: &self.transition_layout,
@@ -3780,6 +3782,7 @@ impl WgpuCompositor {
 
         let shader = &self.transitions[&pass.key];
         let lut_group = &self.luts[&lut_id];
+        let luma_group = &self.reveals[&luma_id];
         let mut encoder = self
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
@@ -3806,6 +3809,7 @@ impl WgpuCompositor {
             render.set_bind_group(0, &inputs, &[]);
             render.set_bind_group(1, &shader.bind_group, &[]);
             render.set_bind_group(2, lut_group, &[]);
+            render.set_bind_group(3, luma_group, &[]);
             render.draw(0..3, 0..1);
         }
         Some(encoder)

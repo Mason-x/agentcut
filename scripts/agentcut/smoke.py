@@ -113,13 +113,14 @@ def json_rpc(binary):
             raise Failure(f"JSON-RPC {call['method']}: {json.dumps(reply)[:800]}")
     step("json-rpc version", started, json.dumps(replies[1]["result"]))
     caps = replies[1]["result"].get("capabilities", [])
-    for cap in ("spec", "inspect"):
+    for cap in ("spec", "inspect", "luts"):
         if cap not in caps:
             raise Failure(f"JSON-RPC version missing capability `{cap}`: {caps}")
     ids = [package.get("id") for package in replies[2]["result"]]
-    if TRANSITION not in ids:
-        raise Failure(f"{TRANSITION} is not among the {len(ids)} transitions")
-    step("json-rpc catalogue", started, f"{len(ids)} transitions, {TRANSITION} among them")
+    for expected in (TRANSITION, "kdenlive.luma-wipe", "gl.accordion"):
+        if expected not in ids:
+            raise Failure(f"{expected} is not among the {len(ids)} transitions")
+    step("json-rpc catalogue", started, f"{len(ids)} transitions (incl. kdenlive.luma-wipe & gl.*)")
     spec_check = replies[3]["result"]
     err_paths = [e.get("path") for e in spec_check.get("errors", [])]
     if spec_check.get("valid") is not False or "tracks[0].items[0].duration" not in err_paths:
@@ -135,7 +136,11 @@ class Mcp:
             [binary, "headless"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
             text=True, bufsize=1,
-            env=dict(os.environ, CONCAT_MCP_ROOTS=str(roots)),
+            env=dict(
+                os.environ,
+                CONCAT_MCP_ROOTS=str(roots),
+                XDG_DATA_HOME=str(pathlib.Path(roots) / "xdg-data"),
+            ),
         )
         self.last = 0
         self.request("initialize", {
@@ -244,6 +249,43 @@ def main():
 
         with open(work / "mcp-stderr.log", "w") as log:
             mcp = Mcp(str(bin_dir / "concat-mcp"), work, log)
+
+            # Verify M3 catalogue filters (DAEDAL + Kdenlive CC0 LUTs) and lut_import.
+            filters = mcp.tool(
+                "effects_list",
+                note=lambda d: f"{len(d)} filters",
+                kind="filter",
+            )
+            filter_ids = {p.get("id") for p in filters}
+            for expected in ("daedal.stock-250d", "kdenlive.teal-orange"):
+                if expected not in filter_ids:
+                    raise Failure(f"missing built-in CC0 LUT `{expected}`")
+
+            smoke_cube = work / "smoke_warm.cube"
+            cube_lines = ["TITLE \"Smoke Identity\"", "LUT_3D_SIZE 2"]
+            for b in range(2):
+                for g in range(2):
+                    for r in range(2):
+                        cube_lines.append(f"{r}.0 {g}.0 {b}.0")
+            smoke_cube.write_text("\n".join(cube_lines) + "\n")
+            imported_lut = mcp.tool(
+                "lut_import",
+                note=lambda d: f"id={d.get('id')}, spdx={(d.get('licence') or {}).get('spdx')}",
+                file=str(smoke_cube),
+                name="Smoke Identity",
+                family="test-lut",
+                semantics=["smoke"],
+                licence={
+                    "spdx": "CC0-1.0",
+                    "author": "agentcut smoke",
+                    "source": "local:smoke",
+                    "evidence": "generated identity table",
+                    "checked": "2026-12-07",
+                },
+            )
+            if imported_lut.get("id") != "user.smoke-identity":
+                raise Failure(f"unexpected lut_import result: {imported_lut}")
+
             created = mcp.tool("project_create", location=str(work), name="project")
             path = (created.get("path") if isinstance(created, dict) else None) or str(work / "project")
             spec = {
@@ -263,6 +305,9 @@ def main():
                                 "media": "clip_a",
                                 "start": 0.0,
                                 "duration": 3.0,
+                                "effects": [
+                                    {"package": "daedal.stock-250d", "params": {"intensity": 60.0}},
+                                ],
                                 "audio": {"fadeOut": 0.02},
                             },
                             {
@@ -278,7 +323,14 @@ def main():
                     {
                         "id": "V_trans",
                         "items": [
-                            {"kind": "transition", "id": "tr_1", "start": 2.6, "duration": 0.8, "package": TRANSITION},
+                            {
+                                "kind": "transition",
+                                "id": "tr_1",
+                                "start": 2.6,
+                                "duration": 0.8,
+                                "package": "kdenlive.luma-wipe",
+                                "params": {"luma": 4.0, "softness": 0.15},
+                            },
                         ],
                     },
                 ],

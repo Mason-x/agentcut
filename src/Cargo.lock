@@ -1275,6 +1275,7 @@ version = "0.2.13"
 dependencies = [
  "concat-core",
  "naga",
+ "png 0.17.16",
  "proptest",
  "serde",
  "thiserror 2.0.20",
@@ -1354,6 +1355,7 @@ dependencies = [
  "concat-api",
  "concat-doc",
  "concat-server",
+ "png 0.17.16",
  "serde_json",
  "tempfile",
 ]

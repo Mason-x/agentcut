@@ -9,7 +9,7 @@
 //! what the engine runs. A manifest that declares a parameter its backend
 //! never reads, or reads one it never declares, is rejected at load.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::Error;
 
@@ -57,6 +57,13 @@ pub struct Manifest {
     /// `lut()`, and a chain names its file as `{lut}`.
     #[serde(default)]
     pub lut: Option<LutTable>,
+    /// A 2D grayscale luma map (or atlas) a transition package ships: bound at
+    /// group 3 and read through `luma_at(uv)`.
+    #[serde(default)]
+    pub luma: Option<LumaTable>,
+    /// Provenance and licence metadata for the package.
+    #[serde(default)]
+    pub licence: Option<Licence>,
     /// What the package's card in the catalogue shows, where its defaults
     /// alone would show little.
     #[serde(default)]
@@ -141,6 +148,32 @@ pub struct LutTable {
     pub file: String,
 }
 
+/// The `[luma]` table: a grayscale `.png` luma map (or vertical atlas) beside
+/// a transition manifest.
+#[derive(Deserialize, Clone, PartialEq, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct LumaTable {
+    /// The file, beside the manifest. Only `.png` is read.
+    pub file: String,
+}
+
+/// The `[licence]` table: provenance and licensing metadata for an asset package.
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct Licence {
+    /// SPDX licence identifier, e.g. `"CC0-1.0"`, `"MIT"`, `"BSD-3-Clause"`.
+    pub spdx: String,
+    /// Author or rights holder (required for attribution licences such as CC BY).
+    #[serde(default)]
+    pub author: String,
+    /// Primary source URL or origin reference.
+    pub source: String,
+    /// Where the licence was verified (e.g. `"LICENSE.txt"`, `"REUSE.toml"`).
+    pub evidence: String,
+    /// Date checked in `YYYY-MM-DD` format.
+    pub checked: String,
+}
+
 /// The `[effect]` table.
 #[derive(Deserialize, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
@@ -177,6 +210,14 @@ pub struct Meta {
     /// A sentence for the tooltip.
     #[serde(default)]
     pub description: String,
+    /// Asset family for de-duplication and stylistic grouping (e.g. `"wipe"`,
+    /// `"film-stock"`, `"luma-wipe"`).
+    #[serde(default)]
+    pub family: String,
+    /// Semantic tags describing editorial intent (e.g. `"time_jump"`,
+    /// `"warm"`, `"monochrome"`).
+    #[serde(default)]
+    pub semantics: Vec<String>,
 }
 
 fn one() -> u32 {
@@ -555,6 +596,23 @@ impl Manifest {
             if !plain || !lut.file.to_ascii_lowercase().ends_with(".cube") {
                 return Err(self.invalid("[lut] file must be a `.cube` beside the manifest"));
             }
+        }
+        if let Some(luma) = &self.luma {
+            if self.effect.kind != Kind::Transition {
+                return Err(self.invalid("[luma] is only for a transition package"));
+            }
+            let plain = !luma.file.contains('/') && !luma.file.contains('\\');
+            if !plain || !luma.file.to_ascii_lowercase().ends_with(".png") {
+                return Err(self.invalid("[luma] file must be a `.png` beside the manifest"));
+            }
+        }
+        if self
+            .effect
+            .semantics
+            .iter()
+            .any(|tag| tag.trim().is_empty())
+        {
+            return Err(self.invalid("semantics must not contain empty tags"));
         }
         for alias in &self.effect.aliases {
             if !is_id_segment(alias)

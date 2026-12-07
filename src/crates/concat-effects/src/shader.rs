@@ -185,7 +185,8 @@ fn sample_premultiplied(uv: vec2<f32>) -> vec4<f32> {
 
 /// What a transition's shader binds: the outgoing picture and the incoming
 /// one at group 0, the frame block - its spare slot the progress - and the
-/// parameters at group 1, the table at group 2, and no reveal map.
+/// parameters at group 1, the table at group 2, and a grayscale luma wipe map
+/// (or atlas) at group 3.
 const TRANSITION_HEAD: &str = r#"// ── the host's half of a transition; see concat-effects/src/shader.rs ──
 struct Frame {
     /// The layer's size in pixels.
@@ -204,6 +205,15 @@ struct Frame {
 @group(1) @binding(1) var<uniform> params: Params;
 @group(2) @binding(0) var lut_texture: texture_3d<f32>;
 @group(2) @binding(1) var lut_sampler: sampler;
+@group(3) @binding(0) var luma_texture: texture_2d<f32>;
+@group(3) @binding(1) var luma_sampler: sampler;
+
+/// The package's grayscale luma map at `uv`, 0..1 - or 0 everywhere when the
+/// package ships no `[luma]` map. Sampled at level 0 so it is safe inside
+/// branches and loops.
+fn luma_at(uv: vec2<f32>) -> f32 {
+    return textureSampleLevel(luma_texture, luma_sampler, uv, 0.0).r;
+}
 
 /// What the shared helpers read: the outgoing picture, so `soften` and its
 /// like work on the from-side with no wiring by the author.
@@ -1042,8 +1052,8 @@ fn provided(entry: Entry, pictures: usize, group: u32, binding: u32) -> Option<B
         (_, 1, 0) | (_, 1, 1) => Some(Bound::Uniform),
         (_, 2, 0) => Some(Bound::Table),
         (_, 2, 1) => Some(Bound::Sampler),
-        (Entry::Effect, 3, 0) => Some(Bound::Picture),
-        (Entry::Effect, 3, 1) => Some(Bound::Sampler),
+        (_, 3, 0) => Some(Bound::Picture),
+        (_, 3, 1) => Some(Bound::Sampler),
         _ => None,
     }
 }
@@ -1841,6 +1851,7 @@ impl TransitionShader {
         params: &[Param],
         progress: f32,
         lut: Option<Arc<Lut>>,
+        luma: Option<Arc<RevealMap>>,
     ) -> TransitionPass {
         TransitionPass {
             key: self.key.clone(),
@@ -1848,6 +1859,7 @@ impl TransitionShader {
             params: self.params_bytes(values, params),
             progress,
             lut,
+            luma,
             xfade: None,
         }
     }
@@ -2114,6 +2126,7 @@ fn transition(uv: vec2<f32>, progress: f32) -> vec4<f32> {
             &BTreeMap::from([("softness".to_owned(), 0.5)]),
             &manifest.params,
             0.25,
+            None,
             None,
         );
         assert_eq!(pass.progress, 0.25);

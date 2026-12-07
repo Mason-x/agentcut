@@ -123,6 +123,9 @@ pub struct TransitionPass {
     /// The package's look-up table, bound like a pass's so the shared
     /// grading helpers work; None binds the identity.
     pub lut: Option<Arc<Lut>>,
+    /// The package's 2D grayscale luma map (or atlas), bound at group 3 and
+    /// read through `luma_at(uv)`; None binds the identity reveal map.
+    pub luma: Option<Arc<RevealMap>>,
     /// The shape a compositor that runs no shaders draws instead: the
     /// FFmpeg `xfade` name the package's manifest declares, which the CPU
     /// reference knows how to draw in plain arithmetic. None, or a name it
@@ -283,6 +286,23 @@ impl RevealMap {
         }
     }
 
+    /// A grayscale map `width` by `height` from raw 8-bit luminance bytes
+    /// (`width * height` bytes, row-major). Returns `None` if either dimension
+    /// is zero or the byte length does not match.
+    pub fn from_gray(width: u32, height: u32, gray: Vec<u8>) -> Option<RevealMap> {
+        let expected = (width as usize).checked_mul(height as usize)?;
+        if width == 0 || height == 0 || gray.len() != expected {
+            return None;
+        }
+        let id = fnv64(&gray) ^ u64::from(width) ^ (u64::from(height) << 32);
+        Some(RevealMap {
+            id,
+            width,
+            height,
+            gray: gray.into(),
+        })
+    }
+
     /// The map that reveals everything from the first frame: what a pass
     /// without one binds, and a two-by-two texture, so the identity is
     /// almost free to keep resident.
@@ -380,5 +400,16 @@ mod tests {
     fn a_single_word_reveals_at_the_very_start() {
         let map = RevealMap::from_rects(4, 4, &[(0, 0, 2, 2)]);
         assert_eq!(map.gray[0], 0);
+    }
+
+    #[test]
+    fn a_grayscale_reveal_map_validates_size_and_hashes_contents() {
+        assert!(RevealMap::from_gray(0, 4, vec![]).is_none());
+        assert!(RevealMap::from_gray(2, 2, vec![0; 3]).is_none());
+        let a = RevealMap::from_gray(2, 2, vec![0, 64, 128, 255]).expect("valid map");
+        let b = RevealMap::from_gray(2, 2, vec![0, 64, 128, 254]).expect("valid map");
+        assert_ne!(a.id, b.id);
+        assert_eq!(a.width, 2);
+        assert_eq!(a.height, 2);
     }
 }

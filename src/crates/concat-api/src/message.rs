@@ -172,6 +172,34 @@ pub enum Request {
         kind: Option<String>,
     },
 
+    /// Imports a `.cube` 3D LUT file into the local effects directory as a
+    /// format-2 filter package (`user.<slug>`), validates any supplied licence
+    /// metadata against the asset licence policy, reloads the catalogue, and
+    /// returns the installed package.
+    #[serde(rename = "catalogue.importLut")]
+    CatalogueImportLut {
+        /// Path to the `.cube` file on disk.
+        file: String,
+        /// Optional display name (also determines the `user.<slug>` package id);
+        /// defaults to the file stem.
+        #[serde(default)]
+        name: Option<String>,
+        /// Optional working space: `"display"` (Rec.709 / sRGB) or `"log"`
+        /// (ACEScct). Auto-detected from the file name and `TITLE` when omitted.
+        #[serde(default)]
+        space: Option<String>,
+        /// Optional asset family (e.g. `"film-stock"`, `"cinematic-lut"`).
+        #[serde(default)]
+        family: Option<String>,
+        /// Optional semantic tags (e.g. `["warm", "film"]`).
+        #[serde(default)]
+        semantics: Vec<String>,
+        /// Optional provenance and licence metadata; rejected if disallowed
+        /// (NC, ND, SA, copyleft, or unknown SPDX).
+        #[serde(default)]
+        licence: Option<LicenceInfo>,
+    },
+
     /// The template library.
     #[serde(rename = "template.list")]
     TemplateList,
@@ -682,6 +710,8 @@ pub enum Reply {
     Media(MediaSummary),
     /// [`Request::CatalogueList`].
     Packages(Vec<PackageInfo>),
+    /// [`Request::CatalogueImportLut`].
+    Package(PackageInfo),
     /// [`Request::TemplateList`].
     Templates(Vec<TemplateInfo>),
     /// [`Request::TemplateSave`].
@@ -983,6 +1013,24 @@ pub struct Picture {
 #[derive(Clone, Copy, PartialEq, Debug, Default, Serialize, Deserialize)]
 pub struct Done {}
 
+/// Provenance and licence metadata for a catalogue package.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LicenceInfo {
+    /// SPDX licence identifier, e.g. `"CC0-1.0"`, `"MIT"`, `"BSD-3-Clause"`.
+    pub spdx: String,
+    /// Author or rights holder (required for attribution licences such as CC BY).
+    #[serde(default)]
+    pub author: String,
+    /// Primary source URL or origin reference.
+    pub source: String,
+    /// Where the licence was verified (e.g. `"LICENSE.txt"`, `"REUSE.toml"`).
+    pub evidence: String,
+    /// Date checked in `YYYY-MM-DD` format.
+    pub checked: String,
+}
+
 /// One effect package, as a caller building a chain needs it.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -998,6 +1046,15 @@ pub struct PackageInfo {
     pub category: String,
     /// A sentence about it.
     pub description: String,
+    /// Asset family for de-duplication and stylistic grouping.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub family: String,
+    /// Semantic tags describing editorial intent.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub semantics: Vec<String>,
+    /// Provenance and licence metadata, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub licence: Option<LicenceInfo>,
     /// The parameter the simple view shows as the one slider, if any.
     pub intensity: Option<String>,
     /// The knobs, in the order the inspector shows them.

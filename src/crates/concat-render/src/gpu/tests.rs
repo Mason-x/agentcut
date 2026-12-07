@@ -834,7 +834,7 @@ fn a_transition_combines_its_two_inputs_by_progress() {
     let blue = solid(4, 4, [0, 0, 255, 255]);
 
     let mut at = |progress: f32| {
-        let pass = shader.pass(&Default::default(), &[], progress, None);
+        let pass = shader.pass(&Default::default(), &[], progress, None, None);
         gpu.combine(4, 4, 0.0, &red, &blue, &pass)
             .expect("a GPU combine")
     };
