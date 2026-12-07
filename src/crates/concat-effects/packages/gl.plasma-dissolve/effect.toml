@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.plasma-dissolve"
+name = "Plasma Dissolve"
+kind = "transition"
+category = "Wipe"
+order = 485
+description = "A flowing plasma of sine waves, as in the old demos, draws moving bands through which the incoming image spreads like tendrils, with a glowing edge"
+family = "wipe"
+semantics = ["wipe", "plasma", "organic", "glow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PlasmaDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 0.5
+max = 10
+default = 3
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.5
+default = 0.1
+
+[[param]]
+key = "flow"
+label = "flow"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[[param]]
+key = "edge_color"
+label = "edge Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285785855
+
+[[param]]
+key = "edge_strength"
+label = "edge Strength"
+type = "float"
+min = 0
+max = 2
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

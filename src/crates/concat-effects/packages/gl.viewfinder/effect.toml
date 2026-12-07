@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.viewfinder"
+name = "Viewfinder"
+kind = "transition"
+category = "Creative"
+order = 653
+description = "Classic SLR camera viewfinder overlays appear as the central split-prism shifts out of alignment and snaps sharply into focus on the incoming image before the HUD fades away"
+family = "creative"
+semantics = ["camera", "viewfinder", "cinema", "focus", "optical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Viewfinder.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "prism_radius"
+label = "prism Radius"
+type = "float"
+min = 0.08
+max = 0.24
+default = 0.14
+
+[[param]]
+key = "prism_shift"
+label = "prism Shift"
+type = "float"
+min = 0.01
+max = 0.08
+default = 0.042
+
+[[param]]
+key = "hud_color"
+label = "hud Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4076334079
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.34

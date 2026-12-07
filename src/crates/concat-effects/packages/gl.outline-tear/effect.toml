@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.outline-tear"
+name = "Outline Tear"
+kind = "transition"
+category = "Creative"
+order = 464
+description = "The outgoing image tears across along its own strongest outline, such as a horizon, showing white paper fibers; the torn top is pulled up and the bottom drops down, casting soft shadows on the incoming image"
+family = "creative"
+semantics = ["tear", "paper", "split", "vertical", "content", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/OutlineTear.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rim"
+label = "rim"
+type = "float"
+min = 0
+max = 0.05
+default = 0.012
+
+[[param]]
+key = "roughness"
+label = "roughness"
+type = "float"
+min = 0
+max = 0.06
+default = 0.025
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294635775
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "color"
+min = 0
+max = 4294967295
+default = 102
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

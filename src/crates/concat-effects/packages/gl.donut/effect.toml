@@ -1,0 +1,24 @@
+format = 2
+
+[effect]
+id = "gl.donut"
+name = "Donut"
+kind = "transition"
+category = "3D"
+order = 310
+description = "The outgoing image curls back into a tube along its longer side, then the tube bends round until its two ends meet in a ring, which rolls away out of the frame like a wheel, uncovering the incoming image"
+family = "3d-motion"
+semantics = ["torus", "curl", "roll", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Donut.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.sandblast"
+name = "Sandblast"
+kind = "transition"
+category = "Creative"
+order = 531
+description = "A jet of sand blasts across the outgoing picture in gusty streams: where the grains hit, the paint frosts to a pale scratched matte, then pits open and widen until they join, baring the incoming picture, which the jet leaves clean as it dies down"
+family = "creative"
+semantics = ["sand", "abrasion", "texture", "craft", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Sandblast.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "sand"
+label = "sand"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "frost"
+label = "frost"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "pits"
+label = "pits"
+type = "float"
+min = 6
+max = 30
+default = 14
+
+[[param]]
+key = "sand_color"
+label = "sand Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3871509247
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

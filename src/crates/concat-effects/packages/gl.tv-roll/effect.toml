@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.tv-roll"
+name = "Tv Roll"
+kind = "transition"
+category = "Stylized"
+order = 637
+description = "The outgoing image rolls faster and faster, like an old TV losing its vertical hold, then the roll slows down and locks on the incoming image"
+family = "stylized"
+semantics = ["retro", "vertical", "scanlines"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TvRoll.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rolls"
+label = "rolls"
+type = "int"
+min = 1
+max = 8
+default = 3
+step = 1
+
+[[param]]
+key = "bar_height"
+label = "bar Height"
+type = "float"
+min = 0
+max = 0.5
+default = 0.12
+
+[[param]]
+key = "bar_color"
+label = "bar Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

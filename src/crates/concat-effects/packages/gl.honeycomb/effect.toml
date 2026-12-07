@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.honeycomb"
+name = "Honeycomb"
+kind = "transition"
+category = "Motion"
+order = 394
+description = "The image splits into hexagons that spin and shrink away in a wave from the center, uncovering the incoming image"
+family = "motion-blur"
+semantics = ["hexagon", "tiles", "rotate", "radial"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Honeycomb.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 2
+max = 30
+default = 6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

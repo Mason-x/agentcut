@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.water-drop"
+name = "Water Drop"
+kind = "transition"
+category = "Geometric"
+order = 657
+description = "A drop falls into the image like into still water: round ripples spread out from where it hits, bending the image with glints on their slopes, the incoming image shows up inside the leading ripple, and the water calms down"
+family = "geometric"
+semantics = ["ripple", "water", "refraction", "circle"]
+
+[licence]
+spdx = "MIT"
+author = "Paweł Płóciennik"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WaterDrop.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "amplitude"
+label = "amplitude"
+type = "float"
+min = 10
+max = 80
+default = 30
+
+[[param]]
+key = "speed"
+label = "speed"
+type = "float"
+min = 0
+max = 80
+default = 30
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "refraction"
+label = "refraction"
+type = "float"
+min = 0
+max = 0.08
+default = 0.015
+
+[[param]]
+key = "highlight"
+label = "highlight"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

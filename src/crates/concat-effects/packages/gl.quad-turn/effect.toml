@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.quad-turn"
+name = "Quad Turn"
+kind = "transition"
+category = "3D"
+order = 503
+description = "The image is cut into square tiles that turn in blocks of four like little turntables, a quarter turn at a time on two staggered grids, lifting over their neighbours and scrambling the outgoing image; a wave flips the tiles over to the incoming image, then the blocks turn back the same way until every tile is home"
+family = "3d-motion"
+semantics = ["tiles", "rotate", "puzzle", "shuffle", "flip", "mechanical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/QuadTurn.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tiles"
+label = "tiles"
+type = "int"
+min = 3
+max = 8
+default = 4
+step = 1
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.8
+default = 0.4
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 522134015
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

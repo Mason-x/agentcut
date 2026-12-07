@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.curdle"
+name = "Curdle"
+kind = "transition"
+category = "Dissolve"
+order = 287
+description = "The outgoing picture curdles: it separates into soft lumps with pale, milky whey opening between them onto the incoming picture, and each lump's content squeezes in toward its own middle as the lumps shrink away, until only the incoming picture remains"
+family = "organic-dissolve"
+semantics = ["organic", "liquid", "noise", "dissolve", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Curdle.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 1
+max = 10
+default = 4
+
+[[param]]
+key = "whey"
+label = "whey"
+type = "color"
+min = 0
+max = 4294967295
+default = 4159887705
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

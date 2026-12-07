@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.zoom-wipe-right"
+name = "Zoom Wipe Right"
+kind = "transition"
+category = "Wipe"
+order = 681
+description = "Zooms into the outgoing image, then the incoming one wipes in from left to right"
+family = "wipe"
+semantics = ["zoom", "wipe", "horizontal"]
+
+[licence]
+spdx = "MIT"
+author = "Handk"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ZoomWipeRight.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "zoom_quickness"
+label = "zoom quickness"
+type = "float"
+min = 0
+max = 1.6
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.75

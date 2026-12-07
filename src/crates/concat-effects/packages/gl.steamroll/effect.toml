@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.steamroll"
+name = "Steamroll"
+kind = "transition"
+category = "3D"
+order = 597
+description = "The incoming picture arrives wound on a heavy roller that rolls across the outgoing one from left to right, pressing it down and bunching it up in its shadow just ahead of its contact line, and lays the incoming picture down flat behind it as it unrolls"
+family = "3d-motion"
+semantics = ["roller", "cylinder", "press", "directional", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Steamroll.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "radius"
+label = "radius"
+type = "float"
+min = 0.06
+max = 0.3
+default = 0.15
+
+[[param]]
+key = "press"
+label = "press"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

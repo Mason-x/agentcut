@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.strobe-toss"
+name = "Strobe Toss"
+kind = "transition"
+category = "3D"
+order = 606
+description = "The incoming image is tossed in as a small card that flies along an arc over the outgoing image and lands full frame, lit by a strobe: every flash freezes a crisp copy of the card where it was, so a trail of pictures records its flight"
+family = "3d-motion"
+semantics = ["strobe", "multiple_exposure", "card", "toss"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StrobeToss.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "flashes"
+label = "flashes"
+type = "int"
+min = 2
+max = 10
+default = 7
+step = 1
+
+[[param]]
+key = "pop"
+label = "pop"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "dim"
+label = "dim"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[[param]]
+key = "border"
+label = "border"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126338047
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

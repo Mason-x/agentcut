@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.triple-match"
+name = "Triple Match"
+kind = "transition"
+category = "Geometric"
+order = 632
+description = "The outgoing picture becomes a board of square tiles; groups of three tiles in a row flash and pop, the tiles above drop into the gaps with a little bounce and tiles of the incoming picture fall in from the top, round after round, until the board is all incoming picture"
+family = "geometric"
+semantics = ["tiles", "game", "puzzle", "grid", "drop", "playful"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TripleMatch.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "flash"
+label = "flash"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "board_color"
+label = "board Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 303175679
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

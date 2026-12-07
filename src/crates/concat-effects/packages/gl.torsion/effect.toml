@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.torsion"
+name = "Torsion"
+kind = "transition"
+category = "Distort"
+order = 629
+description = "Twisting waves run out from the center, each ring of the outgoing image rocking against the next until its shapes stretch into circles of flame-like tongues; the incoming image comes in along the rings, which widen until they meet, and the rocking dies down on it"
+family = "distortion"
+semantics = ["twist", "wave", "rings", "distortion", "liquid"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Torsion.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rings"
+label = "rings"
+type = "float"
+min = 2
+max = 12
+default = 5
+
+[[param]]
+key = "turn"
+label = "turn"
+type = "float"
+min = 0
+max = 2
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

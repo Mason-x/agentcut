@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.sticky-split"
+name = "Sticky Split"
+kind = "transition"
+category = "Dissolve"
+order = 599
+description = "The outgoing image is pulled apart down the middle like melted cheese: the halves part slowly while the picture between them stretches into a gooey web, which opens into glossy strings that thin out, sag and snap one by one, until the halves slide off and leave the incoming image"
+family = "organic-dissolve"
+semantics = ["split", "sticky", "organic", "horizontal", "stretch"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StickySplit.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strings"
+label = "strings"
+type = "float"
+min = 4
+max = 32
+default = 20
+step = 1
+
+[[param]]
+key = "sag"
+label = "sag"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "gloss"
+label = "gloss"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

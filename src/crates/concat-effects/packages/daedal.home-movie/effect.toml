@@ -1,0 +1,25 @@
+format = 2
+
+[effect]
+id = "daedal.home-movie"
+name = "DAEDAL Home Movie"
+kind = "filter"
+category = "Retro"
+order = 105
+description = "Warm archival home-movie colour palette (Rec.709, CC0)."
+family = "vintage-film"
+semantics = ["retro", "home_movie", "warm", "archival", "color_grade"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "DAEDAL"
+source = "https://github.com/luciansofronie/daedal-downloads/releases/tag/packs-v1"
+evidence = "LICENSE.txt in DAEDAL_Film_and_Mono_Pack.zip (CC0 1.0 Universal)"
+checked = "2026-12-07"
+
+[lut]
+file = "look.cube"
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

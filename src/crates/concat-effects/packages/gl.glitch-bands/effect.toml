@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.glitch-bands"
+name = "Glitch Bands"
+kind = "transition"
+category = "Glitch"
+order = 365
+description = "A crossfade with glitchy horizontal bands and color shifts"
+family = "glitch"
+semantics = ["glitch", "blend"]
+
+[licence]
+spdx = "MIT"
+author = "Yoni Maltsman @friendlyspinach"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GlitchBands.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "ampx"
+label = "ampx"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "ampy"
+label = "ampy"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

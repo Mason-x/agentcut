@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.kick-snare"
+name = "Kick Snare"
+kind = "transition"
+category = "Zoom"
+order = 417
+description = "The change lands on two beats: the first punch swaps only the light and color masses, so the outgoing picture's details stand drawn over the incoming one's blurred colors; the second snaps the details over too"
+family = "zoom"
+semantics = ["rhythm", "beat", "punch", "blur", "zoom"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/KickSnare.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "punch"
+label = "punch"
+type = "float"
+min = 0
+max = 0.4
+default = 0.16
+
+[[param]]
+key = "spread"
+label = "spread"
+type = "float"
+min = 0.02
+max = 0.12
+default = 0.07
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

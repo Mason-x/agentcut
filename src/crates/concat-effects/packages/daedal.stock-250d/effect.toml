@@ -1,0 +1,25 @@
+format = 2
+
+[effect]
+id = "daedal.stock-250d"
+name = "DAEDAL Stock 250D"
+kind = "filter"
+category = "Film"
+order = 100
+description = "Balanced daylight colour negative film stock look (Rec.709, CC0)."
+family = "film-stock"
+semantics = ["film", "daylight", "balanced", "color_grade"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "DAEDAL"
+source = "https://github.com/luciansofronie/daedal-downloads/releases/tag/packs-v1"
+evidence = "LICENSE.txt in DAEDAL_Film_and_Mono_Pack.zip (CC0 1.0 Universal)"
+checked = "2026-12-07"
+
+[lut]
+file = "look.cube"
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "kdenlive.luma-wipe"
+name = "Luma Wipe (Kdenlive)"
+kind = "transition"
+category = "Wipe"
+order = 40
+description = "Wipes between shots using one of Kdenlive's 18 CC0 grayscale luma patterns."
+family = "luma-wipe"
+semantics = ["wipe", "luma", "matte", "scene_change", "geometric"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "Massimo Stella"
+source = "https://github.com/KDE/kdenlive/tree/master/data/lumas/HD"
+evidence = "REUSE.toml (data/lumas/HD/*.pgm -> CC0-1.0, Massimo Stella)"
+checked = "2026-12-07"
+
+[[param]]
+key = "luma"
+label = "Pattern"
+type = "enum"
+min = 0
+max = 17
+default = 0
+values = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+labels = ["Bi-Linear Horizontal", "Bi-Linear Vertical", "Burst", "Checkerboard Small", "Clock", "Cloud", "Curtain", "Horizontal Blinds", "Linear Horizontal", "Linear Vertical", "Radial Bars", "Radial", "Spiral", "Spiral 2", "Square", "Square Bars", "Square 2", "Symmetric Clock"]
+
+[[param]]
+key = "softness"
+label = "Softness"
+type = "float"
+min = 0
+max = 0.5
+default = 0.15
+step = 0.01
+
+[[param]]
+key = "invert"
+label = "Invert"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[luma]
+file = "lumas.png"
+
+[transition]
+entry = "effect.wgsl"
+xfade = "wipeleft"
+
+[card]
+progress = 0.5

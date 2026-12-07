@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.pinwheel"
+name = "Pinwheel"
+kind = "transition"
+category = "Motion"
+order = 482
+description = "A spinning pinwheel reveals the incoming image"
+family = "motion-blur"
+semantics = ["pinwheel", "radial", "rotate"]
+
+[licence]
+spdx = "MIT"
+author = "Mr Speaker"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Pinwheel.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "speed"
+label = "speed"
+type = "float"
+min = 0
+max = 4
+default = 2
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.lens-flare"
+name = "Lens Flare"
+kind = "transition"
+category = "Light"
+order = 429
+description = "A bright light sweeps across the frame and flares the lens: a long thin horizontal streak, a glowing core and a trail of colored ghost reflections; at its peak the incoming image spreads out from the light under its glare"
+family = "light-fx"
+semantics = ["light", "flare", "glow", "streak"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LensFlare.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "angle"
+label = "angle"
+type = "float"
+min = -90
+max = 90
+default = -12
+
+[[param]]
+key = "height"
+label = "height"
+type = "float"
+min = -0.5
+max = 0.5
+default = 0.18
+
+[[param]]
+key = "strength"
+label = "intensity"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "color"
+label = "color"
+type = "color"
+min = 0
+max = 4294967295
+default = 1503264767
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,65 @@
+format = 2
+
+[effect]
+id = "gl.slit-stretch"
+name = "Slit Stretch"
+kind = "transition"
+category = "3D"
+order = 557
+description = "The outgoing image is a sheet cut with rows of staggered slits that is pulled from both ends: it lengthens, the slits open into diamonds and the strands between them twist and thin out like expanded metal until only the incoming image is left behind"
+family = "3d-motion"
+semantics = ["paper", "stretch", "pattern", "3d", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SlitStretch.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.05
+max = 0.4
+default = 0.16
+
+[[param]]
+key = "stretch"
+label = "stretch"
+type = "float"
+min = 0
+max = 3
+default = 1.6
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "neck"
+label = "neck"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "horizontal"
+label = "horizontal"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

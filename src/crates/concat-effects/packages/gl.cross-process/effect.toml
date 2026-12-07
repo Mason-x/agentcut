@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.cross-process"
+name = "Cross Process"
+kind = "transition"
+category = "Dissolve"
+order = 279
+description = "The picture takes on a cross-processed look with punchy reds and yellows and lifted blue shadows while its three dye layers develop the incoming picture out of step, red from the highlights down, blue from the shadows up and green from the midtones, before the curves relax"
+family = "organic-dissolve"
+semantics = ["color", "film", "retro", "luma", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CrossProcess.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

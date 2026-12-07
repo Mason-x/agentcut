@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.kite"
+name = "Kite"
+kind = "transition"
+category = "Zoom"
+order = 419
+description = "The outgoing picture pinches by its corners into a diamond kite with a taped hem and a ribbon tail of bows; it catches the wind, tugs on its string and swoops from side to side as it climbs away, fluttering and shrinking, into the sky of the incoming picture"
+family = "zoom"
+semantics = ["kite", "fly", "object", "3d", "playful"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Kite.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "flutter"
+label = "flutter"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "ribbon"
+label = "ribbon"
+type = "color"
+min = 0
+max = 4294967295
+default = 3644860159
+
+[[param]]
+key = "line_color"
+label = "line Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 640034508
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

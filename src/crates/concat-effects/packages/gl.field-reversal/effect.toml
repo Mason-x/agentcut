@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.field-reversal"
+name = "Field Reversal"
+kind = "transition"
+category = "Motion"
+order = 335
+description = "The outgoing picture combs itself into thousands of small colored needles lined up on the field between two magnetic poles; the poles wheel round half a turn, every needle swings with the field and rolls over to the incoming picture's color as it reverses, and the needles sharpen back into the incoming picture"
+family = "motion-blur"
+semantics = ["magnetic", "field", "needles", "rotate", "texture"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FieldReversal.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "needles"
+label = "needles"
+type = "float"
+min = 12
+max = 60
+default = 34
+
+[[param]]
+key = "stretch"
+label = "stretch"
+type = "float"
+min = 0.8
+max = 2
+default = 1.6
+
+[[param]]
+key = "relief"
+label = "relief"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

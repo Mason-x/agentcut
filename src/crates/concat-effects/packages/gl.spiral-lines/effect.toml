@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.spiral-lines"
+name = "Spiral Lines"
+kind = "transition"
+category = "Creative"
+order = 579
+description = "The outgoing picture is redrawn as one continuous spiral line winding inward on paper, thick in its darks and thin in its lights; the line thins to a hairline spiral from the center out, swells again into the shapes of the incoming picture and spreads back into the full photo"
+family = "creative"
+semantics = ["spiral", "line_art", "graphic", "stylized", "math"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SpiralLines.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strokes"
+label = "strokes"
+type = "float"
+min = 15
+max = 80
+default = 44
+
+[[param]]
+key = "winding"
+label = "winding"
+type = "float"
+min = 0
+max = 8
+default = 4
+
+[[param]]
+key = "ink"
+label = "ink"
+type = "color"
+min = 0
+max = 4294967295
+default = 387591167
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126204927
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

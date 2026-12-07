@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.core-punch"
+name = "Core Punch"
+kind = "transition"
+category = "3D"
+order = 274
+description = "The outgoing image is a thick solid block: a round core is scored in its middle and punched straight back through it, showing the bore's shaded walls, and drops away behind; then a wider ring is punched out around the hole, then another, until the outer frame is punched back and falls, leaving the incoming image"
+family = "3d-motion"
+semantics = ["3d", "punch", "core", "rings", "depth", "shadow", "physical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CorePunch.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "thickness"
+label = "thickness"
+type = "float"
+min = 0.05
+max = 0.8
+default = 0.35
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

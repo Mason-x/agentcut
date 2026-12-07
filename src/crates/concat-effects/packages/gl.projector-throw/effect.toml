@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.projector-throw"
+name = "Projector Throw"
+kind = "transition"
+category = "Light"
+order = 499
+description = "The lights go down on the outgoing image and a projector throws the incoming one onto it: a small, blurred, keystoned picture of light lands on the scene, tinted by the colors it falls on, then grows, comes into focus and squares up until it fills the frame as the scene beneath it fades away"
+family = "light-fx"
+semantics = ["light", "projector", "projection", "keystone", "focus", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ProjectorThrow.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "darkness"
+label = "darkness"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "keystone"
+label = "keystone"
+type = "float"
+min = 0
+max = 0.8
+default = 0.45
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 0.05
+default = 0.015
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

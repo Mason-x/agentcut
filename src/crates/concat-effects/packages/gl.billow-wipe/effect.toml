@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.billow-wipe"
+name = "Billow Wipe"
+kind = "transition"
+category = "Wipe"
+order = 215
+description = "The incoming image flows over the outgoing one like one fluid sliding over another, its front rolling up into a row of curling spirals that wind the two images into each other, tighten as they sweep across the frame and drift sideways, then leave it"
+family = "wipe"
+semantics = ["fluid", "wave", "swirl", "organic", "directional", "wipe"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BillowWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = -1
+
+[[param]]
+key = "spacing"
+label = "spacing"
+type = "float"
+min = 0.2
+max = 1.2
+default = 0.55
+
+[[param]]
+key = "winding"
+label = "winding"
+type = "float"
+min = 0
+max = 12
+default = 9
+
+[[param]]
+key = "drift"
+label = "drift"
+type = "float"
+min = -1
+max = 1
+default = 0.35
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

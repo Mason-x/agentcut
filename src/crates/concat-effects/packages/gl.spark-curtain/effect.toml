@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.spark-curtain"
+name = "Spark Curtain"
+kind = "transition"
+category = "Light"
+order = 571
+description = "A waterfall firework is lit along the top of the outgoing picture: the fuse catches in the middle and burns out to both sides, a curtain of golden sparks pours down over the frame, and the picture behind turns into the incoming one before the last sparks fall away"
+family = "light-fx"
+semantics = ["fireworks", "festival", "celebration", "sparks", "light", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SparkCurtain.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "streak"
+label = "streak"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "hot_color"
+label = "hot Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4293304063
+
+[[param]]
+key = "cool_color"
+label = "cool Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285207807
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

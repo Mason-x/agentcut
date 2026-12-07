@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.paper-plane"
+name = "Paper Plane"
+kind = "transition"
+category = "Zoom"
+order = 470
+description = "The outgoing image is folded into a paper plane: its two left corners fold back to the middle, it folds in half behind itself, the wings fold out, and the plane banks and glides away into the distance over the incoming image"
+family = "zoom"
+semantics = ["paper", "fold", "origami", "plane", "3d", "fly"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PaperPlane.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126337279
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,73 @@
+format = 2
+
+[effect]
+id = "gl.light-streaks"
+name = "Light Streaks"
+kind = "transition"
+category = "Light"
+order = 435
+description = "The highlights of the outgoing image flare into long horizontal (or vertical) lens streaks while it smears with motion blur; at the peak the incoming image takes over and its streaks shrink back into its highlights as it sharpens"
+family = "light-fx"
+semantics = ["light", "flare", "motion_blur", "glow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LightStreaks.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reach"
+label = "reach"
+type = "float"
+min = 0
+max = 2
+default = 0.6
+
+[[param]]
+key = "threshold"
+label = "threshold"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "strength"
+label = "intensity"
+type = "float"
+min = 0
+max = 4
+default = 1.5
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "color"
+min = 0
+max = 4294967295
+default = 1941110783
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 0.5
+default = 0.1
+
+[[param]]
+key = "vertical"
+label = "vertical"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

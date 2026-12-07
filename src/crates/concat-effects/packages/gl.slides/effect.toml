@@ -1,0 +1,42 @@
+format = 2
+
+[effect]
+id = "gl.slides"
+name = "Slides"
+kind = "transition"
+category = "Slide"
+order = 553
+description = "The outgoing image slides out, or the incoming one slides in, toward an edge, a corner or the center"
+family = "slide"
+semantics = ["slide", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "Mark Craig"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Slides.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "mode"
+label = "type"
+type = "int"
+min = -10
+max = 10
+default = 0
+step = 1
+
+[[param]]
+key = "in"
+label = "In"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

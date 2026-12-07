@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.parallax-push"
+name = "Parallax Push"
+kind = "transition"
+category = "Wipe"
+order = 472
+description = "The camera tracks sideways past a dark, out-of-focus pillar standing close to the lens: the pillar rushes across the frame while the images far behind it drift slowly the same way with a slight push in, and the cut to the incoming image happens hidden behind it"
+family = "wipe"
+semantics = ["push", "parallax", "depth", "camera", "wipe", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ParallaxPush.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = -1
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "parallax"
+label = "parallax"
+type = "float"
+min = 0
+max = 0.25
+default = 0.1
+
+[[param]]
+key = "width"
+label = "width"
+type = "float"
+min = 0.1
+max = 1
+default = 0.45
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "pillar"
+label = "pillar"
+type = "color"
+min = 0
+max = 4294967295
+default = 858466047
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

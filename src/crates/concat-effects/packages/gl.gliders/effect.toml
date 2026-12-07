@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.gliders"
+name = "Gliders"
+kind = "transition"
+category = "Glitch"
+order = 363
+description = "A flock of tiny five-cell gliders from the cellular automaton wriggles diagonally across a faint grid on the outgoing picture; every cell a glider brings to life turns into the incoming picture, so the new image is laid down in their wake"
+family = "glitch"
+semantics = ["grid", "cells", "game", "pixel", "diagonal", "playful"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Gliders.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "cell_color"
+label = "cell Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294095615
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

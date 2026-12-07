@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.brush-wipe"
+name = "Brush Wipe"
+kind = "transition"
+category = "Wipe"
+order = 233
+description = "A few broad brush strokes sweep across the frame in turn, back and forth, painting in the incoming image with streaky bristle edges and dry, ragged ends"
+family = "wipe"
+semantics = ["wipe", "paint", "brush", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BrushWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strokes"
+label = "strokes"
+type = "float"
+min = 1
+max = 8
+default = 4
+step = 1
+
+[[param]]
+key = "angle"
+label = "angle"
+type = "float"
+min = -45
+max = 45
+default = -7
+
+[[param]]
+key = "roughness"
+label = "roughness"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "waviness"
+label = "waviness"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.euclid-squares"
+name = "Euclid Squares"
+kind = "transition"
+category = "Geometric"
+order = 326
+description = "The outgoing image settles into a wall of flat squares, each rectangle filled with the largest squares that fit and the rest with smaller and smaller ones; as the corners glide, rows of tiny squares swell out of nothing, squares of the incoming image's colors open inside them, the smallest first, and they clear up into it"
+family = "geometric"
+semantics = ["squares", "blocks", "flat_color", "geometric", "math"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/EuclidSquares.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "glide"
+label = "glide"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[[param]]
+key = "vividness"
+label = "vividness"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.6

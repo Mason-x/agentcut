@@ -1,0 +1,58 @@
+format = 2
+
+[effect]
+id = "gl.equalizer-wipe"
+name = "Equalizer Wipe"
+kind = "transition"
+category = "Wipe"
+order = 325
+description = "The incoming image rises from the bottom of the frame in vertical bars that bounce up and down like an audio equalizer, lit in segments and each topped by a floating peak cap that falls back slowly, their average level climbing until they fill the frame"
+family = "wipe"
+semantics = ["wipe", "bars", "music", "vertical", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/EqualizerWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bars"
+label = "bars"
+type = "int"
+min = 4
+max = 48
+default = 16
+step = 1
+
+[[param]]
+key = "bounce"
+label = "bounce"
+type = "float"
+min = 0
+max = 0.6
+default = 0.3
+
+[[param]]
+key = "segments"
+label = "segments"
+type = "int"
+min = 0
+max = 64
+default = 24
+step = 1
+
+[[param]]
+key = "cap_color"
+label = "cap Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

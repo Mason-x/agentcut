@@ -1,0 +1,80 @@
+format = 2
+
+[effect]
+id = "gl.micro-brick-cascade"
+name = "Micro Brick Cascade"
+kind = "transition"
+category = "Glitch"
+order = 449
+description = "The outgoing image fractures into a dense wall of tiny square tiles. A diagonal cascade releases the tiles in staggered waves, causing them to fall and drift aside while the incoming image is revealed beneath."
+family = "glitch"
+semantics = ["mosaic", "squares", "falling", "wall", "brick", "cascade", "diagonal", "pixel", "cinematic"]
+
+[licence]
+spdx = "MIT"
+author = "Gilad Levi"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/MicroBrickCascade.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tile_size"
+label = "tile Size"
+type = "float"
+min = 0.008
+max = 0.06
+default = 0.018
+
+[[param]]
+key = "fall"
+label = "fall"
+type = "float"
+min = 0
+max = 2
+default = 1.1
+
+[[param]]
+key = "drift"
+label = "drift"
+type = "float"
+min = 0
+max = 1.5
+default = 0.35
+
+[[param]]
+key = "diagonal"
+label = "diagonal"
+type = "float"
+min = 0
+max = 1
+default = 0.82
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 1
+default = 0.45
+
+[[param]]
+key = "softness"
+label = "softness"
+type = "float"
+min = 0
+max = 1
+default = 0.22
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.45
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

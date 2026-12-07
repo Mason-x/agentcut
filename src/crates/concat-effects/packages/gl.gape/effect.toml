@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.gape"
+name = "Gape"
+kind = "transition"
+category = "Creative"
+order = 360
+description = "The outgoing image is a rubber sheet with a short slit, pulled from its left and right sides: the slit gapes into an almond and then a wide oval hole, the picture around it stretching along the rim and squeezed across it, until the hole has swallowed the frame and shows the whole incoming image"
+family = "creative"
+semantics = ["elastic", "stretch", "hole", "rubber", "physical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Gape.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "slit"
+label = "slit"
+type = "float"
+min = 0.05
+max = 0.4
+default = 0.22
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

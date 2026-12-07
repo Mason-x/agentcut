@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.luminol"
+name = "Luminol"
+kind = "transition"
+category = "Light"
+order = 445
+description = "The room dims on the outgoing image and mist is sprayed over it in puffs; wherever a puff lands, a ragged blot glows forensic blue with flecks around it and shows the incoming image in that cold light, brightest just after it lands; the blots spread and join while the room lights come back up on the incoming image in full color"
+family = "light-fx"
+semantics = ["light", "glow", "blue", "spray", "reveal", "forensic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Luminol.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "interval"
+label = "interval"
+type = "float"
+min = 0.5
+max = 1.2
+default = 1
+
+[[param]]
+key = "dim"
+label = "dim"
+type = "float"
+min = 0.2
+max = 0.8
+default = 0.35
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "color"
+min = 0
+max = 4294967295
+default = 1084686335
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.42

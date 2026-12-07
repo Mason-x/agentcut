@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.alike"
+name = "Alike"
+kind = "transition"
+category = "Dissolve"
+order = 203
+description = "Neighboring areas of the outgoing image with the same color flow together into ever larger rounded shapes; one after another the areas change to the incoming image's colors, part from their old neighbors and join new ones, until the shapes sharpen into the incoming image"
+family = "organic-dissolve"
+semantics = ["color", "shapes", "cells", "organic", "abstract", "morph"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Alike.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.06
+max = 0.25
+default = 0.14
+
+[[param]]
+key = "likeness"
+label = "likeness"
+type = "float"
+min = 10
+max = 80
+default = 45
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.48

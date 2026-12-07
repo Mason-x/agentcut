@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.runway"
+name = "Runway"
+kind = "transition"
+category = "3D"
+order = 528
+description = "As the outgoing image falls over backward onto a glossy floor and becomes the ground, the camera rises with it, looks down on it and travels over it toward the incoming image, which stands at its far edge mirrored in its surface, and tilts back up as the incoming image fills the frame"
+family = "3d-motion"
+semantics = ["3d", "camera", "perspective", "floor", "reflection"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Runway.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lift"
+label = "lift"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "reflection"
+label = "reflection"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

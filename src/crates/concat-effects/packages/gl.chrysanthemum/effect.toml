@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.chrysanthemum"
+name = "Chrysanthemum"
+kind = "transition"
+category = "Creative"
+order = 250
+description = "Firework shells burst one after another over the outgoing picture, each into a sphere of colored sparks whose trails droop under gravity; every trail is a streak of the incoming picture that widens behind its spark until the bursts fill the frame with it"
+family = "creative"
+semantics = ["fireworks", "sparks", "burst", "night", "celebration", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Chrysanthemum.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "burst_size"
+label = "burst Size"
+type = "float"
+min = 0.5
+max = 2
+default = 1
+
+[[param]]
+key = "droop"
+label = "droop"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

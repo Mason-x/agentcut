@@ -1,0 +1,80 @@
+format = 2
+
+[effect]
+id = "gl.wave-wipe"
+name = "Wave Wipe"
+kind = "transition"
+category = "Wipe"
+order = 662
+description = "A breaking wave crashes across the frame, its lip curling over in front of its face and throwing foam and spray ahead, its shadow darkening the outgoing image; the incoming image is left behind it, tinted and bent by the water, clearing as the wave passes"
+family = "wipe"
+semantics = ["water", "wave", "ocean", "foam", "directional", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WaveWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "curl"
+label = "curl"
+type = "float"
+min = 0.1
+max = 0.45
+default = 0.3
+
+[[param]]
+key = "foam"
+label = "foam"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "refraction"
+label = "refraction"
+type = "float"
+min = 0
+max = 0.1
+default = 0.04
+
+[[param]]
+key = "water"
+label = "water"
+type = "color"
+min = 0
+max = 4294967295
+default = 224163263
+
+[[param]]
+key = "foam_color"
+label = "foam Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

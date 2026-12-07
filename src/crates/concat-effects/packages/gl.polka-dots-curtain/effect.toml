@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.polka-dots-curtain"
+name = "Polka Dots Curtain"
+kind = "transition"
+category = "Geometric"
+order = 490
+description = "The incoming image appears through growing polka dots"
+family = "geometric"
+semantics = ["dots", "pattern"]
+
+[licence]
+spdx = "MIT"
+author = "bobylito"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PolkaDotsCurtain.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "dots"
+label = "dots"
+type = "float"
+min = 0
+max = 40
+default = 20
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

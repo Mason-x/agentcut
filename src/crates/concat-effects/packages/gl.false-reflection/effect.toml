@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.false-reflection"
+name = "False Reflection"
+kind = "transition"
+category = "Distort"
+order = 334
+description = "The lower half of the outgoing picture turns to rippling water that reflects the incoming one instead; the whole world then turns upside down around the waterline, the reflection becomes real and the old picture is left shimmering in the water, until the water clears and goes still"
+family = "distortion"
+semantics = ["water", "reflection", "rotation", "surreal", "dream"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FalseReflection.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "ripples"
+label = "ripples"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "clockwise"
+label = "clockwise"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

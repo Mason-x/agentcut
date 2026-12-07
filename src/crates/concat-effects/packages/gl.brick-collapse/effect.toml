@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.brick-collapse"
+name = "Brick Collapse"
+kind = "transition"
+category = "Creative"
+order = 232
+description = "Faint mortar joints turn the outgoing image into a brick wall: one brick of the bottom course is yanked out downward, the steep wedge of bricks it held drops through the hole, and the collapse spreads sideways course by course until the last bricks at the edges tumble out and the incoming image stands where the wall was"
+family = "creative"
+semantics = ["bricks", "wall", "collapse", "fall", "gravity", "physical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BrickCollapse.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "int"
+min = 3
+max = 12
+default = 7
+step = 1
+
+[[param]]
+key = "origin"
+label = "origin"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

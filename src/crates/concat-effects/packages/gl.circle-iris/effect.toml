@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.circle-iris"
+name = "Circle Iris"
+kind = "transition"
+category = "Geometric"
+order = 252
+description = "The outgoing image closes into a circle over a background color, then the incoming one opens from it"
+family = "geometric"
+semantics = ["circle", "iris", "shape"]
+
+[licence]
+spdx = "MIT"
+author = "Fernando Kuteken"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CircleIris.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 437918463
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

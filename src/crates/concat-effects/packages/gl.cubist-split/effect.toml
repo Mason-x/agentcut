@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.cubist-split"
+name = "Cubist Split"
+kind = "transition"
+category = "Geometric"
+order = 286
+description = "Fractures the frame into overlapping angular Cubist planes tilted at shifting perspectives with warm and cool tonal facets before unifying into the incoming image"
+family = "geometric"
+semantics = ["art", "cubism", "geometric", "planes", "shatter", "artistic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CubistSplit.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "facets"
+label = "facets"
+type = "float"
+min = 3
+max = 12
+default = 6
+
+[[param]]
+key = "tilt"
+label = "tilt"
+type = "float"
+min = 0.1
+max = 0.8
+default = 0.35
+
+[[param]]
+key = "warmth"
+label = "warmth"
+type = "float"
+min = 0
+max = 0.6
+default = 0.24
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.48

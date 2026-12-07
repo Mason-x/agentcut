@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.wrench"
+name = "Wrench"
+kind = "transition"
+category = "3D"
+order = 675
+description = "The outgoing picture is a tray of stuck tiles that is wrenched: its two ends twist against each other in 3D while cracks run out along the joints, it snaps back flat, and the loosened tiles tip out one after another and fall out of the frame, uncovering the incoming picture"
+family = "3d-motion"
+semantics = ["3d", "tiles", "twist", "crack", "gravity", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Wrench.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "int"
+min = 2
+max = 8
+default = 4
+step = 1
+
+[[param]]
+key = "twist"
+label = "twist"
+type = "float"
+min = 0
+max = 1
+default = 0.75
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.7

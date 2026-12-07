@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.sliding-grid"
+name = "Sliding Grid"
+kind = "transition"
+category = "Geometric"
+order = 554
+description = "Black lines slide in from the edges over the outgoing image and divide it into panels whose shapes sink, tone after tone, into flat colors; the lines keep shifting, the panels widening and narrowing, while the incoming image's colors pour across them, then its shapes surface out of the colors and the lines slide out"
+family = "geometric"
+semantics = ["grid", "lines", "panels", "flat", "palette", "abstract", "painting"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SlidingGrid.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "thickness"
+label = "thickness"
+type = "float"
+min = 0
+max = 0.04
+default = 0.016
+
+[[param]]
+key = "line_color"
+label = "line Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 168430335
+
+[[param]]
+key = "shift"
+label = "shift"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.25

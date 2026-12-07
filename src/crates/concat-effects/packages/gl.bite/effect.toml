@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.bite"
+name = "Bite"
+kind = "transition"
+category = "Creative"
+order = 216
+description = "The outgoing image is eaten like a cookie: bites are snapped out of its edges one after another, each deeper than the last and leaving a scalloped tooth-marked hole with a dark bitten rim, a jolt and falling crumbs, until a last big bite takes the rest and leaves the incoming image"
+family = "creative"
+semantics = ["bite", "eat", "cookie", "crumbs", "playful"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Bite.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bites"
+label = "bites"
+type = "int"
+min = 1
+max = 9
+default = 6
+step = 1
+
+[[param]]
+key = "jolt"
+label = "jolt"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

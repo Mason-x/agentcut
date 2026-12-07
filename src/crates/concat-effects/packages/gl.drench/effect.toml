@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.drench"
+name = "Drench"
+kind = "transition"
+category = "Distort"
+order = 318
+description = "A bucket of water is thrown at the lens from the lower left: spray hits first, then a thick sheet floods the lens, bending, blurring and glinting the picture, and the incoming picture washes in under the water; the sheet drains from the top, leaving rivulets and beads that slide off the lens"
+family = "distortion"
+semantics = ["water", "splash", "lens", "refraction", "liquid", "festival"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Drench.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "refraction"
+label = "refraction"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "cling"
+label = "cling"
+type = "float"
+min = 0.2
+max = 0.5
+default = 0.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

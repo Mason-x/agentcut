@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.reassemble"
+name = "Reassemble"
+kind = "transition"
+category = "3D"
+order = 510
+description = "The outgoing image cracks into irregular shards that burst apart toward the viewer, each one turning over in 3D at its own moment, then fly back together and lock into place as the incoming image carried on their backs"
+family = "3d-motion"
+semantics = ["3d", "shards", "flip", "explode"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Reassemble.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "int"
+min = 2
+max = 8
+default = 4
+step = 1
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "spread"
+label = "spread"
+type = "float"
+min = 0
+max = 0.5
+default = 0.05
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 168431103
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

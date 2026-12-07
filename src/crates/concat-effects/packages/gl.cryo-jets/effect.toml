@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.cryo-jets"
+name = "Cryo Jets"
+kind = "transition"
+category = "Dissolve"
+order = 284
+description = "Nozzles along the bottom of the frame fire tall white jets of cold fog in a quick chase from the middle out to the sides; the plumes billow and merge, then lift off their nozzles and break up as they drift away, leaving the incoming picture behind"
+family = "organic-dissolve"
+semantics = ["fog", "smoke", "stage", "organic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CryoJets.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "jets"
+label = "jets"
+type = "float"
+min = 2
+max = 9
+default = 5
+step = 1
+
+[[param]]
+key = "chase"
+label = "chase"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "fog_color"
+label = "fog Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4160421887
+
+[[param]]
+key = "shade_color"
+label = "shade Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3100437503
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.film-dissolve"
+name = "Film Dissolve"
+kind = "transition"
+category = "Light"
+order = 338
+description = "A cross-dissolve blended in linear light, as light adds up on film: the frame keeps its brightness all the way through and the highlights of each image shine through the other"
+family = "light-fx"
+semantics = ["dissolve", "fade", "blend", "light"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FilmDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "overlap"
+label = "overlap"
+type = "float"
+min = 0
+max = 1
+default = 0.25
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.butterfly-flight"
+name = "Butterfly Flight"
+kind = "transition"
+category = "Zoom"
+order = 237
+description = "The outgoing picture becomes a butterfly: its two halves round off into wings that start beating, folding toward the viewer on the center line, and the butterfly flutters away up and to the right, growing smaller as it bobs along, until it leaves the frame and its shadow fades off the incoming picture"
+family = "zoom"
+semantics = ["3d", "fold", "fly", "nature", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ButterflyFlight.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "beats"
+label = "beats"
+type = "float"
+min = 2
+max = 8
+default = 5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

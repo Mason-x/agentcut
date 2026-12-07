@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.warp-speed"
+name = "Warp Speed"
+kind = "transition"
+category = "Zoom"
+order = 656
+description = "The camera jumps to light speed: star streaks shoot out from the center and stretch longer and longer while the outgoing image is pulled into a radial smear, then after a flash the incoming image emerges from the center as the streaks shrink back"
+family = "zoom"
+semantics = ["zoom", "radial", "light", "motion_blur", "space"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WarpSpeed.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "streaks"
+label = "streaks"
+type = "float"
+min = 20
+max = 400
+default = 160
+
+[[param]]
+key = "streak_color"
+label = "streak Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3353411583
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "flash"
+label = "flash"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

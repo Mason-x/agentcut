@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.treemap"
+name = "Treemap"
+kind = "transition"
+category = "Geometric"
+order = 630
+description = "Thin gutters split the outgoing picture into a treemap of tiles; in each tile a block of the incoming picture grows in from one side and squeezes the old one out while the tile borders slide into a new layout, until the incoming picture fills every tile and the gutters close"
+family = "geometric"
+semantics = ["grid", "layout", "split", "squeeze", "graphic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Treemap.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "gutter"
+label = "gutter"
+type = "float"
+min = 0
+max = 0.03
+default = 0.016
+
+[[param]]
+key = "gutter_color"
+label = "gutter Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4160089599
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

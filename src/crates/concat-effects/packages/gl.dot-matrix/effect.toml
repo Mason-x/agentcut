@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.dot-matrix"
+name = "Dot Matrix"
+kind = "transition"
+category = "Glitch"
+order = 313
+description = "Quantizes the image into a 4-shade olive-green handheld dot-matrix LCD grid with pixel-gap shadows, sweeps in the next frame by scanline, and restores full color"
+family = "glitch"
+semantics = ["retro", "pixel", "lcd", "dither", "scanline"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DotMatrix.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "pixel_count"
+label = "pixel Count"
+type = "float"
+min = 24
+max = 140
+default = 64
+
+[[param]]
+key = "dark_shade"
+label = "dark Shade"
+type = "color"
+min = 0
+max = 4294967295
+default = 255332351
+
+[[param]]
+key = "light_shade"
+label = "light Shade"
+type = "color"
+min = 0
+max = 4294967295
+default = 2629636095
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

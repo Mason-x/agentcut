@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.sun-disc"
+name = "Sun Disc"
+kind = "transition"
+category = "Geometric"
+order = 608
+description = "The outgoing image's tones draw together into nested flat discs around its brightest place, like a paper sun; the sun swings over the frame to where the incoming image is brightest, taking its colors from the heart outward, then the incoming image spreads from the sun to the corners"
+family = "geometric"
+semantics = ["circle", "sun", "flat", "poster", "palette", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SunDisc.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.6
+max = 1.4
+default = 1
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

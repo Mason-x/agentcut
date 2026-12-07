@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.kaleidoscope"
+name = "Kaleidoscope"
+kind = "transition"
+category = "Dissolve"
+order = 415
+description = "A crossfade through a spinning kaleidoscope"
+family = "organic-dissolve"
+semantics = ["kaleidoscope", "distort", "blend"]
+
+[licence]
+spdx = "MIT"
+author = "nwoeanhinnogaehr"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Kaleidoscope.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "speed"
+label = "speed"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "angle"
+label = "angle"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "power"
+label = "power"
+type = "float"
+min = 0
+max = 3
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.recast"
+name = "Recast"
+kind = "transition"
+category = "Dissolve"
+order = 512
+description = "The outgoing picture's own colors move to redraw the incoming one, each point finding the color around it that best matches what it must become; then the colors turn true"
+family = "organic-dissolve"
+semantics = ["morph", "color", "rearrange", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Recast.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reach"
+label = "reach"
+type = "float"
+min = 0.2
+max = 1
+default = 0.75
+
+[[param]]
+key = "strictness"
+label = "strictness"
+type = "float"
+min = 4
+max = 60
+default = 24
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

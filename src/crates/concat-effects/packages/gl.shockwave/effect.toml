@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.shockwave"
+name = "Shockwave"
+kind = "transition"
+category = "Glitch"
+order = 539
+description = "A diagonal shockwave breaks the outgoing image into tiny falling glass tiles. Each tile slips away with a brief chromatic split and neon edge glow, revealing the incoming image beneath it."
+family = "glitch"
+semantics = ["diagonal", "mosaic", "pixel", "cascade", "glass", "prism", "chromatic", "neon", "cinematic"]
+
+[licence]
+spdx = "MIT"
+author = "Gilad Levi, github @Giladx"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Shockwave.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tile_size"
+label = "tile Size"
+type = "float"
+min = 0.012
+max = 0.1
+default = 0.035
+
+[[param]]
+key = "scatter"
+label = "scatter"
+type = "float"
+min = 0
+max = 1.5
+default = 0.85
+
+[[param]]
+key = "diagonal"
+label = "diagonal"
+type = "float"
+min = 0
+max = 1
+default = 0.9
+
+[[param]]
+key = "prism"
+label = "prism"
+type = "float"
+min = 0
+max = 1
+default = 0.65
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.75
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

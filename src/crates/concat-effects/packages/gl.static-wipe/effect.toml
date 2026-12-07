@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.static-wipe"
+name = "Static Wipe"
+kind = "transition"
+category = "Wipe"
+order = 596
+description = "A wipe from top to bottom with a band of TV static at its edge"
+family = "wipe"
+semantics = ["wipe", "static", "noise", "vertical"]
+
+[licence]
+spdx = "MIT"
+author = "Ben Lucas"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StaticWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "u_transition_up_to_down"
+label = "u transition Up To Down"
+type = "bool"
+min = 0
+max = 1
+default = 1
+step = 1
+
+[[param]]
+key = "u_max_static_span"
+label = "u max static span"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

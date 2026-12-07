@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.slit-thread"
+name = "Slit Thread"
+kind = "transition"
+category = "Creative"
+order = 558
+description = "A slit is cut across the middle of the outgoing image and the incoming image is pulled down through it from behind, bulging the old picture above the slit, then swings back up in front of it to cover the frame"
+family = "creative"
+semantics = ["slit", "thread", "paper", "layers", "through"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SlitThread.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "sheet"
+label = "sheet"
+type = "float"
+min = 0.5
+max = 0.95
+default = 0.84
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

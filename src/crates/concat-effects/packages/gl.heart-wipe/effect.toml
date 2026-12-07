@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.heart-wipe"
+name = "Heart Wipe"
+kind = "transition"
+category = "Wipe"
+order = 384
+description = "A heart grows from the center with a little heartbeat to reveal the incoming image"
+family = "wipe"
+semantics = ["shape", "wipe", "heart"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HeartWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.1
+default = 0.006
+
+[[param]]
+key = "pulse"
+label = "pulse"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "glow_color"
+label = "glow Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4292470527
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

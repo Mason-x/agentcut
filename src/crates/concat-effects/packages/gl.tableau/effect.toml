@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.tableau"
+name = "Tableau"
+kind = "transition"
+category = "3D"
+order = 614
+description = "The outgoing image parts like a theater tableau curtain: each half is drawn up and out toward its top corner, opening a high rounded arch while the fabric gathers into pleats fanning toward the corners, then the two swags fly up out of the frame"
+family = "3d-motion"
+semantics = ["3d", "fold", "split", "reveal", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Tableau.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "folds"
+label = "folds"
+type = "float"
+min = 2
+max = 16
+default = 6
+step = 1
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "hitch"
+label = "hitch"
+type = "float"
+min = 0.2
+max = 0.9
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

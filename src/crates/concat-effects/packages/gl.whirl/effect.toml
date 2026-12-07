@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.whirl"
+name = "Whirl"
+kind = "transition"
+category = "Zoom"
+order = 667
+description = "Squares open one inside another out of the middle of the frame, each turned a little more than the last and showing one of the two images in turn, as small and as turned as the square itself, so their corners wind into spiral arms; they keep growing until the last one straightens up into the whole incoming image"
+family = "zoom"
+semantics = ["squares", "spiral", "nested", "rotate", "zoom", "geometric"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Whirl.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "squares"
+label = "squares"
+type = "float"
+min = 1
+max = 11
+default = 7
+step = 2
+
+[[param]]
+key = "twist"
+label = "twist"
+type = "float"
+min = -0.6
+max = 0.6
+default = 0.3
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

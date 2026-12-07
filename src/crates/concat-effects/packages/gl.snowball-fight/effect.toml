@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.snowball-fight"
+name = "Snowball Fight"
+kind = "transition"
+category = "Creative"
+order = 564
+description = "Snowballs are thrown at the outgoing picture from behind the viewer: each one shrinks onto its target, bursts into a ragged white pack with a puff of powder, clings and creeps for a moment, then drops off and crumbles away, leaving the incoming picture underneath, darker and wet where the snow was until it dries"
+family = "creative"
+semantics = ["snow", "winter", "throw", "impact", "splat", "play"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SnowballFight.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 2
+max = 6
+default = 3.5
+
+[[param]]
+key = "wetness"
+label = "wetness"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "snow_color"
+label = "snow Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126670847
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

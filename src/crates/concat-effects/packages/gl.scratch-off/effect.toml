@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.scratch-off"
+name = "Scratch Off"
+kind = "transition"
+category = "Wipe"
+order = 533
+description = "Overlapping diagonal zig-zag strokes scrub across the outgoing image like a silver lottery scratch-off ticket, leaving brushed foil flakes along ragged edges as the incoming image is revealed"
+family = "wipe"
+semantics = ["scratch", "foil", "metallic", "wipe", "tactile"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ScratchOff.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "brush_size"
+label = "brush Size"
+type = "float"
+min = 0.15
+max = 0.28
+default = 0.2
+
+[[param]]
+key = "roughness"
+label = "roughness"
+type = "float"
+min = 0
+max = 1
+default = 0.55
+
+[[param]]
+key = "foil_color"
+label = "foil Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3604735743
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

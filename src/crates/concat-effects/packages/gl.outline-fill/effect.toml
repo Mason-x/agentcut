@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.outline-fill"
+name = "Outline Fill"
+kind = "transition"
+category = "Dissolve"
+order = 463
+description = "The incoming image is colored in from its own outlines: they appear first as thin lines over the outgoing image, then its colors spread out from every outline with a soft, darker wet edge, and the widest plain areas fill in last"
+family = "organic-dissolve"
+semantics = ["edges", "reveal", "organic", "paint"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/OutlineFill.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reach"
+label = "reach"
+type = "float"
+min = 0.05
+max = 0.5
+default = 0.25
+
+[[param]]
+key = "threshold"
+label = "threshold"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

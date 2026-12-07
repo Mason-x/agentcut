@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.pointillism"
+name = "Pointillism"
+kind = "transition"
+category = "Creative"
+order = 489
+description = "Dissolves both images into vibrant pointillist dabbed paint dots of pure hues on warm woven canvas that swirl and regroup into the incoming photograph"
+family = "creative"
+semantics = ["art", "pointillism", "painting", "dots", "canvas", "artistic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Pointillism.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "dot_scale"
+label = "dot Scale"
+type = "float"
+min = 25
+max = 140
+default = 62
+
+[[param]]
+key = "swirl"
+label = "swirl"
+type = "float"
+min = 0
+max = 1.2
+default = 0.35
+
+[[param]]
+key = "canvas_color"
+label = "canvas Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4075542271
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

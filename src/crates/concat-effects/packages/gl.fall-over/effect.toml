@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.fall-over"
+name = "Fall Over"
+kind = "transition"
+category = "3D"
+order = 333
+description = "The outgoing image falls over backward, hinged on its bottom edge, revealing the incoming one behind it"
+family = "3d-motion"
+semantics = ["rotate", "vertical", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FallOver.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

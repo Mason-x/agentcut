@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.pupil"
+name = "Pupil"
+kind = "transition"
+category = "Zoom"
+order = 500
+description = "The outgoing picture turns out to be what an eye is looking at: the view backs out of the pupil, which shrinks to a pinpoint in a huge iris whose fibers take their colors from the picture; the eye stares, its colors turn, and the pupil dilates wide open on the incoming picture"
+family = "zoom"
+semantics = ["eye", "zoom", "surreal", "organic", "macro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Pupil.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.4
+max = 0.8
+default = 0.6
+
+[[param]]
+key = "pinpoint"
+label = "pinpoint"
+type = "float"
+min = 0.04
+max = 0.2
+default = 0.1
+
+[[param]]
+key = "fibers"
+label = "fibers"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "sclera"
+label = "sclera"
+type = "color"
+min = 0
+max = 4294967295
+default = 3991660799
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

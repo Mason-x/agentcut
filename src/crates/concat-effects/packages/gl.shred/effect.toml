@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.shred"
+name = "Shred"
+kind = "transition"
+category = "Wipe"
+order = 541
+description = "The outgoing image is cut into paper strips that drop away at uneven speeds, tilting as they fall, revealing the incoming image"
+family = "wipe"
+semantics = ["slices", "stripes", "vertical", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Shred.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strips"
+label = "strips"
+type = "int"
+min = 4
+max = 60
+default = 20
+step = 1
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.8
+default = 0.4
+
+[[param]]
+key = "tilt"
+label = "tilt"
+type = "float"
+min = 0
+max = 0.3
+default = 0.1
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

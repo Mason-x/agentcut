@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.directional-warp"
+name = "Directional Warp"
+kind = "transition"
+category = "Wipe"
+order = 303
+description = "A diagonal wipe with a warped, smeared edge"
+family = "wipe"
+semantics = ["wipe", "warp", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "pschroen"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DirectionalWarp.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 1
+default = 0.1
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = -1
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

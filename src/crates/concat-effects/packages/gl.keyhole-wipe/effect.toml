@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.keyhole-wipe"
+name = "Keyhole Wipe"
+kind = "transition"
+category = "Wipe"
+order = 416
+description = "A keyhole grows steadily from the center until the incoming image fills the frame, its bevelled rim and inner shadow making it read as a hole cut in a plate"
+family = "wipe"
+semantics = ["shape", "wipe", "keyhole", "iris", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/KeyholeWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "rim"
+label = "rim"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.05
+default = 0.002
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

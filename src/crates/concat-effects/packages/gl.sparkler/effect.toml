@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.sparkler"
+name = "Sparkler"
+kind = "transition"
+category = "Creative"
+order = 572
+description = "A crackling sparkler writes a looping joined-up line across the outgoing image; its glowing trail shows the incoming image, and the written loops swell and merge behind the spitting tip until they fill the frame"
+family = "creative"
+semantics = ["sparkler", "fireworks", "sparks", "handwriting", "celebration", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Sparkler.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "loops"
+label = "loops"
+type = "float"
+min = 2
+max = 8
+default = 5
+
+[[param]]
+key = "sparks"
+label = "sparks"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "spark_color"
+label = "spark Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4291258111
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.twin-dragons"
+name = "Twin Dragons"
+kind = "transition"
+category = "Creative"
+order = 640
+description = "The grains of the outgoing image join in pairs, and the pairs in pairs, each time growing into a bigger dragon-shaped patch of flat color with the same ragged outline at every size, until a few huge interlocked dragons fill the frame; they are repainted along their own curl and split back down into the incoming image"
+family = "creative"
+semantics = ["fractal", "dragon", "blocks", "flat_color", "math"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TwinDragons.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "cells"
+label = "cells"
+type = "float"
+min = 40
+max = 200
+default = 120
+
+[[param]]
+key = "vividness"
+label = "vividness"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

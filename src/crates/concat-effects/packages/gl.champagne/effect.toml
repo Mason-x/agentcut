@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.champagne"
+name = "Champagne"
+kind = "transition"
+category = "Distort"
+order = 246
+description = "A frothy jet of champagne shoots up from the bottom middle of the frame, throwing droplets ahead of it; wherever the spray lands it splats into cream foam, the splats spread outward and merge, and as the jet flies off the foam fizzes away onto the incoming image"
+family = "distortion"
+semantics = ["celebration", "liquid", "foam", "spray", "festival", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Champagne.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "splashes"
+label = "splashes"
+type = "float"
+min = 4
+max = 14
+default = 7
+
+[[param]]
+key = "fizz"
+label = "fizz"
+type = "float"
+min = 0.1
+max = 0.5
+default = 0.35
+
+[[param]]
+key = "foam"
+label = "foam"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294435071
+
+[[param]]
+key = "spray"
+label = "spray"
+type = "color"
+min = 0
+max = 4294967295
+default = 4293969919
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

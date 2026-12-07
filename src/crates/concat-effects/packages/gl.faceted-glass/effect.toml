@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.faceted-glass"
+name = "Faceted Glass"
+kind = "transition"
+category = "Distort"
+order = 328
+description = "The frame is seen through a pane of irregular cut-glass facets, each one showing its own shifted, zoomed and tilted view of the image, with bright beveled edges and thin dark seams; the facets turn to the incoming image one by one, then the glass flattens out and clears"
+family = "distortion"
+semantics = ["glass", "refraction", "facets", "voronoi", "distortion"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FacetedGlass.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "facets"
+label = "facets"
+type = "float"
+min = 2
+max = 20
+default = 5
+
+[[param]]
+key = "refraction"
+label = "refraction"
+type = "float"
+min = 0
+max = 0.3
+default = 0.1
+
+[[param]]
+key = "bevel"
+label = "bevel"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "highlight"
+label = "highlight"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294634495
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

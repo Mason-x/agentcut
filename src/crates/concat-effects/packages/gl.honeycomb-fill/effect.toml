@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.honeycomb-fill"
+name = "Honeycomb Fill"
+kind = "transition"
+category = "Dissolve"
+order = 395
+description = "A wax honeycomb shows through the outgoing picture and golden honey rises in its cells at staggered times, a little earlier near the bottom: each cell fills from its bottom point with a bright surface line, the honey is the incoming picture seen through amber and slightly magnified, then the amber and wax clear into the incoming picture"
+family = "organic-dissolve"
+semantics = ["hexagon", "liquid", "honey", "fill", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HoneycombFill.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 3
+max = 16
+default = 5
+
+[[param]]
+key = "honey_color"
+label = "honey Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4289210879
+
+[[param]]
+key = "wax_color"
+label = "wax Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4158360831
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

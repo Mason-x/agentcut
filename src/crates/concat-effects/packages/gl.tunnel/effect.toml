@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.tunnel"
+name = "Tunnel"
+kind = "transition"
+category = "Zoom"
+order = 635
+description = "The camera flies down a tunnel lined with the outgoing image toward the incoming one, which opens at its far end and grows to fill the frame"
+family = "zoom"
+semantics = ["zoom", "3d", "warp", "radial"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Tunnel.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "speed"
+label = "speed"
+type = "float"
+min = 0.5
+max = 10
+default = 6
+
+[[param]]
+key = "twist"
+label = "twist"
+type = "float"
+min = -2
+max = 2
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

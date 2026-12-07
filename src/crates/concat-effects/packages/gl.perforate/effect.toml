@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.perforate"
+name = "Perforate"
+kind = "transition"
+category = "Creative"
+order = 475
+description = "A row of perforation holes is punched across the outgoing picture along a gentle wave; the lower half tears away along the holes from left to right, bending down behind the tear and dropping off, then the upper half tears off the top edge from right to left and falls the same way, revealing the incoming picture"
+family = "creative"
+semantics = ["paper", "tear", "gravity"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Perforate.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "wave"
+label = "wave"
+type = "float"
+min = 0
+max = 0.12
+default = 0.05
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.unstack"
+name = "Unstack"
+kind = "transition"
+category = "Creative"
+order = 646
+description = "The outgoing image is a stack of horizontal bands with the incoming image stacked on top of it, out of frame: bands are yanked out sideways one at a time in a shuffled order, and each time everything above drops into the gap with a small bounce, so the incoming image comes down into the frame in beats"
+family = "creative"
+semantics = ["stack", "bands", "gravity", "bounce", "rhythm"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Unstack.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bands"
+label = "bands"
+type = "int"
+min = 2
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "bounce"
+label = "bounce"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "slot"
+label = "slot"
+type = "color"
+min = 0
+max = 4294967295
+default = 437786623
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,58 @@
+format = 2
+
+[effect]
+id = "gl.marbling-dissolve"
+name = "Marbling Dissolve"
+kind = "transition"
+category = "Dissolve"
+order = 446
+description = "The incoming image floats onto the outgoing one in thin bands of ink that a rake drags into zigzags and a fine comb pulls into feathers, like marbled paper; the bands widen until they cover the frame and the combs pull back out, leaving the incoming image clean"
+family = "organic-dissolve"
+semantics = ["ink", "paint", "organic", "pattern", "dissolve", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/MarblingDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tines"
+label = "tines"
+type = "float"
+min = 2
+max = 16
+default = 6
+step = 1
+
+[[param]]
+key = "pull"
+label = "pull"
+type = "float"
+min = 0
+max = 0.2
+default = 0.12
+
+[[param]]
+key = "bands"
+label = "bands"
+type = "float"
+min = 3
+max = 30
+default = 12
+step = 1
+
+[[param]]
+key = "veins"
+label = "veins"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

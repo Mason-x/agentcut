@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.rebound"
+name = "Rebound"
+kind = "transition"
+category = "Geometric"
+order = 511
+description = "Thin grooves divide the outgoing picture into a wall of bricks; a glowing ball bounces around the frame and every brick it touches flashes and shrinks away onto the incoming picture, midway the ball splits in two to clear the wall faster, and the last bricks pop out together"
+family = "geometric"
+semantics = ["game", "bricks", "grid", "bounce", "graphic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Rebound.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 2
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "speed"
+label = "speed"
+type = "float"
+min = 0.5
+max = 2
+default = 1
+
+[[param]]
+key = "ball_color"
+label = "ball Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294633215
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

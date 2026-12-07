@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.edge-glow"
+name = "Edge Glow"
+kind = "transition"
+category = "Dissolve"
+order = 323
+description = "Both images fade through black with their edges glowing"
+family = "organic-dissolve"
+semantics = ["edges", "fade"]
+
+[licence]
+spdx = "MIT"
+author = "Woohyun Kim"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/EdgeGlow.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "edge_thickness"
+label = "edge thickness"
+type = "float"
+min = 0
+max = 1
+default = 0.001
+
+[[param]]
+key = "edge_brightness"
+label = "edge brightness"
+type = "float"
+min = 0
+max = 16
+default = 8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

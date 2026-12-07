@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.aperture-wipe"
+name = "Aperture Wipe"
+kind = "transition"
+category = "Wipe"
+order = 206
+description = "A camera aperture opens its turning blades to reveal the incoming image"
+family = "wipe"
+semantics = ["shape", "wipe", "iris", "rotate"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ApertureWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "blades"
+label = "blades"
+type = "int"
+min = 3
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "rotation"
+label = "rotation"
+type = "float"
+min = -180
+max = 180
+default = 60
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

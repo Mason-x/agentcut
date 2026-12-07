@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.tile-rings"
+name = "Tile Rings"
+kind = "transition"
+category = "3D"
+order = 621
+description = "The image is cut into tiles that ride concentric rectangular rings like the dials of a combination lock: the rings turn a quarter of the way round in alternating directions, the tiles turning the corners like links of a chain, then the tiles flip over to the incoming image in a ripple running round each ring, and the rings turn back until every tile clicks home"
+family = "3d-motion"
+semantics = ["tiles", "rings", "rotate", "flip", "puzzle", "mechanical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TileRings.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rings"
+label = "rings"
+type = "int"
+min = 2
+max = 4
+default = 3
+step = 1
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.4
+default = 0.15
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 437918975
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

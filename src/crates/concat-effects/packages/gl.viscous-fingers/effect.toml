@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.viscous-fingers"
+name = "Viscous Fingers"
+kind = "transition"
+category = "Motion"
+order = 654
+description = "The incoming image is pushed into the outgoing one like air into oil squeezed between two glass plates: a bubble grows into a few rounded fingers that keep splitting in two at their tips, shoving the old picture aside into thin glossy threads, until the fingers swell and close the last gaps"
+family = "motion-blur"
+semantics = ["liquid", "branching", "organic", "radial", "physical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ViscousFingers.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "fingers"
+label = "fingers"
+type = "int"
+min = 3
+max = 8
+default = 5
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

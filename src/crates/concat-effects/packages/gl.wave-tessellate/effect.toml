@@ -1,0 +1,42 @@
+format = 2
+
+[effect]
+id = "gl.wave-tessellate"
+name = "Wave Tessellate"
+kind = "transition"
+category = "3D"
+order = 661
+description = "Interlocking undulating wave-shaped tiles morph out of the outgoing image's grid, with alternating tiles sliding and flipping smoothly into the incoming image before flattening out"
+family = "3d-motion"
+semantics = ["geometry", "tessellation", "wave", "tiles", "flip"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WaveTessellate.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tiles"
+label = "tiles"
+type = "float"
+min = 2
+max = 14
+default = 6
+step = 1
+
+[[param]]
+key = "wave_amp"
+label = "wave Amp"
+type = "float"
+min = 0.05
+max = 0.3
+default = 0.16
+step = 0.01
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.48

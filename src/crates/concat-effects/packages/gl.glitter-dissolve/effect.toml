@@ -1,0 +1,73 @@
+format = 2
+
+[effect]
+id = "gl.glitter-dissolve"
+name = "Glitter Dissolve"
+kind = "transition"
+category = "3D"
+order = 369
+description = "The image becomes a shimmering field of tiny diamond sequins that flip over in 3D at random moments, each lifting and tilting on its own axis and flashing a glint of light, and land on the incoming image"
+family = "3d-motion"
+semantics = ["tiles", "flip", "3d", "sparkle", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GlitterDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tiles"
+label = "tiles"
+type = "float"
+min = 6
+max = 60
+default = 20
+
+[[param]]
+key = "hexagons"
+label = "hexagons"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "sparkle"
+label = "sparkle"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "glint"
+label = "glint"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294436607
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = 0
+max = 100
+default = 0
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 168431103
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

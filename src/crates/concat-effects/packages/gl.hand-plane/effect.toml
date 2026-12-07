@@ -1,0 +1,42 @@
+format = 2
+
+[effect]
+id = "gl.hand-plane"
+name = "Hand Plane"
+kind = "transition"
+category = "Wipe"
+order = 381
+description = "A hand plane takes long strokes along the outgoing picture in overlapping lanes; each stroke lifts the picture off as a thin shaving that rolls up into a fat curl riding ahead of the blade, and the freshly planed surface left behind is the incoming picture"
+family = "wipe"
+semantics = ["wood", "curl", "roll", "wipe", "craft"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HandPlane.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lanes"
+label = "lanes"
+type = "float"
+min = 1
+max = 8
+default = 4
+step = 1
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = 0
+max = 7
+default = 3
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

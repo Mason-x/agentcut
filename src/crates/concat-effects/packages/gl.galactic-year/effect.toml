@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.galactic-year"
+name = "Galactic Year"
+kind = "transition"
+category = "Motion"
+order = 358
+description = "The outgoing picture turns into a leaning galaxy of its own colors, its heart setting off first and its rim last; the incoming picture is already in the bright heart and opens outward as every circle finishes its one full turn"
+family = "motion-blur"
+semantics = ["galaxy", "spiral", "rotate", "space", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GalacticYear.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lean"
+label = "lean"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "stars"
+label = "stars"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

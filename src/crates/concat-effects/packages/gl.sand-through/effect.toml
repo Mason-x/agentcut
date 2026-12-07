@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.sand-through"
+name = "Sand Through"
+kind = "transition"
+category = "Dissolve"
+order = 530
+description = "An orbital sander wanders over the outgoing picture as if it were a painted board: the paint scuffs and dulls under the pad, then wears through to a ring of primer with the incoming picture underneath, and the worn patches spread and join until the whole board is sanded back"
+family = "organic-dissolve"
+semantics = ["wood", "craft", "texture", "organic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SandThrough.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "pad"
+label = "pad"
+type = "float"
+min = 0.05
+max = 0.4
+default = 0.17
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = 0
+max = 10
+default = 1
+step = 1
+
+[[param]]
+key = "primer"
+label = "primer"
+type = "color"
+min = 0
+max = 4294967295
+default = 3991460863
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

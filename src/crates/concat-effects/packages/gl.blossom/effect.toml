@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.blossom"
+name = "Blossom"
+kind = "transition"
+category = "3D"
+order = 222
+description = "The outgoing picture is a closed bud: it parts into overlapping petals from its middle, and the petals curl back and open outward like a flower blooming, the outer whorl first and the inner one just after, onto the incoming picture"
+family = "3d-motion"
+semantics = ["organic", "flower", "petals", "radial", "3d", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Blossom.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "petals"
+label = "petals"
+type = "int"
+min = 2
+max = 8
+default = 4
+step = 1
+
+[[param]]
+key = "curl"
+label = "curl"
+type = "float"
+min = 0.5
+max = 5
+default = 3
+
+[[param]]
+key = "overlap"
+label = "overlap"
+type = "float"
+min = 0.2
+max = 0.9
+default = 0.55
+
+[[param]]
+key = "twist"
+label = "twist"
+type = "float"
+min = -1
+max = 1
+default = 0.3
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

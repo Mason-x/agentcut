@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.deinterleave"
+name = "Deinterleave"
+kind = "transition"
+category = "Wipe"
+order = 296
+description = "The outgoing image comes apart like interlaced lines of data: its even rows slide up and its odd rows slide down into two half-height copies, each copy splits again into four, then eight; the copies flip over to the incoming image, whose rows interleave back into one picture"
+family = "wipe"
+semantics = ["stripes", "interlace", "split", "flip", "3d", "graphic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Deinterleave.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "stages"
+label = "stages"
+type = "int"
+min = 1
+max = 4
+default = 3
+step = 1
+
+[[param]]
+key = "gap"
+label = "gap"
+type = "color"
+min = 0
+max = 4294967295
+default = 336861183
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

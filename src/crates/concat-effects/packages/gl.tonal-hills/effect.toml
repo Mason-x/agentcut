@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.tonal-hills"
+name = "Tonal Hills"
+kind = "transition"
+category = "Creative"
+order = 626
+description = "The outgoing image slumps from the sky down into layered hills of its own flat colors; as the view travels over them, the hills turn one after another, from the farthest to the nearest, into those of the incoming image, which then grows out of the ground up to the sky"
+family = "creative"
+semantics = ["hills", "landscape", "layers", "flat", "palette", "parallax", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TonalHills.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "waves"
+label = "waves"
+type = "float"
+min = 0
+max = 0.1
+default = 0.04
+
+[[param]]
+key = "travel"
+label = "travel"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

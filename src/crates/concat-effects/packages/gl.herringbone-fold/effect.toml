@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.herringbone-fold"
+name = "Herringbone Fold"
+kind = "transition"
+category = "3D"
+order = 387
+description = "The outgoing image collapses along a herringbone of zigzag creases like a folded map: in one motion it pleats in both directions at once, its facets lit and shaded in alternation, into a small compact packet that drops out of the frame, revealing the incoming image under its shadow"
+family = "3d-motion"
+semantics = ["fold", "origami", "paper", "3d", "mechanical", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HerringboneFold.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 2
+max = 8
+default = 4
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

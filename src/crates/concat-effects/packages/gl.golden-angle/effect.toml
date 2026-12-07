@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.golden-angle"
+name = "Golden Angle"
+kind = "transition"
+category = "Glitch"
+order = 372
+description = "The outgoing image turns into a sunflower of flat color seeds; the angle between them drifts off the golden angle, so they line up into sweeping spirals, then thirteen straight rays, then spirals the other way, while one arm after another takes the colors of the incoming image, and the seeds clear up into it"
+family = "glitch"
+semantics = ["spiral", "sunflower", "mosaic", "flat_color", "math"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GoldenAngle.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "seeds"
+label = "seeds"
+type = "float"
+min = 300
+max = 1600
+default = 900
+
+[[param]]
+key = "drift"
+label = "drift"
+type = "float"
+min = 0.2
+max = 2
+default = 1.1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

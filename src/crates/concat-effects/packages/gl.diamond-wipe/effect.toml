@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.diamond-wipe"
+name = "Diamond Wipe"
+kind = "transition"
+category = "Wipe"
+order = 298
+description = "A soft-edged diamond grows from the center to reveal the incoming image"
+family = "wipe"
+semantics = ["shape", "wipe", "iris"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DiamondWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.5
+default = 0.03
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

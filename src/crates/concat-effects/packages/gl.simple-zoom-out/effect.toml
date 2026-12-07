@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.simple-zoom-out"
+name = "Simple Zoom Out"
+kind = "transition"
+category = "Zoom"
+order = 546
+description = "The incoming image zooms out into place while fading in"
+family = "zoom"
+semantics = ["zoom", "fade"]
+
+[licence]
+spdx = "MIT"
+author = "Tianshuo"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SimpleZoomOut.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "zoom_quickness"
+label = "zoom quickness"
+type = "float"
+min = 0.2
+max = 1
+default = 0.8
+
+[[param]]
+key = "fade"
+label = "fade"
+type = "bool"
+min = 0
+max = 1
+default = 1
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.7

@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.stereo-viewer"
+name = "Stereo Viewer"
+kind = "transition"
+category = "Zoom"
+order = 598
+description = "Both images shrink into rounded cards that swap, like a stereo viewer toy"
+family = "zoom"
+semantics = ["cards", "zoom", "retro"]
+
+[licence]
+spdx = "BSD-2-Clause"
+author = "Ted Schundler"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StereoViewer.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (BSD 2 Clause)"
+checked = "2026-12-07"
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0.5
+max = 1
+default = 0.88
+
+[[param]]
+key = "corner_radius"
+label = "corner radius"
+type = "float"
+min = 0
+max = 1
+default = 0.22
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

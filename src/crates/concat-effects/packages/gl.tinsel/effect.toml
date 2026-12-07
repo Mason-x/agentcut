@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.tinsel"
+name = "Tinsel"
+kind = "transition"
+category = "Wipe"
+order = 624
+description = "The outgoing image becomes a shimmering tinsel curtain of thin vertical strands swung by a breeze; each strand twists half a turn on its own, glinting as it turns edge-on, the twist climbing from the bottom ends to the top, until every strand shows the incoming image on its back"
+family = "wipe"
+semantics = ["tinsel", "curtain", "strands", "twist", "sparkle", "party"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Tinsel.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strands"
+label = "strands"
+type = "float"
+min = 40
+max = 300
+default = 90
+
+[[param]]
+key = "sway"
+label = "sway"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "glint_color"
+label = "glint Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294105599
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

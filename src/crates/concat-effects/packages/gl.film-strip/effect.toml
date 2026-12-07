@@ -1,0 +1,73 @@
+format = 2
+
+[effect]
+id = "gl.film-strip"
+name = "Film Strip"
+kind = "transition"
+category = "Stylized"
+order = 340
+description = "The picture slips like film in a projector gate: it shrinks to show the sprocket holes, the strip runs down with motion blur and a slight weave, then the incoming frame lands in place"
+family = "stylized"
+semantics = ["retro", "vertical", "motion_blur", "film"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FilmStrip.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "frames"
+label = "frames"
+type = "int"
+min = 1
+max = 6
+default = 2
+step = 1
+
+[[param]]
+key = "shrink"
+label = "shrink"
+type = "float"
+min = 0
+max = 0.4
+default = 0.2
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "weave"
+label = "weave"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "film_color"
+label = "film Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 252513791
+
+[[param]]
+key = "hole_color"
+label = "hole Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126005759
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.6

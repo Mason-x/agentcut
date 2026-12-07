@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.heat-shrink"
+name = "Heat Shrink"
+kind = "transition"
+category = "Dissolve"
+order = 386
+description = "The outgoing image is a plastic film stretched over the incoming one and heated in spots: each spot shimmers and puckers into radial wrinkles, then melts open, and the hole grows with a wobbly outline while the film shrinks back into a thick glossy rolled bead holding the squeezed picture, until the holes merge and the last scraps shrink away at the corners"
+family = "organic-dissolve"
+semantics = ["plastic", "heat", "melt", "film", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HeatShrink.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bead"
+label = "bead"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "creases"
+label = "creases"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "heat"
+label = "heat"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

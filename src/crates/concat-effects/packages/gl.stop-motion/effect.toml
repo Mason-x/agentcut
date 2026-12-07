@@ -1,0 +1,65 @@
+format = 2
+
+[effect]
+id = "gl.stop-motion"
+name = "Stop Motion"
+kind = "transition"
+category = "Slide"
+order = 601
+description = "The outgoing image is a paper cutout that jerks off the frame in choppy stop-motion steps, with a tiny new tilt and offset each step and a drop shadow, while the incoming cutout jerks in the same way and lands"
+family = "slide"
+semantics = ["stop_motion", "paper", "cutout", "slide", "shadow", "choppy"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StopMotion.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "steps"
+label = "steps"
+type = "int"
+min = 6
+max = 30
+default = 12
+step = 1
+
+[[param]]
+key = "jitter"
+label = "jitter"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3434450943
+
+[[param]]
+key = "rim_color"
+label = "rim Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4160089599
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

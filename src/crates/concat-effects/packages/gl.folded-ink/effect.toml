@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.folded-ink"
+name = "Folded Ink"
+kind = "transition"
+category = "Dissolve"
+order = 352
+description = "Ink by ink, the outgoing image's tones fold over the middle of the frame into a symmetrical blot of its own colors on a pale ground; the blot changes into the incoming image's, which unfolds ink by ink, and its colors seep back slowly, light tones first"
+family = "organic-dissolve"
+semantics = ["ink", "blot", "symmetry", "flat", "palette", "organic", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FoldedInk.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "margin"
+label = "margin"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

@@ -1,0 +1,25 @@
+format = 2
+
+[effect]
+id = "daedal.stock-500t"
+name = "DAEDAL Stock 500T"
+kind = "filter"
+category = "Film"
+order = 101
+description = "Tungsten-balanced cinema film stock look for night and moody scenes (Rec.709, CC0)."
+family = "film-stock"
+semantics = ["film", "tungsten", "cool_shadows", "night", "color_grade"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "DAEDAL"
+source = "https://github.com/luciansofronie/daedal-downloads/releases/tag/packs-v1"
+evidence = "LICENSE.txt in DAEDAL_Film_and_Mono_Pack.zip (CC0 1.0 Universal)"
+checked = "2026-12-07"
+
+[lut]
+file = "look.cube"
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.clapperboard"
+name = "Clapperboard"
+kind = "transition"
+category = "Light"
+order = 255
+description = "A classic black-and-white diagonal-striped cinema clapperboard bar snaps shut from the top edge onto the bottom bar, triggering a crisp white sync flash at impact, and swings back open to reveal the incoming image"
+family = "light-fx"
+semantics = ["cinema", "clapperboard", "flash", "mechanical", "film"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Clapperboard.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "stripes"
+label = "stripes"
+type = "float"
+min = 4
+max = 16
+default = 8
+
+[[param]]
+key = "flash_intensity"
+label = "flash Intensity"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.36

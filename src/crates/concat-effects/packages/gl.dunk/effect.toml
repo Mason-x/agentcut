@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.dunk"
+name = "Dunk"
+kind = "transition"
+category = "Dissolve"
+order = 320
+description = "The outgoing picture is dunked like a biscuit into coffee: the coffee wicks up from the bottom edge, racing through its light areas and creeping around its dark shapes behind a brown tide line, and the soaked part shows the incoming picture stained brown, clearing as it settles"
+family = "organic-dissolve"
+semantics = ["liquid", "coffee", "wick", "organic", "image_driven"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Dunk.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "hold"
+label = "hold"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "stain"
+label = "stain"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "coffee"
+label = "coffee"
+type = "color"
+min = 0
+max = 4294967295
+default = 1933910527
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

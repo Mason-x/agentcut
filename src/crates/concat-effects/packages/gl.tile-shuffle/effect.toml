@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.tile-shuffle"
+name = "Tile Shuffle"
+kind = "transition"
+category = "Slide"
+order = 622
+description = "The frame is cut into tiles that swap places in pairs, round after round along the rows then along the columns, one tile of each pair lifting to swing over the other with a soft shadow; each tile turns to the incoming image during one of its swaps, so the incoming picture arrives scrambled and the last rounds sort it out"
+family = "slide"
+semantics = ["tiles", "grid", "shuffle", "swap", "slide", "puzzle", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TileShuffle.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tiles"
+label = "tiles"
+type = "int"
+min = 2
+max = 8
+default = 5
+step = 1
+
+[[param]]
+key = "gap"
+label = "gap"
+type = "float"
+min = 0
+max = 0.15
+default = 0.05
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.55
+
+[[param]]
+key = "tray"
+label = "tray"
+type = "color"
+min = 0
+max = 4294967295
+default = 303174911
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

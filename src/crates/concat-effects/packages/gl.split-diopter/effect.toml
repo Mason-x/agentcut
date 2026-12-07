@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.split-diopter"
+name = "Split Diopter"
+kind = "transition"
+category = "Motion"
+order = 582
+description = "A cinema split-diopter lens seam slides across the frame with one side razor sharp and the other in dreamy optical defocus, swapping focus onto the incoming image as the refracting glass edge sweeps past"
+family = "motion-blur"
+semantics = ["cinema", "lens", "blur", "optical", "diopter"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SplitDiopter.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "blur_strength"
+label = "blur Strength"
+type = "float"
+min = 0
+max = 0.06
+default = 0.026
+
+[[param]]
+key = "seam_width"
+label = "seam Width"
+type = "float"
+min = 0.02
+max = 0.14
+default = 0.06
+
+[[param]]
+key = "angle"
+label = "angle"
+type = "float"
+min = -0.5
+max = 0.5
+default = 0.12
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

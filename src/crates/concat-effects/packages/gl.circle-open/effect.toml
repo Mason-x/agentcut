@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.circle-open"
+name = "Circle Open"
+kind = "transition"
+category = "Wipe"
+order = 253
+description = "A soft-edged circle opens from the center to reveal the incoming image"
+family = "wipe"
+semantics = ["circle", "iris", "wipe"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CircleOpen.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "opening"
+label = "opening"
+type = "bool"
+min = 0
+max = 1
+default = 1
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

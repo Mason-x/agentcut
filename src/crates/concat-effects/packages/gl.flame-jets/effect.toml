@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.flame-jets"
+name = "Flame Jets"
+kind = "transition"
+category = "Light"
+order = 343
+description = "A row of six flame jets along the bottom of the frame fires in a chase from the middle pair outward; each jet roars up as a white-hot column with ragged tongues breaking off its top, and the heat plume widening behind it shimmers open onto the incoming image until the plumes meet"
+family = "light-fx"
+semantics = ["fire", "flame", "pyro", "celebration", "festival", "heat", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FlameJets.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "height"
+label = "height"
+type = "float"
+min = 0.3
+max = 1.2
+default = 0.85
+
+[[param]]
+key = "shimmer"
+label = "shimmer"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "flame"
+label = "flame"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285207807
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

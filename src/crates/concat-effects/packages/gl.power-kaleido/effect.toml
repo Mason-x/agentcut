@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.power-kaleido"
+name = "Power Kaleido"
+kind = "transition"
+category = "Distort"
+order = 494
+description = "The image folds into an animated kaleidoscope before revealing the incoming one"
+family = "distortion"
+semantics = ["kaleidoscope", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "Boundless"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PowerKaleido.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 0
+max = 4
+default = 2
+
+[[param]]
+key = "z"
+label = "z"
+type = "float"
+min = 0
+max = 3
+default = 1.5
+
+[[param]]
+key = "speed"
+label = "speed"
+type = "float"
+min = 0
+max = 10
+default = 5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

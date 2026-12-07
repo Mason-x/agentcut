@@ -1,0 +1,51 @@
+format = 2
+
+[effect]
+id = "gl.rotate-scale-vanish"
+name = "Rotate Scale Vanish"
+kind = "transition"
+category = "Zoom"
+order = 526
+description = "The outgoing image spins and shrinks away over the incoming one"
+family = "zoom"
+semantics = ["rotate", "zoom", "spin"]
+
+[licence]
+spdx = "MIT"
+author = "Mark Craig"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RotateScaleVanish.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "fade_in_second"
+label = "Fade In Second"
+type = "bool"
+min = 0
+max = 1
+default = 1
+step = 1
+
+[[param]]
+key = "reverse_effect"
+label = "Reverse Effect"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "reverse_rotation"
+label = "Reverse Rotation"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

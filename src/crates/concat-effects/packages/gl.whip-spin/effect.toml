@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.whip-spin"
+name = "Whip Spin"
+kind = "transition"
+category = "Motion"
+order = 665
+description = "The camera rolls faster and faster around the center of the frame, streaking the outgoing image in a spin blur, then the incoming one takes over mid-spin and slows to a stop"
+family = "motion-blur"
+semantics = ["rotate", "motion_blur", "spin"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WhipSpin.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "turns"
+label = "turns"
+type = "float"
+min = -3
+max = 3
+default = 1
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "chroma"
+label = "chroma"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0
+max = 1
+default = 0.25
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

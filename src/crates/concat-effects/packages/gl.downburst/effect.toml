@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.downburst"
+name = "Downburst"
+kind = "transition"
+category = "Creative"
+order = 314
+description = "A storm darkens the outgoing picture and a heavy shaft of rain falls from its cloud base, hits the ground and bursts out both ways in curling gust fronts that race to the edges and swell up to fill the frame; behind the rain the incoming picture shows grey and streaked, then clears as the shower passes"
+family = "creative"
+semantics = ["weather", "rain", "storm", "nature", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Downburst.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center"
+label = "center"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "rain"
+label = "rain"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "haze_color"
+label = "haze Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 2156567039
+
+[[param]]
+key = "rain_color"
+label = "rain Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3689345676
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

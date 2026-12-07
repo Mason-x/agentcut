@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.bleach"
+name = "Bleach"
+kind = "transition"
+category = "Dissolve"
+order = 218
+description = "Bleach is splashed on the outgoing image like on a dark T-shirt: two ragged stains spread from the splashes, running fast through the image's dark areas and slowly through its light ones, the dye lifting at their edges to a soft rusty orange, then to cream, and the incoming image comes up from the cream until the stains cover the frame"
+family = "organic-dissolve"
+semantics = ["liquid", "fabric", "organic", "luma"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Bleach.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "hold"
+label = "hold"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "rings"
+label = "rings"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[[param]]
+key = "rust"
+label = "rust"
+type = "color"
+min = 0
+max = 4294967295
+default = 4119809279
+
+[[param]]
+key = "cream"
+label = "cream"
+type = "color"
+min = 0
+max = 4294967295
+default = 4293774591
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

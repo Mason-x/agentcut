@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.toggles"
+name = "Toggles"
+kind = "transition"
+category = "3D"
+order = 625
+description = "The picture becomes a grid of cards; pressing a card turns it over together with its four neighbours in a plus shape, some cards flipping back to the outgoing picture on the way, until eight presses later every card shows the incoming picture"
+family = "3d-motion"
+semantics = ["cards", "flip", "grid", "puzzle", "game", "tiles"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Toggles.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "flip"
+label = "flip"
+type = "float"
+min = 0.03
+max = 0.08
+default = 0.08
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 252646143
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

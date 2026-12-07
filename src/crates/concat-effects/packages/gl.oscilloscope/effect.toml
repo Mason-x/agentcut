@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.oscilloscope"
+name = "Oscilloscope"
+kind = "transition"
+category = "Glitch"
+order = 461
+description = "Collapses the image into glowing green analog oscilloscope waveform scanlines driven by luminance, morphs into the incoming waveforms, and expands back to full color"
+family = "glitch"
+semantics = ["retro", "oscilloscope", "waveform", "vector", "crt", "cyber"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Oscilloscope.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "traces"
+label = "traces"
+type = "float"
+min = 10
+max = 60
+default = 28
+
+[[param]]
+key = "amplitude"
+label = "amplitude"
+type = "float"
+min = 0.2
+max = 1.5
+default = 0.75
+
+[[param]]
+key = "trace_color"
+label = "trace Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 654275583
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

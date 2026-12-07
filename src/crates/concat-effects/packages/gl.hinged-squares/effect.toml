@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.hinged-squares"
+name = "Hinged Squares"
+kind = "transition"
+category = "Motion"
+order = 391
+description = "The image is cut into squares that turn in alternate directions while staying hinged at their corners, so the sheet opens into a checkerboard of diamonds showing the incoming image; those diamonds then turn back into place and close the sheet"
+family = "motion-blur"
+semantics = ["grid", "tiles", "geometric", "rotate"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HingedSquares.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "cells"
+label = "cells"
+type = "int"
+min = 1
+max = 20
+default = 5
+step = 1
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

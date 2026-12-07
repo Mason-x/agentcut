@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.unbox"
+name = "Unbox"
+kind = "transition"
+category = "3D"
+order = 642
+description = "The incoming image is tossed in folded up as an open card box, its middle the floor and its borders the walls, lands with a small bounce after its shadow, then its walls fall open flat one pair after the other, each with a bounce, until the unfolded sheet covers the frame"
+family = "3d-motion"
+semantics = ["3d", "box", "unfold", "paper", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Unbox.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0.1
+max = 0.35
+default = 0.22
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 3991460863
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

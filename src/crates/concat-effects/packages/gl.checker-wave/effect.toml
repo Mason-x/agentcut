@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.checker-wave"
+name = "Checker Wave"
+kind = "transition"
+category = "3D"
+order = 247
+description = "An undulating 3D op-art checkerboard flag ripples across the frame with wave shading as light squares open onto the incoming image and swell with the wave until they merge"
+family = "3d-motion"
+semantics = ["checkerboard", "wave", "opart", "3d", "geometric"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CheckerWave.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "squares"
+label = "squares"
+type = "float"
+min = 4
+max = 16
+default = 8
+
+[[param]]
+key = "wave_amplitude"
+label = "wave Amplitude"
+type = "float"
+min = 0
+max = 0.25
+default = 0.12
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

@@ -1,0 +1,81 @@
+format = 2
+
+[effect]
+id = "gl.glint-dissolve"
+name = "Glint Dissolve"
+kind = "transition"
+category = "Light"
+order = 364
+description = "The bright points of the outgoing image sparkle into crisp four-point star glints that swell and twinkle up to the cut, then shrink back into the highlights of the incoming image, which stays sharp"
+family = "light-fx"
+semantics = ["light", "glints", "sparkle", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GlintDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.02
+max = 0.3
+default = 0.15
+
+[[param]]
+key = "threshold"
+label = "threshold"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "strength"
+label = "intensity"
+type = "float"
+min = 0
+max = 4
+default = 2
+
+[[param]]
+key = "diagonals"
+label = "diagonals"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "rotation"
+label = "rotation"
+type = "float"
+min = -45
+max = 45
+default = 0
+
+[[param]]
+key = "rainbow"
+label = "rainbow"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294105599
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

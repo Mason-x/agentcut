@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.disc-cascade"
+name = "Disc Cascade"
+kind = "transition"
+category = "Motion"
+order = 305
+description = "A disc cut from the middle of the outgoing image makes a half turn, then the four discs inscribed in the quarters of the frame, then sixteen smaller ones; the smallest discs spin a full turn while the image changes to the incoming one, whose larger discs then turn back one size at a time until it is whole"
+family = "motion-blur"
+semantics = ["circle", "rotate", "recursive", "graphic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DiscCascade.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "levels"
+label = "levels"
+type = "int"
+min = 2
+max = 4
+default = 3
+step = 1
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

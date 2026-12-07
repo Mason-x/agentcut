@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.chessboard"
+name = "Chessboard"
+kind = "transition"
+category = "Geometric"
+order = 248
+description = "A chessboard pattern of squares reveals the incoming image"
+family = "geometric"
+semantics = ["grid", "squares", "pattern"]
+
+[licence]
+spdx = "MIT"
+author = "lql"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Chessboard.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "grid_num"
+label = "grid num"
+type = "float"
+min = 0
+max = 20
+default = 10
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

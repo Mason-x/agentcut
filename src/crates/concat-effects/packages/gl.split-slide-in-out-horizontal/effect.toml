@@ -1,0 +1,33 @@
+format = 2
+
+[effect]
+id = "gl.split-slide-in-out-horizontal"
+name = "Split Slide In Out Horizontal"
+kind = "transition"
+category = "Slide"
+order = 585
+description = "The halves of both images slide horizontally in opposite directions, out and in at once"
+family = "slide"
+semantics = ["slide", "split", "horizontal"]
+
+[licence]
+spdx = "MIT"
+author = "OllyOllyOlly"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SplitSlideInOutHorizontal.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reverse"
+label = "reverse"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

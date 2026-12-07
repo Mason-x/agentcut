@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.spotlight-wipe"
+name = "Spotlight Wipe"
+kind = "transition"
+category = "Wipe"
+order = 590
+description = "The stage lights go down on the outgoing image and a soft oval spotlight searches across it along a curved path, comes to rest and lights the incoming image inside it, then widens until the stage lights come back up on the incoming image"
+family = "wipe"
+semantics = ["light", "spotlight", "stage", "iris", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SpotlightWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.08
+max = 0.45
+default = 0.3
+
+[[param]]
+key = "darkness"
+label = "darkness"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "warmth"
+label = "warmth"
+type = "color"
+min = 0
+max = 4294967295
+default = 4293774591
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.7

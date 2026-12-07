@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.swell"
+name = "Swell"
+kind = "transition"
+category = "Light"
+order = 611
+description = "Points of light all over the outgoing image swell into flat, crisp discs of their own colors, the brightest first and on top, until it is a pile of big soft-colored confetti; the incoming image's lights swell up through them, and inside each one the sharp picture swells in turn until it fills the frame"
+family = "light-fx"
+semantics = ["circle", "dots", "light", "bokeh", "graphic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Swell.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "radius"
+label = "radius"
+type = "float"
+min = 0.04
+max = 0.25
+default = 0.11
+
+[[param]]
+key = "order"
+label = "order"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

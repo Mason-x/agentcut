@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.bad-bytes"
+name = "Bad Bytes"
+kind = "transition"
+category = "Glitch"
+order = 211
+description = "Bytes of the compressed outgoing picture go bad one after another: everything after each bad byte slips sideways and takes a wrong color, until the incoming picture is decoded instead and recovers segment by segment"
+family = "glitch"
+semantics = ["glitch", "codec", "corruption", "blocks", "color"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BadBytes.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 10
+max = 60
+default = 30
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "float"
+min = 0
+max = 1
+default = 0.55
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

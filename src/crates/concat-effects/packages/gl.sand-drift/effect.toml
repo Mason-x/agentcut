@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.sand-drift"
+name = "Sand Drift"
+kind = "transition"
+category = "Dissolve"
+order = 529
+description = "The outgoing picture turns into a sand drawing on a glowing light table; gusts of wind lift the grains, which drift and curl in eddies all over the frame and settle again into the incoming picture's sand drawing, which then takes its colours back"
+family = "organic-dissolve"
+semantics = ["sand", "wind", "particles", "organic", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SandDrift.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "light"
+label = "light"
+type = "color"
+min = 0
+max = 4294967295
+default = 4291259391
+
+[[param]]
+key = "sand"
+label = "sand"
+type = "color"
+min = 0
+max = 4294967295
+default = 857476607
+
+[[param]]
+key = "drift"
+label = "drift"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "swirl"
+label = "swirl"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

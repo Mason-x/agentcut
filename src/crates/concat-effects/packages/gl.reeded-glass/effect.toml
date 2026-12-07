@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.reeded-glass"
+name = "Reeded Glass"
+kind = "transition"
+category = "Wipe"
+order = 515
+description = "A wide pane of reeded glass slides across the frame: behind its rounded vertical ribs the picture breaks into narrow, flipped and squeezed slices with faint color fringes, the outgoing image on the far side of the pane and the incoming one behind it, and where the pane has passed the incoming image is left clear"
+family = "wipe"
+semantics = ["glass", "refraction", "stripes", "wipe"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ReededGlass.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "pane_width"
+label = "pane Width"
+type = "float"
+min = 0.1
+max = 1
+default = 0.55
+
+[[param]]
+key = "ribs"
+label = "ribs"
+type = "float"
+min = 4
+max = 60
+default = 20
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "shine"
+label = "shine"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

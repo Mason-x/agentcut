@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.soak"
+name = "Soak"
+kind = "transition"
+category = "Dissolve"
+order = 566
+description = "A drop of water lands on the outgoing image as if it were a sheet of paper: a wet stain with a dark tide line spreads from it, the soaked paper turns see-through and cockles, sags into a bowl under its weight, then tears out in the middle and drops away, and the ragged hole follows the stain out to the edges onto the incoming image"
+family = "organic-dissolve"
+semantics = ["physical", "paper", "water", "tear", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Soak.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.45
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.55
+
+[[param]]
+key = "see_through"
+label = "see Through"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "sag"
+label = "sag"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.paint-dissolve"
+name = "Paint Dissolve"
+kind = "transition"
+category = "Dissolve"
+order = 467
+description = "The incoming image is painted over the outgoing one in layers of brush strokes, broad flat strokes of its colors first, then smaller and smaller ones, until the last fine strokes lay down its full detail"
+family = "organic-dissolve"
+semantics = ["paint", "brush", "artistic", "dissolve", "texture"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PaintDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "brush_size"
+label = "brush Size"
+type = "float"
+min = 0.12
+max = 0.5
+default = 0.3
+
+[[param]]
+key = "angle"
+label = "angle"
+type = "float"
+min = -90
+max = 90
+default = 25
+
+[[param]]
+key = "crossing"
+label = "crossing"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "impasto"
+label = "impasto"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

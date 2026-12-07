@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.denoise"
+name = "Denoise"
+kind = "transition"
+category = "Motion"
+order = 297
+description = "Colored grain rises over the outgoing image while its detail melts into soft blobs, like the first steps of an image generator; then the sampler runs backward and the incoming image is generated out of the noise, broad colored masses first and fine detail last"
+family = "motion-blur"
+semantics = ["noise", "grain", "diffusion", "generative", "blur"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Denoise.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "steps"
+label = "steps"
+type = "float"
+min = 4
+max = 60
+default = 28
+step = 1
+
+[[param]]
+key = "grain"
+label = "grain"
+type = "float"
+min = 40
+max = 400
+default = 150
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0.2
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

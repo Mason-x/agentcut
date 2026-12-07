@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.jet-streams"
+name = "Jet Streams"
+kind = "transition"
+category = "Motion"
+order = 414
+description = "Winds blow in opposite directions along rows of the outgoing picture, drawing it into the bands, curls and oval storm of a giant planet; the bands take the colors of the incoming picture strand by strand, and the same winds carry it into place"
+family = "motion-blur"
+semantics = ["liquid", "wind", "planet", "swirl", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/JetStreams.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bands"
+label = "bands"
+type = "float"
+min = 2
+max = 10
+default = 5
+
+[[param]]
+key = "wind"
+label = "wind"
+type = "float"
+min = 0.2
+max = 1.5
+default = 1
+
+[[param]]
+key = "storm"
+label = "storm"
+type = "float"
+min = 0
+max = 1.5
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

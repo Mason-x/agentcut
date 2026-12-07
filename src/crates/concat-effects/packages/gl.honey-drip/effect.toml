@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.honey-drip"
+name = "Honey Drip"
+kind = "transition"
+category = "Dissolve"
+order = 393
+description = "The outgoing image sags like honey hanging from the top of the frame: its bottom gathers into one heavy amber drop that pulls the middle into a thinning glossy thread, the thread snaps, the drop falls out of the frame and the rest springs back up, revealing the incoming image"
+family = "organic-dissolve"
+semantics = ["liquid", "drip", "gravity", "organic", "vertical", "glossy"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HoneyDrip.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "snap"
+label = "snap"
+type = "float"
+min = 0.4
+max = 0.8
+default = 0.55
+
+[[param]]
+key = "gloss"
+label = "gloss"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

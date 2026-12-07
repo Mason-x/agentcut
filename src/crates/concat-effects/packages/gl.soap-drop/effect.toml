@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.soap-drop"
+name = "Soap Drop"
+kind = "transition"
+category = "Slide"
+order = 567
+description = "A drop of soap touches the outgoing image, which floats on water like a skin: the skin rushes away from the drop and piles up into a glossy, wrinkled rim that is shoved out of the frame, leaving the incoming image under clear, rippling water"
+family = "slide"
+semantics = ["liquid", "surface_tension", "push", "radial", "physical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SoapDrop.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.42
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.56
+
+[[param]]
+key = "crumple"
+label = "crumple"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

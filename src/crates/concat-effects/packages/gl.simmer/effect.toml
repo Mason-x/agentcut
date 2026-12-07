@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.simmer"
+name = "Simmer"
+kind = "transition"
+category = "3D"
+order = 543
+description = "The outgoing picture comes to the boil like thick hot paint: glossy domes swell all over it and burst with a crater, a ring and a little jet, and each burst lets the incoming picture spill out and spread until the surface settles"
+family = "3d-motion"
+semantics = ["liquid", "boil", "bubbles", "glossy", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Simmer.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 3
+max = 9
+default = 3.6
+
+[[param]]
+key = "gloss"
+label = "gloss"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

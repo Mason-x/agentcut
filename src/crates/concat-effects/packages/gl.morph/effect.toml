@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.morph"
+name = "Morph"
+kind = "transition"
+category = "Dissolve"
+order = 452
+description = "A crossfade in which each image is displaced by the other's colors, like a morph"
+family = "organic-dissolve"
+semantics = ["morph", "distort", "blend"]
+
+[licence]
+spdx = "MIT"
+author = "paniq"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Morph.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 1
+default = 0.1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

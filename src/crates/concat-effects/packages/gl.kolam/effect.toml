@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.kolam"
+name = "Kolam"
+kind = "transition"
+category = "Geometric"
+order = 421
+description = "A diamond lattice of white flour dots is set on the outgoing picture, then flour lines are laid stroke by stroke between the dots, bending round every other dot into a loop; the lines carry the incoming picture and swell until the loops close over their dots"
+family = "geometric"
+semantics = ["pattern", "drawing", "lines", "dots", "craft"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Kolam.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "dots"
+label = "dots"
+type = "float"
+min = 3
+max = 14
+default = 7
+
+[[param]]
+key = "curl"
+label = "curl"
+type = "float"
+min = 0
+max = 0.3
+default = 0.2
+
+[[param]]
+key = "wobble"
+label = "wobble"
+type = "float"
+min = 0
+max = 0.15
+default = 0.06
+
+[[param]]
+key = "flour"
+label = "flour"
+type = "color"
+min = 0
+max = 4294967295
+default = 4159891199
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

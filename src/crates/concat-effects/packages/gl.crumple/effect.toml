@@ -1,0 +1,73 @@
+format = 2
+
+[effect]
+id = "gl.crumple"
+name = "Crumple"
+kind = "transition"
+category = "3D"
+order = 283
+description = "The outgoing image crumples into a creased paper ball, shaded along its folds, which is then tossed away to reveal the incoming image"
+family = "3d-motion"
+semantics = ["paper", "3d", "shrink", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Crumple.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "creases"
+label = "creases"
+type = "int"
+min = 1
+max = 32
+default = 16
+step = 1
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.05
+max = 0.4
+default = 0.2
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 0.4
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126337279
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "color"
+min = 0
+max = 4294967295
+default = 115
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

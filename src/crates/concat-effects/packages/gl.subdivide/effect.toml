@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.subdivide"
+name = "Subdivide"
+kind = "transition"
+category = "3D"
+order = 607
+description = "The outgoing image is cut in quick beats like a sheet under a guillotine, each piece cut again across its longer side at its own uneven point and pushed apart into floating cards, then the cards flip over one by one to the incoming image and the cuts close back in reverse order"
+family = "3d-motion"
+semantics = ["split", "cut", "recursive", "rhythm", "flip", "cards"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Subdivide.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "gap"
+label = "gap"
+type = "float"
+min = 0
+max = 0.1
+default = 0.05
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 3435972607
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.6

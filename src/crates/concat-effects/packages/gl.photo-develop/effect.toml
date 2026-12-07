@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.photo-develop"
+name = "Photo Develop"
+kind = "transition"
+category = "Dissolve"
+order = 478
+description = "The outgoing image washes out to a blank cream card, then the incoming image develops on it like an instant photo: shadows first, faint and tinted, then its contrast and colors come up and it settles"
+family = "organic-dissolve"
+semantics = ["fade", "color", "photo", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PhotoDevelop.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "card"
+label = "card"
+type = "color"
+min = 0
+max = 4294967295
+default = 3991460351
+
+[[param]]
+key = "wash"
+label = "wash"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.6

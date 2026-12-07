@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.faint"
+name = "Faint"
+kind = "transition"
+category = "Motion"
+order = 332
+description = "The viewer faints: the outgoing image splits into two swaying copies of itself and blurs while the edges of the view darken and close in, in two heartbeat throbs, down to a last pinpoint of light; the incoming image comes back blurred and doubled through a narrow tunnel, which widens again in throbs as the two copies drift together and lock"
+family = "motion-blur"
+semantics = ["eye", "vignette", "blur", "fade"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Faint.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "separation"
+label = "separation"
+type = "float"
+min = 0
+max = 0.15
+default = 0.07
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "color"
+label = "color"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

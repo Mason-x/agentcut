@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.empty-slot"
+name = "Empty Slot"
+kind = "transition"
+category = "Slide"
+order = 324
+description = "The picture becomes a sliding tile puzzle: one tile is lifted out, the empty slot wanders through the grid as each neighbouring tile slides into it and turns over to show its part of the incoming picture, then the missing tile drops back in"
+family = "slide"
+semantics = ["tiles", "puzzle", "grid", "slide", "flip", "game"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/EmptySlot.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "groove"
+label = "groove"
+type = "float"
+min = 0
+max = 0.03
+default = 0.012
+
+[[param]]
+key = "tray"
+label = "tray"
+type = "color"
+min = 0
+max = 4294967295
+default = 522133503
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.sketch-dissolve"
+name = "Sketch Dissolve"
+kind = "transition"
+category = "Dissolve"
+order = 547
+description = "The outgoing image fades back to blank paper while the incoming one is drawn on it in pencil, outlines first and then hatching in the shadows, before its shading and colors fill in until the picture is complete"
+family = "organic-dissolve"
+semantics = ["pencil", "drawing", "sketch", "edges", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SketchDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "line_width"
+label = "line Width"
+type = "float"
+min = 0.5
+max = 4
+default = 1.5
+
+[[param]]
+key = "edges"
+label = "edges"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "hatching"
+label = "hatching"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126204927
+
+[[param]]
+key = "ink"
+label = "ink"
+type = "color"
+min = 0
+max = 4294967295
+default = 690566143
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

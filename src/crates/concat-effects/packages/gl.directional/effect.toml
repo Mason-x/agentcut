@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.directional"
+name = "Directional"
+kind = "transition"
+category = "Slide"
+order = 300
+description = "The incoming image pushes the outgoing one out in a given direction"
+family = "slide"
+semantics = ["slide", "push", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "Gaëtan Renaudeau"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Directional.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

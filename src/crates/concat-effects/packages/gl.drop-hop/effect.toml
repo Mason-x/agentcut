@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.drop-hop"
+name = "Drop Hop"
+kind = "transition"
+category = "Dissolve"
+order = 319
+description = "The outgoing picture beads up into a glossy drop resting on a pool of the incoming picture; it drains into the pool with a ring of ripples but leaves a smaller drop that hops up and lands a little further on, again and again, until the last drop melts into the pool"
+family = "organic-dissolve"
+semantics = ["liquid", "drop", "ripple", "bounce", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DropHop.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "steps"
+label = "steps"
+type = "float"
+min = 2
+max = 5
+default = 4
+step = 1
+
+[[param]]
+key = "gloss"
+label = "gloss"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

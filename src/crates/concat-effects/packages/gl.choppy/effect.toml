@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.choppy"
+name = "Choppy"
+kind = "transition"
+category = "Distort"
+order = 249
+description = "The outgoing picture turns out to be a reflection on open water: wind picks up and breaks it into long wavering slivers, every slope that tips over mirrors the incoming picture instead, and the water calms down on it"
+family = "distortion"
+semantics = ["water", "waves", "reflection", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Choppy.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "waves"
+label = "waves"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.6
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

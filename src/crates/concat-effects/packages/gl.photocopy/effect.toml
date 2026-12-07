@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.photocopy"
+name = "Photocopy"
+kind = "transition"
+category = "Stylized"
+order = 479
+description = "The outgoing image is photocopied again and again on a beat, each copy flashing out more skewed, shrunk and crushed to grainy black-and-white toner with dust and dark lid borders; at the worst copy it has become the incoming image, whose copies then come back cleaner until it is the original"
+family = "stylized"
+semantics = ["photocopy", "copier", "toner", "print", "grain", "generation_loss"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Photocopy.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "copies"
+label = "copies"
+type = "float"
+min = 2
+max = 6
+default = 4
+step = 1
+
+[[param]]
+key = "loss"
+label = "loss"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "toner"
+label = "toner"
+type = "color"
+min = 0
+max = 4294967295
+default = 303174911
+
+[[param]]
+key = "lamp"
+label = "lamp"
+type = "color"
+min = 0
+max = 4294967295
+default = 3690981004
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

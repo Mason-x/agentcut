@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.coin-settle"
+name = "Coin Settle"
+kind = "transition"
+category = "3D"
+order = 263
+description = "The incoming image settles onto the outgoing one like a spun coin coming to rest: it starts standing on its edge, then leans over while its lifted side whirls around faster and faster with a sweeping shadow, rocking on its corners in a quickening rattle, until it drops flat and still over the frame"
+family = "3d-motion"
+semantics = ["3d", "spin", "wobble", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CoinSettle.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "whirls"
+label = "whirls"
+type = "float"
+min = 1
+max = 6
+default = 4.5
+
+[[param]]
+key = "twist"
+label = "twist"
+type = "float"
+min = 0
+max = 1.5
+default = 0.6
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

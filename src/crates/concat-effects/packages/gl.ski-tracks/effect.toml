@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.ski-tracks"
+name = "Ski Tracks"
+kind = "transition"
+category = "Dissolve"
+order = 548
+description = "A row of unseen skiers drops into the outgoing picture from the top and carves linked S-turns down it, throwing up puffs of powder at every turn; each carve cuts a groove with a bright snow lip and the incoming picture at its bottom, and the tracks widen as they age until the whole slope is tracked out"
+family = "organic-dissolve"
+semantics = ["snow", "sport", "organic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SkiTracks.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "spacing"
+label = "spacing"
+type = "float"
+min = 0.12
+max = 0.4
+default = 0.26
+
+[[param]]
+key = "powder"
+label = "powder"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "snow"
+label = "snow"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126670847
+
+[[param]]
+key = "shade"
+label = "shade"
+type = "color"
+min = 0
+max = 4294967295
+default = 2359546367
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

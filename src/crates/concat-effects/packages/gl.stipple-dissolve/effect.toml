@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.stipple-dissolve"
+name = "Stipple Dissolve"
+kind = "transition"
+category = "Dissolve"
+order = 600
+description = "Breaks the image down into fine pen-and-ink stipple dots on warm paper that scatter and regroup into the incoming image's stippling before full tone fills back in"
+family = "organic-dissolve"
+semantics = ["art", "stipple", "ink", "dissolve", "illustration", "print"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StippleDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "stipple_density"
+label = "stipple Density"
+type = "float"
+min = 50
+max = 220
+default = 110
+
+[[param]]
+key = "ink_color"
+label = "ink Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 437523199
+
+[[param]]
+key = "paper_color"
+label = "paper Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126006271
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.captcha"
+name = "Captcha"
+kind = "transition"
+category = "Geometric"
+order = 240
+description = "Gutters split the outgoing picture into an image-challenge grid; tile after tile is clicked in an overlapping cascade, shrinking inside its square under a check badge, then washing out and growing back as its part of the incoming picture, until the gutters close"
+family = "geometric"
+semantics = ["grid", "tiles", "puzzle", "game"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Captcha.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tiles"
+label = "tiles"
+type = "float"
+min = 2
+max = 6
+default = 3
+
+[[param]]
+key = "span"
+label = "span"
+type = "float"
+min = 0.15
+max = 0.6
+default = 0.35
+
+[[param]]
+key = "gutter"
+label = "gutter"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[[param]]
+key = "badge"
+label = "badge"
+type = "color"
+min = 0
+max = 4294967295
+default = 443803903
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

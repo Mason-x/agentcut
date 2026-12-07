@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.jacobs-ladder"
+name = "Jacobs Ladder"
+kind = "transition"
+category = "Light"
+order = 412
+description = "A writhing electric arc buzzes between the two sides of the frame and climbs the picture like on a Jacob's ladder, bowing upward as the hot air carries it and making the air shimmer above it; behind it the incoming picture shows through a fading violet afterglow, until the arc runs off the top"
+family = "light-fx"
+semantics = ["electricity", "arc", "discharge", "plasma", "light", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/JacobsLadder.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bow"
+label = "bow"
+type = "float"
+min = 0
+max = 0.5
+default = 0.22
+
+[[param]]
+key = "crackle"
+label = "crackle"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "glow_color"
+label = "glow Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 2658861055
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

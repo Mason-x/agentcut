@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.dither-dissolve"
+name = "Dither Dissolve"
+kind = "transition"
+category = "Glitch"
+order = 308
+description = "The incoming image appears through a regular 8x8 ordered dither pattern, like a retro computer screen"
+family = "glitch"
+semantics = ["dissolve", "pattern", "retro", "pixelate"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DitherDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "dot_size"
+label = "dot Size"
+type = "float"
+min = 0.002
+max = 0.05
+default = 0.02
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

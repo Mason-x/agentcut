@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.circle-packing"
+name = "Circle Packing"
+kind = "transition"
+category = "Creative"
+order = 254
+description = "Fine, slowly turning guide circles pack the outgoing picture into an Apollonian gasket; the biggest circles open first, each swelling from its own center into a bright-rimmed window on the incoming picture, then the next sizes follow, faster and faster down into the ever smaller gaps"
+family = "creative"
+semantics = ["circles", "fractal", "geometry", "math", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CirclePacking.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "line_color"
+label = "line Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967244
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

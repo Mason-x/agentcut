@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.linkup"
+name = "Linkup"
+kind = "transition"
+category = "Geometric"
+order = 440
+description = "The outgoing image breaks into a board of dots in four of its inks; neighbors of the same ink reach out and join into pills, bends and big soft-cornered shapes; dot by dot they let go, shrink and come back in the incoming image's inks, join again and swell into the incoming image"
+family = "geometric"
+semantics = ["dots", "grid", "links", "flat", "poster", "palette", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Linkup.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "pitch"
+label = "pitch"
+type = "float"
+min = 0.06
+max = 0.25
+default = 0.125
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

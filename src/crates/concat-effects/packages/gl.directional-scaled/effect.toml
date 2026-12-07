@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.directional-scaled"
+name = "Directional Scaled"
+kind = "transition"
+category = "Slide"
+order = 302
+description = "Like Directional, with both images scaled down while they slide"
+family = "slide"
+semantics = ["slide", "push", "zoom", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "Thibaut Foussard"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DirectionalScaled.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 0
+max = 1.4
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

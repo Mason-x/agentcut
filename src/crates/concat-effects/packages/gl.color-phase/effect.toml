@@ -1,0 +1,88 @@
+format = 2
+
+[effect]
+id = "gl.color-phase"
+name = "Color Phase"
+kind = "transition"
+category = "Dissolve"
+order = 268
+description = "A crossfade in which each color channel changes at a different time"
+family = "organic-dissolve"
+semantics = ["fade", "color"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ColorPhase.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "from_step_x"
+label = "from Step X"
+type = "float"
+min = 0
+max = 1
+default = 0
+
+[[param]]
+key = "from_step_y"
+label = "from Step Y"
+type = "float"
+min = 0
+max = 1
+default = 0.2
+
+[[param]]
+key = "from_step_z"
+label = "from Step Z"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "from_step_w"
+label = "from Step W"
+type = "float"
+min = 0
+max = 1
+default = 0
+
+[[param]]
+key = "to_step_x"
+label = "to Step X"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "to_step_y"
+label = "to Step Y"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "to_step_z"
+label = "to Step Z"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[[param]]
+key = "to_step_w"
+label = "to Step W"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

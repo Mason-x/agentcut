@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.heat-haze"
+name = "Heat Haze"
+kind = "transition"
+category = "Dissolve"
+order = 385
+description = "Shimmering heat waves rise through the frame, strongest at the bottom, making the outgoing image wobble like the air over hot asphalt; the incoming image shows through the haze and settles as it calms"
+family = "organic-dissolve"
+semantics = ["distort", "heat", "shimmer", "noise", "organic", "blend"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HeatHaze.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 0.1
+default = 0.04
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 1
+max = 12
+default = 6
+
+[[param]]
+key = "speed"
+label = "speed"
+type = "float"
+min = 0
+max = 6
+default = 2
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

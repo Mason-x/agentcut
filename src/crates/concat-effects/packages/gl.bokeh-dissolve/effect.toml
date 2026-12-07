@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.bokeh-dissolve"
+name = "Bokeh Dissolve"
+kind = "transition"
+category = "Light"
+order = 224
+description = "The image falls out of focus like a camera lens, its highlights swelling into large bright bokeh discs, and the incoming image sharpens back out of its own bokeh"
+family = "light-fx"
+semantics = ["blur", "bokeh", "lens", "dissolve", "light"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BokehDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "radius"
+label = "radius"
+type = "float"
+min = 0.01
+max = 0.15
+default = 0.05
+
+[[param]]
+key = "blades"
+label = "blades"
+type = "int"
+min = 0
+max = 9
+default = 0
+step = 1
+
+[[param]]
+key = "threshold"
+label = "threshold"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "strength"
+label = "intensity"
+type = "float"
+min = 0
+max = 3
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

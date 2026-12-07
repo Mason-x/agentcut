@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.petal-gust"
+name = "Petal Gust"
+kind = "transition"
+category = "Creative"
+order = 477
+description = "A gust of wind blows a storm of cherry blossom petals across the outgoing picture from the left: hundreds of pink petals tumble, flip and flutter past at three depths, the nearest ones big and soft, and the picture changes to the incoming one under the thick of the storm, and the last stragglers thin out as the gust dies down on the right"
+family = "creative"
+semantics = ["weather", "wind", "gust", "petals", "spring", "flowers", "particles"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PetalGust.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "flutter"
+label = "flutter"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "petal_color"
+label = "petal Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4290959103
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.48

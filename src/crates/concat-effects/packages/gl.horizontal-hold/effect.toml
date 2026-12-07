@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.horizontal-hold"
+name = "Horizontal Hold"
+kind = "transition"
+category = "Stylized"
+order = 397
+description = "The picture loses its horizontal hold like an old TV: it shears into diagonal bands that slide sideways and wrap around, separated by a slanted blanking bar that carries the incoming image in, then the shear straightens, wobbles and locks"
+family = "stylized"
+semantics = ["retro", "horizontal", "shear", "scanlines"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HorizontalHold.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "slips"
+label = "slips"
+type = "int"
+min = 2
+max = 6
+default = 3
+step = 1
+
+[[param]]
+key = "shear"
+label = "shear"
+type = "float"
+min = 0
+max = 4
+default = 1.25
+
+[[param]]
+key = "bar_width"
+label = "bar Width"
+type = "float"
+min = 0
+max = 0.5
+default = 0.14
+
+[[param]]
+key = "bar_color"
+label = "bar Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 84216063
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

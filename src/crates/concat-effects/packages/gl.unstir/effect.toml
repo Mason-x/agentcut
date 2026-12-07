@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.unstir"
+name = "Unstir"
+kind = "transition"
+category = "Motion"
+order = 647
+description = "The outgoing picture is a liquid that whirls stir one after another, stretching it into curls, ribbons and fine marbled filaments; the filaments take the colors of the incoming picture and the stirring undoes itself, curl by curl, until the incoming picture is whole"
+family = "motion-blur"
+semantics = ["liquid", "marbling", "swirl", "paint", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Unstir.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "stir"
+label = "stir"
+type = "float"
+min = 0
+max = 12
+default = 7
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.15
+max = 0.45
+default = 0.28
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

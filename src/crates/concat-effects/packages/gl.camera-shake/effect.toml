@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.camera-shake"
+name = "Camera Shake"
+kind = "transition"
+category = "Stylized"
+order = 239
+description = "The camera jolts violently in random directions, with motion blur and color fringes along each jolt; the cut happens at the peak of the shake, which then settles on the incoming image"
+family = "stylized"
+semantics = ["shake", "camera", "motion_blur", "chromatic", "impact"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CameraShake.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "jolts"
+label = "jolts"
+type = "float"
+min = 4
+max = 32
+default = 12
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "split"
+label = "split"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

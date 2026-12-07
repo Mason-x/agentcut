@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.resurface"
+name = "Resurface"
+kind = "transition"
+category = "Wipe"
+order = 518
+description = "Like an ice resurfacer doing laps of a rink, a band drives counter-clockwise along the border of the outgoing picture and spirals inward lap after lap behind a bright squeegee line, leaving the incoming picture under a glossy, slightly rippled film of fresh water that dries as the machine moves on"
+family = "wipe"
+semantics = ["spiral", "ice", "water", "gloss", "wipe"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Resurface.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "laps"
+label = "laps"
+type = "float"
+min = 2
+max = 8
+default = 4
+step = 1
+
+[[param]]
+key = "gloss"
+label = "gloss"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,96 @@
+format = 2
+
+[effect]
+id = "gl.minesweeper"
+name = "Minesweeper"
+kind = "transition"
+category = "Geometric"
+order = 450
+description = "The outgoing image becomes a board of raised tiles; clicks flood open lobed regions onto the incoming image, the tiles bordering hidden mines showing how many touch them, then the mines open one by one and their numbers fade away"
+family = "geometric"
+semantics = ["game", "grid", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Minesweeper.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 4
+max = 24
+default = 10
+
+[[param]]
+key = "mines"
+label = "mines"
+type = "float"
+min = 0
+max = 0.3
+default = 0.12
+
+[[param]]
+key = "highlight"
+label = "highlight"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967180
+
+[[param]]
+key = "shade"
+label = "shade"
+type = "color"
+min = 0
+max = 4294967295
+default = 1549888409
+
+[[param]]
+key = "plate"
+label = "plate"
+type = "color"
+min = 0
+max = 4294967295
+default = 3435973810
+
+[[param]]
+key = "one"
+label = "one"
+type = "color"
+min = 0
+max = 4294967295
+default = 439612159
+
+[[param]]
+key = "two"
+label = "two"
+type = "color"
+min = 0
+max = 4294967295
+default = 226499327
+
+[[param]]
+key = "three"
+label = "three"
+type = "color"
+min = 0
+max = 4294967295
+default = 3759412479
+
+[[param]]
+key = "flash"
+label = "flash"
+type = "color"
+min = 0
+max = 4294967295
+default = 4062583474
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.coalesce"
+name = "Coalesce"
+kind = "transition"
+category = "Dissolve"
+order = 261
+description = "The outgoing image's dark and light areas run together into two large flat masses of its own colors, edged by a band of their middle tone; the masses travel across the frame, merge and part, carrying their colors along, until they settle where the incoming image is dark and light and its shapes come out of them"
+family = "organic-dissolve"
+semantics = ["masses", "flat", "tone", "organic", "palette", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Coalesce.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tightness"
+label = "tightness"
+type = "float"
+min = 5
+max = 30
+default = 11
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

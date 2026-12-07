@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.stratify"
+name = "Stratify"
+kind = "transition"
+category = "Creative"
+order = 602
+description = "The outgoing image separates by its own brightness like oil and water: its light shapes float up out of the frame as one cut-out layer while its dark shapes sink down as another, both keeping their outlines and casting soft shadows, revealing the incoming image between them"
+family = "creative"
+semantics = ["content", "luma", "split", "layers", "vertical", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Stratify.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "softness"
+label = "softness"
+type = "float"
+min = 0
+max = 0.1
+default = 0.04
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

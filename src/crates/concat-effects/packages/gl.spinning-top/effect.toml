@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.spinning-top"
+name = "Spinning Top"
+kind = "transition"
+category = "3D"
+order = 577
+description = "The outgoing image curls round into a spinning top standing on its point, which whirls faster and faster with its picture streaking round it, wobbles, then skitters off out of the frame, uncovering the incoming image under its shadow"
+family = "3d-motion"
+semantics = ["3d", "spin", "curl", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SpinningTop.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "wobble"
+label = "wobble"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "turns"
+label = "turns"
+type = "float"
+min = 2
+max = 12
+default = 7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

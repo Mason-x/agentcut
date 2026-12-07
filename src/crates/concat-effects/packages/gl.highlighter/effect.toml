@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.highlighter"
+name = "Highlighter"
+kind = "transition"
+category = "Dissolve"
+order = 389
+description = "Fat marker lines are drawn one after another down the frame, each showing the incoming image in glowing fluorescent ink over a paled outgoing image, darker where lines overlap, until the ink dries into the plain incoming image"
+family = "organic-dissolve"
+semantics = ["marker", "highlighter", "stroke", "ink", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Highlighter.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lines"
+label = "lines"
+type = "float"
+min = 3
+max = 9
+default = 5
+step = 1
+
+[[param]]
+key = "transparency"
+label = "transparency"
+type = "float"
+min = 0
+max = 1
+default = 0.55
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

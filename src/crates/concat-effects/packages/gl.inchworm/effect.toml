@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.inchworm"
+name = "Inchworm"
+kind = "transition"
+category = "3D"
+order = 404
+description = "The outgoing image crawls out of the frame like an inchworm: its back edge creeps forward and the picture humps up into a tall shaded arch, then its front edge reaches ahead and the arch flattens, two strides, uncovering the incoming image behind"
+family = "3d-motion"
+semantics = ["crawl", "hump", "3d", "shadow", "directional", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Inchworm.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "arch"
+label = "arch"
+type = "float"
+min = 0.5
+max = 1.5
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

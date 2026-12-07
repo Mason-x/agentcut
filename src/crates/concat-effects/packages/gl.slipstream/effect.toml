@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.slipstream"
+name = "Slipstream"
+kind = "transition"
+category = "Wipe"
+order = 555
+description = "The outgoing image settles into flowing bands of its flat tones; a pale and a dark disc of the incoming image's colors glide past each other, the bands parting around them and taking the incoming colors in their wake, then the bands reshape into the incoming image"
+family = "wipe"
+semantics = ["circle", "flow", "stripes", "flat", "poster", "palette", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Slipstream.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lanes"
+label = "lanes"
+type = "float"
+min = 0.5
+max = 2
+default = 1
+
+[[param]]
+key = "radius"
+label = "radius"
+type = "float"
+min = 0.1
+max = 0.28
+default = 0.19
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

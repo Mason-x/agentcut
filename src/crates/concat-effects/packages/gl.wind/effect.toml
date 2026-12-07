@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.wind"
+name = "Wind"
+kind = "transition"
+category = "Wipe"
+order = 670
+description = "A ragged left-to-right wipe, as if the image was blown away by the wind"
+family = "wipe"
+semantics = ["wipe", "horizontal", "noise"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Wind.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0
+max = 1
+default = 0.2
+
+[[param]]
+key = "reversed"
+label = "reversed"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,25 @@
+format = 2
+
+[effect]
+id = "kdenlive.blue-tint"
+name = "Kdenlive Blue Tint"
+kind = "filter"
+category = "Cool"
+order = 120
+description = "Cool blue-tinted colour grade from Kdenlive's CC0 LUT collection."
+family = "color-tint"
+semantics = ["cool", "blue_tint", "cold", "color_grade"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "KDE Kdenlive contributors"
+source = "https://github.com/KDE/kdenlive/tree/master/data/luts"
+evidence = "REUSE.toml (data/luts/*.cube -> CC0-1.0)"
+checked = "2026-12-07"
+
+[lut]
+file = "look.cube"
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

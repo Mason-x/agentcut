@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.puzzle"
+name = "Puzzle"
+kind = "transition"
+category = "Motion"
+order = 501
+description = "The image is cut into jigsaw puzzle pieces that lift one after another and fall away, revealing the incoming image"
+family = "motion-blur"
+semantics = ["tiles", "shadow", "rotate", "fragments"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Puzzle.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "pieces"
+label = "pieces"
+type = "float"
+min = 2
+max = 12
+default = 5
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

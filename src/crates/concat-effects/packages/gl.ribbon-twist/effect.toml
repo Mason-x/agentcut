@@ -1,0 +1,65 @@
+format = 2
+
+[effect]
+id = "gl.ribbon-twist"
+name = "Ribbon Twist"
+kind = "transition"
+category = "3D"
+order = 520
+description = "The image twists like a ribbon around its horizontal center line, the twist travelling smoothly across its width, the outgoing image on its front and the incoming one on its back"
+family = "3d-motion"
+semantics = ["3d", "flip", "rotate"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RibbonTwist.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "spread"
+label = "spread"
+type = "float"
+min = 0.1
+max = 2
+default = 0.8
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 0.8
+default = 0.4
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "vertical"
+label = "vertical"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

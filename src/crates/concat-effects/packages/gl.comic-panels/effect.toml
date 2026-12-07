@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.comic-panels"
+name = "Comic Panels"
+kind = "transition"
+category = "Zoom"
+order = 272
+description = "The frame splits into slanted comic-book panels with gutters and ink borders; one after another in reading order, each panel lifts off the page with a zoom kick and a drop shadow and punches over to the incoming image, then the gutters close up over the full incoming image"
+family = "zoom"
+semantics = ["comic", "panels", "grid", "zoom"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ComicPanels.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "gutter"
+label = "gutter"
+type = "float"
+min = 0
+max = 0.1
+default = 0.03
+
+[[param]]
+key = "gutter_color"
+label = "gutter Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[[param]]
+key = "border_color"
+label = "border Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = 0
+max = 100
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

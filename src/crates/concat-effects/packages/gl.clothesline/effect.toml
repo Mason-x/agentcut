@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.clothesline"
+name = "Clothesline"
+kind = "transition"
+category = "Slide"
+order = 258
+description = "The camera pulls back to show the outgoing image as a print hung by two clothespins on a line in front of a wall, the line is pulled sideways and carries it away while the incoming print slides in, both prints swinging and tilting like hanging paper, then the camera moves back in on the incoming print until it fills the frame"
+family = "slide"
+semantics = ["3d", "perspective", "slide", "swing", "paper", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Clothesline.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction"
+label = "direction"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "sway"
+label = "sway"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.4
+max = 0.95
+default = 0.72
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 3688287487
+
+[[param]]
+key = "line_color"
+label = "line Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 1800880895
+
+[[param]]
+key = "pin_color"
+label = "pin Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3601692927
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

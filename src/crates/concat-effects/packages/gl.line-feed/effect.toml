@@ -1,0 +1,50 @@
+format = 2
+
+[effect]
+id = "gl.line-feed"
+name = "Line Feed"
+kind = "transition"
+category = "Stylized"
+order = 439
+description = "The incoming image is printed like text on a terminal: line after line, the whole frame jolts up one row, pushing the outgoing image up, and a block cursor types the new row in cell by cell from left to right over a dimmed preview of the line"
+family = "stylized"
+semantics = ["text", "terminal", "typing", "scroll", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LineFeed.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "int"
+min = 3
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "cells"
+label = "cells"
+type = "int"
+min = 8
+max = 60
+default = 24
+step = 1
+
+[[param]]
+key = "cursor"
+label = "cursor"
+type = "color"
+min = 0
+max = 4294967295
+default = 2667559167
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

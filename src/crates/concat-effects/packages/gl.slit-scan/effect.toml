@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.slit-scan"
+name = "Slit Scan"
+kind = "transition"
+category = "Wipe"
+order = 556
+description = "A bright vertical slit sweeps across the frame like classic slit-scan photography, freezing stretched time-ribbons of the outgoing image behind it while unrolling the incoming image"
+family = "wipe"
+semantics = ["slitscan", "optical", "streak", "photography", "wipe"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SlitScan.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "ribbon_width"
+label = "ribbon Width"
+type = "float"
+min = 0.08
+max = 0.45
+default = 0.24
+
+[[param]]
+key = "slit_glow"
+label = "slit Glow"
+type = "float"
+min = 0
+max = 1
+default = 0.75
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.48

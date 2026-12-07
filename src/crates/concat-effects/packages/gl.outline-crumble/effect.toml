@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.outline-crumble"
+name = "Outline Crumble"
+kind = "transition"
+category = "Creative"
+order = 462
+description = "Thin cracks run through the outgoing image along its own outlines, then the pieces they cut sag loose and fall away one after another from the top, tumbling and shrinking into the incoming image beneath"
+family = "creative"
+semantics = ["crumble", "pieces", "cracks", "falling"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/OutlineCrumble.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "cells"
+label = "cells"
+type = "float"
+min = 2
+max = 10
+default = 4
+
+[[param]]
+key = "follow"
+label = "follow"
+type = "float"
+min = 0
+max = 12
+default = 4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

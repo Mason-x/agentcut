@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.ice-ferns"
+name = "Ice Ferns"
+kind = "transition"
+category = "Creative"
+order = 402
+description = "Ferns of ice shoot out one after another across the outgoing picture and grow needle by needle until they meet; each needle is a clear facet that shows the incoming picture a little out of place, then the ice clears and every facet slides into line"
+family = "creative"
+semantics = ["ice", "crystal", "frost", "grow", "refraction"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/IceFerns.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bend"
+label = "bend"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "shine"
+label = "shine"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.6
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,25 @@
+format = 2
+
+[effect]
+id = "daedal.mono-contrast"
+name = "DAEDAL Mono Contrast"
+kind = "filter"
+category = "Mono"
+order = 107
+description = "Deep high-contrast monochrome film look for dramatic cuts (Rec.709, CC0)."
+family = "monochrome"
+semantics = ["monochrome", "black_and_white", "high_contrast", "noir", "color_grade"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "DAEDAL"
+source = "https://github.com/luciansofronie/daedal-downloads/releases/tag/packs-v1"
+evidence = "LICENSE.txt in DAEDAL_Film_and_Mono_Pack.zip (CC0 1.0 Universal)"
+checked = "2026-12-07"
+
+[lut]
+file = "look.cube"
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

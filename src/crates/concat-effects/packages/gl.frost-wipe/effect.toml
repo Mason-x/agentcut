@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.frost-wipe"
+name = "Frost Wipe"
+kind = "transition"
+category = "Wipe"
+order = 354
+description = "Ice crystals grow in from the edges of the frame with feathery, branching fronts, frosting the outgoing image white and blurry until it is covered, then thaw back out to the edges on the incoming image"
+family = "wipe"
+semantics = ["frost", "ice", "crystal", "blur", "cover"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FrostWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "spread"
+label = "spread"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 2
+max = 12
+default = 5
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "color"
+label = "color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3689807871
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

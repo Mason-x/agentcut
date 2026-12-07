@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.poster-paste"
+name = "Poster Paste"
+kind = "transition"
+category = "Wipe"
+order = 492
+description = "The incoming image is pasted over the outgoing one as a poster, sheet after sheet: each wet sheet drops onto the wall hanging loose from its top edge with a soft shadow, then a brush smooths it on from top to bottom, leaving wrinkles and air bubbles that flatten out and seams that fade as the paste dries"
+family = "wipe"
+semantics = ["paper", "poster", "panels", "wipe", "shadow", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PosterPaste.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "sheets"
+label = "sheets"
+type = "float"
+min = 2
+max = 8
+default = 4
+
+[[param]]
+key = "wrinkles"
+label = "wrinkles"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

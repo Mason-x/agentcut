@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.undulate"
+name = "Undulate"
+kind = "transition"
+category = "Distort"
+order = 644
+description = "Waves run along the contours of the outgoing image as if every tone were swaying on its own beat; the contours bend to the shapes of the incoming image, which takes over crest by crest as the waves calm down"
+family = "distortion"
+semantics = ["wave", "distortion", "liquid", "tones"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Undulate.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "swing"
+label = "swing"
+type = "float"
+min = 0
+max = 0.3
+default = 0.1
+
+[[param]]
+key = "waves"
+label = "waves"
+type = "float"
+min = 5
+max = 40
+default = 18
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

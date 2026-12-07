@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.sequin-stroke"
+name = "Sequin Stroke"
+kind = "transition"
+category = "3D"
+order = 535
+description = "The picture becomes a field of overlapping reversible sequins; an unseen hand strokes across it in three sweeps from top to bottom, and the sequins under its round tip turn over in the direction of the stroke with a glint, showing the incoming picture on their backs, while those just outside each sweep lift and fall back"
+family = "3d-motion"
+semantics = ["sequins", "flip", "stroke", "sparkle", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SequinStroke.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 8
+max = 40
+default = 16
+
+[[param]]
+key = "sparkle"
+label = "sparkle"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

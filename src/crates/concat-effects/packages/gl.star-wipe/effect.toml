@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.star-wipe"
+name = "Star Wipe"
+kind = "transition"
+category = "Wipe"
+order = 594
+description = "A growing star reveals the incoming image"
+family = "wipe"
+semantics = ["wipe", "shape", "star"]
+
+[licence]
+spdx = "MIT"
+author = "Ben Lucas"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StarWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "border_thickness"
+label = "border thickness"
+type = "float"
+min = 0
+max = 1
+default = 0.01
+
+[[param]]
+key = "star_rotation"
+label = "star rotation"
+type = "float"
+min = 0
+max = 1.5
+default = 0.75
+
+[[param]]
+key = "border_color"
+label = "border color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[[param]]
+key = "star_center_x"
+label = "star center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "star_center_y"
+label = "star center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

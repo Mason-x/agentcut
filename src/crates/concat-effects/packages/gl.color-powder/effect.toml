@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.color-powder"
+name = "Color Powder"
+kind = "transition"
+category = "Dissolve"
+order = 269
+description = "Handfuls of bright colored powder are thrown across the outgoing image one after another; each grainy cloud puffs out and dyes the image, and as it thins and drifts off it leaves the incoming image underneath"
+family = "organic-dissolve"
+semantics = ["powder", "color", "festival", "cloud", "dust", "celebration"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ColorPowder.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "cloud_size"
+label = "cloud Size"
+type = "float"
+min = 0.5
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

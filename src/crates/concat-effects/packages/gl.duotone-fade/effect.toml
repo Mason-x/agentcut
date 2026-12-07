@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.duotone-fade"
+name = "Duotone Fade"
+kind = "transition"
+category = "Stylized"
+order = 321
+description = "The outgoing image is printed in two inks, shadows first, as a bold high-contrast duotone; the incoming image is printed over it in the same two inks, its dark tones landing before its highlights, then its own colors come back, highlights first"
+family = "stylized"
+semantics = ["color", "duotone", "print", "poster", "gradient_map", "luminance"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DuotoneFade.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "shadow_ink"
+label = "shadow Ink"
+type = "color"
+min = 0
+max = 4294967295
+default = 471299583
+
+[[param]]
+key = "highlight_ink"
+label = "highlight Ink"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285767423
+
+[[param]]
+key = "contrast"
+label = "contrast"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "grain"
+label = "grain"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

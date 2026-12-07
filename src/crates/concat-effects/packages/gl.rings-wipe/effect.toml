@@ -1,0 +1,90 @@
+format = 2
+
+[effect]
+id = "gl.rings-wipe"
+name = "Rings Wipe"
+kind = "transition"
+category = "Wipe"
+order = 522
+description = "Concentric rings ripple out from the center and, one after another, each sweeps around like a clock hand in the opposite direction of its neighbors to reveal the incoming image, or fills across its width, with optional colored borders between the rings"
+family = "wipe"
+semantics = ["wipe", "circle", "radial", "rings", "clock"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RingsWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "count"
+label = "count"
+type = "int"
+min = 1
+max = 20
+default = 6
+step = 1
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "radial"
+label = "radial"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "border_width"
+label = "border Width"
+type = "float"
+min = 0
+max = 0.05
+default = 0.008
+
+[[param]]
+key = "border_color"
+label = "border Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.1
+default = 0.004
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

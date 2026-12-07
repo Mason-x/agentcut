@@ -1,0 +1,58 @@
+format = 2
+
+[effect]
+id = "gl.iris-fold"
+name = "Iris Fold"
+kind = "transition"
+category = "Wipe"
+order = 410
+description = "Folded paper strips of the incoming image slide in one after another around a shrinking polygonal hole, each turned a little from the last so their creased edges spiral inward, until the hole closes on the center"
+family = "wipe"
+semantics = ["paper", "iris", "wipe", "shape", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/IrisFold.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "sides"
+label = "sides"
+type = "int"
+min = 3
+max = 6
+default = 5
+step = 1
+
+[[param]]
+key = "rounds"
+label = "rounds"
+type = "int"
+min = 2
+max = 5
+default = 3
+step = 1
+
+[[param]]
+key = "twist"
+label = "twist"
+type = "float"
+min = -0.3
+max = 0.3
+default = 0.16
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

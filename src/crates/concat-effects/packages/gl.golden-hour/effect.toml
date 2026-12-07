@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.golden-hour"
+name = "Golden Hour"
+kind = "transition"
+category = "Light"
+order = 373
+description = "The sun sinks over the outgoing picture: its light turns golden, then red, and the bright parts cast long shadows that stretch sideways across it; at dusk the picture changes and the sun rises from the other side on the incoming one, its shadows pointing the other way and shortening back to noon"
+family = "light-fx"
+semantics = ["light", "sun", "shadow", "sunset", "warm", "day"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GoldenHour.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reach"
+label = "reach"
+type = "float"
+min = 0
+max = 0.5
+default = 0.3
+
+[[param]]
+key = "dusk"
+label = "dusk"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "gold_color"
+label = "gold Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4290935551
+
+[[param]]
+key = "sunset_color"
+label = "sunset Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285216511
+
+[[param]]
+key = "sky_color"
+label = "sky Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 2358896383
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

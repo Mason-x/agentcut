@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.layout-grid"
+name = "Layout Grid"
+kind = "transition"
+category = "Slide"
+order = 425
+description = "The frame splits into an asymmetric magazine grid as paper gutters open between the panels; panel after panel in reading order, the incoming image pushes the outgoing one out of its panel from a different side, a colored accent band between them, then the gutters close over the full incoming image"
+family = "slide"
+semantics = ["grid", "panels", "magazine", "push", "slide", "layout"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LayoutGrid.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "gutter"
+label = "gutter"
+type = "float"
+min = 0
+max = 0.08
+default = 0.04
+
+[[param]]
+key = "overlap"
+label = "overlap"
+type = "float"
+min = 0
+max = 0.9
+default = 0.55
+
+[[param]]
+key = "band"
+label = "band"
+type = "float"
+min = 0
+max = 0.6
+default = 0.22
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126337279
+
+[[param]]
+key = "accent"
+label = "accent"
+type = "color"
+min = 0
+max = 4294967295
+default = 3980735487
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

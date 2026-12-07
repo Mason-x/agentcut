@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.sky-lanterns"
+name = "Sky Lanterns"
+kind = "transition"
+category = "Light"
+order = 549
+description = "The outgoing picture rounds into a paper lantern lit warmly from inside and drifts off into the dusk over the incoming picture, while little lanterns made of the same picture rise on both sides; as the last ones float away, day breaks on the incoming picture"
+family = "light-fx"
+semantics = ["lantern", "night", "light", "rise", "poetic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SkyLanterns.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "dusk"
+label = "dusk"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "flame"
+label = "flame"
+type = "color"
+min = 0
+max = 4294967295
+default = 4289218559
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

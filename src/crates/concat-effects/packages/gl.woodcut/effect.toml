@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.woodcut"
+name = "Woodcut"
+kind = "transition"
+category = "Stylized"
+order = 673
+description = "Carves the outgoing image into bold black-and-cream linocut gouge strokes following image contours, morphs into the incoming woodcut, and floods back with full color"
+family = "stylized"
+semantics = ["art", "woodcut", "linocut", "print", "engraving", "monochrome"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Woodcut.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "carve_density"
+label = "carve Density"
+type = "float"
+min = 20
+max = 120
+default = 54
+
+[[param]]
+key = "ink_color"
+label = "ink Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 336530943
+
+[[param]]
+key = "paper_color"
+label = "paper Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4075344383
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

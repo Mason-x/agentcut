@@ -1,0 +1,33 @@
+format = 2
+
+[effect]
+id = "gl.flower-wipe"
+name = "Flower Wipe"
+kind = "transition"
+category = "Wipe"
+order = 347
+description = "A flower shape with several petals grows to reveal the incoming image"
+family = "wipe"
+semantics = ["shape", "wipe", "polar"]
+
+[licence]
+spdx = "MIT"
+author = "Fernando Kuteken"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FlowerWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "segments"
+label = "segments"
+type = "int"
+min = 1
+max = 10
+default = 5
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

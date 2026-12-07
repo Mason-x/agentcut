@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.tiger-eye"
+name = "Tiger Eye"
+kind = "transition"
+category = "Dissolve"
+order = 618
+description = "The outgoing image turns into the silky, wavy fibers of a polished stone; as the stone tilts, a band of light travels along the bends of the fibers, which show the incoming image once it has passed, and smooth into it"
+family = "organic-dissolve"
+semantics = ["stone", "fibers", "shine", "waves", "texture", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TigerEye.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "fibers"
+label = "fibers"
+type = "float"
+min = 30
+max = 120
+default = 62
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

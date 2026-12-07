@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.box-close"
+name = "Box Close"
+kind = "transition"
+category = "Geometric"
+order = 230
+description = "Pen lines are drawn one after another between the dots of a grid over the picture; each time a square gets its fourth side it pops open on its part of the incoming picture, often two at once when one line closes both, until the grid is complete and the lines fade"
+family = "geometric"
+semantics = ["grid", "pen", "game", "boxes", "drawing", "squares"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BoxClose.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "boxes"
+label = "boxes"
+type = "float"
+min = 3
+max = 12
+default = 5
+
+[[param]]
+key = "thickness"
+label = "thickness"
+type = "float"
+min = 0.003
+max = 0.03
+default = 0.012
+
+[[param]]
+key = "pen"
+label = "pen"
+type = "color"
+min = 0
+max = 4294967295
+default = 336861951
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

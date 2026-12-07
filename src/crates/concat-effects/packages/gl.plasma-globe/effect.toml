@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.plasma-globe"
+name = "Plasma Globe"
+kind = "transition"
+category = "Light"
+order = 486
+description = "The outgoing picture becomes the glass of a plasma globe: the room dims, an electrode lights up in the middle and pink filaments of plasma shoot out from it to the edges of the frame one after another, writhing and drifting; each filament carries the incoming picture, which spreads out along it in a fuzzy violet fringe until the bands merge and the globe switches off on the incoming picture"
+family = "light-fx"
+semantics = ["electricity", "plasma", "discharge", "glow", "light", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PlasmaGlobe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "filaments"
+label = "filaments"
+type = "float"
+min = 3
+max = 12
+default = 7
+
+[[param]]
+key = "writhe"
+label = "writhe"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "plasma_color"
+label = "plasma Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285261567
+
+[[param]]
+key = "glow_color"
+label = "glow Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 1935278079
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

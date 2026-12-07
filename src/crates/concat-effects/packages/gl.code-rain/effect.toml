@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.code-rain"
+name = "Code Rain"
+kind = "transition"
+category = "Glitch"
+order = 262
+description = "The outgoing image darkens into a grid of flickering code characters tinted by its colors, then glowing streams of characters fall down the columns at their own speeds, each with a bright head and a fading tail, leaving the incoming image behind"
+family = "glitch"
+semantics = ["text", "digital", "rain", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CodeRain.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "cell_size"
+label = "cell Size"
+type = "float"
+min = 0.02
+max = 0.1
+default = 0.045
+
+[[param]]
+key = "trail"
+label = "trail"
+type = "float"
+min = 0.05
+max = 1
+default = 0.5
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "color"
+min = 0
+max = 4294967295
+default = 872376063
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

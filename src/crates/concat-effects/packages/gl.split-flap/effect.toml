@@ -1,0 +1,99 @@
+format = 2
+
+[effect]
+id = "gl.split-flap"
+name = "Split Flap"
+kind = "transition"
+category = "3D"
+order = 583
+description = "The frame becomes a split-flap board: in each cell the top half of the outgoing image flips down on a hinge across the middle, cell after cell, its back bringing the bottom half of the incoming image"
+family = "3d-motion"
+semantics = ["3d", "flip", "grid"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SplitFlap.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size_x"
+label = "size X"
+type = "int"
+min = 1
+max = 16
+default = 8
+step = 1
+
+[[param]]
+key = "size_y"
+label = "size Y"
+type = "int"
+min = 1
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.9
+default = 0.6
+
+[[param]]
+key = "randomness"
+label = "randomness"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "flaps"
+label = "flaps"
+type = "int"
+min = 1
+max = 4
+default = 1
+step = 1
+
+[[param]]
+key = "gap"
+label = "gap"
+type = "float"
+min = 0
+max = 0.05
+default = 0.004
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

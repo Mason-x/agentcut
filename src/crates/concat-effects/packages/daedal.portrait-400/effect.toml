@@ -1,0 +1,25 @@
+format = 2
+
+[effect]
+id = "daedal.portrait-400"
+name = "DAEDAL Portrait 400"
+kind = "filter"
+category = "Film"
+order = 102
+description = "Soft portrait film look with gentle roll-off and natural skin tones (Rec.709, CC0)."
+family = "film-stock"
+semantics = ["film", "portrait", "warm_skin", "soft", "color_grade"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "DAEDAL"
+source = "https://github.com/luciansofronie/daedal-downloads/releases/tag/packs-v1"
+evidence = "LICENSE.txt in DAEDAL_Film_and_Mono_Pack.zip (CC0 1.0 Universal)"
+checked = "2026-12-07"
+
+[lut]
+file = "look.cube"
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

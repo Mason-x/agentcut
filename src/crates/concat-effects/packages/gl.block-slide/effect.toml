@@ -1,0 +1,82 @@
+format = 2
+
+[effect]
+id = "gl.block-slide"
+name = "Block Slide"
+kind = "transition"
+category = "Slide"
+order = 220
+description = "The frame is cut into a grid of blocks that slide out one after another in a staggered cascade, some of them shrinking as they go, while the blocks of the incoming image slide in behind them to take their place"
+family = "slide"
+semantics = ["slide", "blocks", "grid", "directional", "zoom"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BlockSlide.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "grid_x"
+label = "grid X"
+type = "int"
+min = 1
+max = 10
+default = 5
+step = 1
+
+[[param]]
+key = "grid_y"
+label = "grid Y"
+type = "int"
+min = 1
+max = 10
+default = 4
+step = 1
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.95
+default = 0.6
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0
+max = 0.9
+default = 0.35
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

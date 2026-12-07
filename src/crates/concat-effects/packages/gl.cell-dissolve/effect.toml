@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.cell-dissolve"
+name = "Cell Dissolve"
+kind = "transition"
+category = "Dissolve"
+order = 244
+description = "Irregular cells, like cracked mud or soap foam, switch to the incoming image one by one, with an optional bright border glowing along the cracks between them"
+family = "organic-dissolve"
+semantics = ["dissolve", "cells", "voronoi", "random"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CellDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "cells"
+label = "cells"
+type = "float"
+min = 1
+max = 40
+default = 8
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 1
+default = 0.1
+
+[[param]]
+key = "border"
+label = "border"
+type = "float"
+min = 0
+max = 0.05
+default = 0.006
+
+[[param]]
+key = "border_color"
+label = "border Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294102271
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

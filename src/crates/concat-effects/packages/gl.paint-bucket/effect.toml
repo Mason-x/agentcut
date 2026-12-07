@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.paint-bucket"
+name = "Paint Bucket"
+kind = "transition"
+category = "Dissolve"
+order = 466
+description = "The incoming image is poured in like a paint-bucket fill from two points: the areas of its picture that match the paint's colour flood in almost at once and stop at their outlines, then the bucket's tolerance widens and the other shapes fill in one after another, a light sheen running along the advancing fill"
+family = "organic-dissolve"
+semantics = ["fill", "flood", "regions", "paint", "structure"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PaintBucket.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "seed_a_x"
+label = "seed A X"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "seed_a_y"
+label = "seed A Y"
+type = "float"
+min = 0
+max = 1.4
+default = 0.7
+
+[[param]]
+key = "seed_b_x"
+label = "seed B X"
+type = "float"
+min = 0
+max = 1.5
+default = 0.75
+
+[[param]]
+key = "seed_b_y"
+label = "seed B Y"
+type = "float"
+min = 0
+max = 1
+default = 0.25
+
+[[param]]
+key = "hold"
+label = "hold"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

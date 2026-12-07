@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.curtains"
+name = "Curtains"
+kind = "transition"
+category = "3D"
+order = 289
+description = "The outgoing image parts in the middle like stage curtains, gathering into shaded folds as it is pulled to the sides"
+family = "3d-motion"
+semantics = ["split", "horizontal", "fold", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Curtains.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "folds"
+label = "folds"
+type = "float"
+min = 1
+max = 16
+default = 7
+step = 1
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "bunch"
+label = "bunch"
+type = "float"
+min = 0
+max = 0.4
+default = 0.12
+
+[[param]]
+key = "sway"
+label = "sway"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

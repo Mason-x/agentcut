@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.gooey-wipe"
+name = "Gooey Wipe"
+kind = "transition"
+category = "Wipe"
+order = 375
+description = "Soft, glossy blobs of liquid pop up over the outgoing image, swell and melt into each other, revealing the incoming image until they cover the whole frame"
+family = "wipe"
+semantics = ["blob", "liquid", "organic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GooeyWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "blobs"
+label = "blobs"
+type = "float"
+min = 2
+max = 12
+default = 5
+step = 1
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "highlight"
+label = "highlight"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967218
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "color"
+min = 0
+max = 4294967295
+default = 76
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

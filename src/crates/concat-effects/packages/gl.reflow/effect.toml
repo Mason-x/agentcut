@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.reflow"
+name = "Reflow"
+kind = "transition"
+category = "Wipe"
+order = 516
+description = "The outgoing image behaves like a paragraph in a text box that narrows from the right: thin gaps open between its lines and each row wraps its end onto the next line, while beside it the incoming image grows from fragments of its own top rows and unwraps back into one image as its box widens to the full frame"
+family = "wipe"
+semantics = ["text", "lines", "stripes", "paper", "wipe", "graphic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Reflow.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lines"
+label = "lines"
+type = "int"
+min = 3
+max = 16
+default = 7
+step = 1
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4126338047
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

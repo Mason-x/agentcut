@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.blueprint"
+name = "Blueprint"
+kind = "transition"
+category = "Dissolve"
+order = 223
+description = "The outgoing picture turns into a blueprint, white outlines on deep blue drafting paper with a faint grid; its lines are erased patch by patch while the incoming picture's outlines are drafted in, then the incoming picture develops in full color out of its own plan"
+family = "organic-dissolve"
+semantics = ["drawing", "edges", "blueprint", "sketch", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Blueprint.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "line_width"
+label = "line Width"
+type = "float"
+min = 0.5
+max = 3
+default = 1.2
+
+[[param]]
+key = "grid"
+label = "grid"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 474451967
+
+[[param]]
+key = "ink"
+label = "ink"
+type = "color"
+min = 0
+max = 4294967295
+default = 3958767615
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

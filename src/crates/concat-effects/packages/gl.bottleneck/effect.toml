@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.bottleneck"
+name = "Bottleneck"
+kind = "transition"
+category = "Distort"
+order = 226
+description = "A narrow neck travels down the frame like a ring slipped along a sheet: the outgoing image is pinched into an hourglass and squeezed through it, shaded like a tube where it narrows, and the incoming image swells back to full width above the neck"
+family = "distortion"
+semantics = ["distort", "squeeze", "vertical", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Bottleneck.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0.3
+max = 0.97
+default = 0.88
+
+[[param]]
+key = "neck"
+label = "neck"
+type = "float"
+min = 0.05
+max = 0.5
+default = 0.2
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 387390719
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

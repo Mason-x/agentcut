@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.flutter"
+name = "Flutter"
+kind = "transition"
+category = "3D"
+order = 348
+description = "The outgoing image is let go and falls like a sheet of paper: it tips back and sinks while gliding from side to side, its leading edge dipping and rising at the end of each swing, until it drops out of the bottom of the frame, casting a shadow on the incoming image"
+family = "3d-motion"
+semantics = ["fall", "paper", "sway", "3d", "gravity", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Flutter.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "swings"
+label = "swings"
+type = "float"
+min = 0.5
+max = 3
+default = 1.5
+
+[[param]]
+key = "sway"
+label = "sway"
+type = "float"
+min = 0
+max = 0.5
+default = 0.3
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

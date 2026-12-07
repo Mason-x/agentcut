@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.hue-depth"
+name = "Hue Depth"
+kind = "transition"
+category = "Stylized"
+order = 400
+description = "The outgoing picture's colors are read as depth, reds and oranges nearest, greens farther and blues farthest, and the camera flies forward into it: each color swells and leaves in its turn, warm parts first, holes opening from the middle of the view, and the blues go last onto the incoming picture, which draws closer behind them"
+family = "stylized"
+semantics = ["color", "hue", "depth", "parallax", "fly_through", "image_driven"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HueDepth.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "span"
+label = "span"
+type = "float"
+min = 0.5
+max = 3
+default = 1.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

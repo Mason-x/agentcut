@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.bead-up"
+name = "Bead Up"
+kind = "transition"
+category = "Dissolve"
+order = 213
+description = "The outgoing image is a thin film of liquid on glass that pulls itself apart like water on a waxed surface: dry holes open and grow with glossy rolled rims, meet in a web of ridges, the ridges break into round beads that magnify the picture, and the beads dry up over the incoming image"
+family = "organic-dissolve"
+semantics = ["liquid", "water", "surface_tension", "refraction", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BeadUp.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "holes"
+label = "holes"
+type = "float"
+min = 2
+max = 6
+default = 2.5
+
+[[param]]
+key = "rim"
+label = "rim"
+type = "float"
+min = 0.01
+max = 0.06
+default = 0.026
+
+[[param]]
+key = "gloss"
+label = "gloss"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

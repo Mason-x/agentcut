@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.golden-spiral"
+name = "Golden Spiral"
+kind = "transition"
+category = "Wipe"
+order = 374
+description = "Thin guide lines divide the outgoing image like a golden rectangle into ever smaller squares; a hand sweeps a quarter turn through the biggest one, then the next and the next, faster and faster into the eye of the spiral, revealing the incoming image and tracing the golden spiral behind it"
+family = "wipe"
+semantics = ["wipe", "spiral", "golden_ratio", "geometry", "radial"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GoldenSpiral.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lines"
+label = "lines"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "line_color"
+label = "line Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294105599
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

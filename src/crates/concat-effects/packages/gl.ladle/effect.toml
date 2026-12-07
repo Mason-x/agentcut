@@ -1,0 +1,33 @@
+format = 2
+
+[effect]
+id = "gl.ladle"
+name = "Ladle"
+kind = "transition"
+category = "Dissolve"
+order = 422
+description = "Ladleful after ladleful of the incoming picture is poured into the outgoing one; each pour spreads as a round pool that shoves everything around it aside, squeezing the outgoing picture and the earlier pools into thin veins, until a last big pour pushes the rest out of the frame"
+family = "organic-dissolve"
+semantics = ["liquid", "marbling", "organic", "circles", "distort", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Ladle.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "pours"
+label = "pours"
+type = "float"
+min = 1
+max = 9
+default = 7
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

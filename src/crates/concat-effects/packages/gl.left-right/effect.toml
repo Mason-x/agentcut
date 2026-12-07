@@ -1,0 +1,24 @@
+format = 2
+
+[effect]
+id = "gl.left-right"
+name = "Left Right"
+kind = "transition"
+category = "Slide"
+order = 428
+description = "The outgoing image shrinks away to the left while the incoming one slides in from the right"
+family = "slide"
+semantics = ["slide", "zoom", "horizontal"]
+
+[licence]
+spdx = "MIT"
+author = "zhmy"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LeftRight.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

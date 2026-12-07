@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.whirlwind"
+name = "Whirlwind"
+kind = "transition"
+category = "Motion"
+order = 668
+description = "A whirlwind crosses the frame from left to right: it winds the outgoing image into a spiral around its eye and draws it inward as it passes, and leaves the incoming image in its wake, which unwinds and straightens out behind it"
+family = "motion-blur"
+semantics = ["swirl", "wind", "vortex", "directional", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Whirlwind.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "turns"
+label = "turns"
+type = "float"
+min = 0.5
+max = 3
+default = 1.6
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.15
+max = 0.6
+default = 0.32
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

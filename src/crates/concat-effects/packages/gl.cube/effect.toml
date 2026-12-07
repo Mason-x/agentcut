@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.cube"
+name = "Cube"
+kind = "transition"
+category = "3D"
+order = 285
+description = "The two images are faces of a box that turns a quarter turn in perspective, the outgoing face darkening as it turns away, above a reflective floor"
+family = "3d-motion"
+semantics = ["3d", "cube", "rotate", "reflection"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Cube.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "persp"
+label = "persp"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "unzoom"
+label = "unzoom"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "reflection"
+label = "reflection"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "floating"
+label = "floating"
+type = "float"
+min = 0
+max = 20
+default = 3
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

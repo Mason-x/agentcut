@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.color-fields"
+name = "Color Fields"
+kind = "transition"
+category = "Dissolve"
+order = 266
+description = "Every part of the outgoing image is drawn toward one of fourteen drifting points, so the image stretches into large soft-cornered fields of flat color edged with the squeezed rest of the picture; field by field the colors turn to the incoming image's, then the fields let go and it spreads back"
+family = "organic-dissolve"
+semantics = ["fields", "flat", "warp", "organic", "cells", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ColorFields.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "crispness"
+label = "crispness"
+type = "float"
+min = 20
+max = 120
+default = 70
+
+[[param]]
+key = "travel"
+label = "travel"
+type = "float"
+min = 0
+max = 0.4
+default = 0.2
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

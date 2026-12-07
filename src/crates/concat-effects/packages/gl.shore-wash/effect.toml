@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.shore-wash"
+name = "Shore Wash"
+kind = "transition"
+category = "Distort"
+order = 540
+description = "A thin sheet of water runs up over the outgoing image like the last of a wave on a beach, its lobed front edged with bubbly foam; it slows, stops just past the far edge and drains back, leaving the incoming image wet and glossy as it dries"
+family = "distortion"
+semantics = ["water", "foam", "beach", "liquid", "directional", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ShoreWash.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "foam"
+label = "foam"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "refraction"
+label = "refraction"
+type = "float"
+min = 0
+max = 0.05
+default = 0.02
+
+[[param]]
+key = "water"
+label = "water"
+type = "color"
+min = 0
+max = 4294967295
+default = 446275174
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.15

@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.lava-lamp"
+name = "Lava Lamp"
+kind = "transition"
+category = "Dissolve"
+order = 424
+description = "Buoyant glossy metaball wax blobs rise and sink lazily across the frame, merging with smooth surface tension and refracting the incoming image inside until they coalesce over the whole frame"
+family = "organic-dissolve"
+semantics = ["liquid", "metaball", "glossy", "organic", "refraction"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LavaLamp.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "viscosity"
+label = "viscosity"
+type = "float"
+min = 0.05
+max = 0.4
+default = 0.18
+step = 0.01
+
+[[param]]
+key = "glow_color"
+label = "glow Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285736703
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

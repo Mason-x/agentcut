@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.lichen"
+name = "Lichen"
+kind = "transition"
+category = "Dissolve"
+order = 432
+description = "Lichen colonizes the outgoing picture like a rock in time-lapse: lobed rosettes of pale sage and orange crust start at scattered spots and creep outward, with a paler growing margin, radial lobes and tiny fruiting cups; behind the margin the old crust flakes away in islands onto the incoming picture, until the colonies meet and the last of the crust falls off"
+family = "organic-dissolve"
+semantics = ["nature", "organic", "growth", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Lichen.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "colonies"
+label = "colonies"
+type = "float"
+min = 1.5
+max = 6
+default = 3
+
+[[param]]
+key = "lichen_color"
+label = "lichen Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3184303871
+
+[[param]]
+key = "accent_color"
+label = "accent Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4037227519
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

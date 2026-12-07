@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.supergraphic"
+name = "Supergraphic"
+kind = "transition"
+category = "Wipe"
+order = 609
+description = "The outgoing image's flat tones straighten into one big S of parallel stripes that slowly turns; round-headed stripes of the incoming image's colors race along the S, each at its own start, then the stripes bend into the incoming image"
+family = "wipe"
+semantics = ["stripes", "curve", "flat", "poster", "palette", "abstract", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Supergraphic.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "stripe"
+label = "stripe"
+type = "float"
+min = 0.5
+max = 1.5
+default = 1
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

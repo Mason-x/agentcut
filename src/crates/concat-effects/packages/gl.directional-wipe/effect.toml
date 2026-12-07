@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.directional-wipe"
+name = "Directional Wipe"
+kind = "transition"
+category = "Wipe"
+order = 304
+description = "A straight wipe in any direction, diagonal and soft-edged by default; a smoothness of 0 gives a hard edge"
+family = "wipe"
+semantics = ["wipe", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DirectionalWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = -1
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.refraction"
+name = "Refraction"
+kind = "transition"
+category = "Light"
+order = 517
+description = "The frame is seen through flowing liquid glass that bends the outgoing image more and more, with rainbow fringes, flares up as the incoming image takes over, then calms down and clears"
+family = "light-fx"
+semantics = ["distortion", "refraction", "chromatic_aberration", "glow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Refraction.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 0.3
+default = 0.15
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 0.5
+max = 8
+default = 2.5
+
+[[param]]
+key = "dispersion"
+label = "dispersion"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "brightness"
+label = "brightness"
+type = "float"
+min = 0
+max = 3
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

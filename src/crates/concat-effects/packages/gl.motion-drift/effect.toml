@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.motion-drift"
+name = "Motion Drift"
+kind = "transition"
+category = "Glitch"
+order = 454
+description = "The video loses its key frame: the pixels of the outgoing picture keep drifting along the motion of the incoming one, block by block, until its outlines and then the rest of it break through"
+family = "glitch"
+semantics = ["datamosh", "codec", "glitch", "blocks", "flow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/MotionDrift.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 8
+max = 60
+default = 26
+
+[[param]]
+key = "drift"
+label = "drift"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

@@ -1,0 +1,80 @@
+format = 2
+
+[effect]
+id = "gl.liquid-fill"
+name = "Liquid Fill"
+kind = "transition"
+category = "Distort"
+order = 441
+description = "The incoming image rises over the outgoing one like liquid filling a glass, its surface sloshing in waves, lit by a bright meniscus line, bending the image just below it, with a few bubbles rising through it"
+family = "distortion"
+semantics = ["liquid", "water", "wave", "directional", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LiquidFill.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "amplitude"
+label = "amplitude"
+type = "float"
+min = 0
+max = 0.3
+default = 0.06
+
+[[param]]
+key = "waves"
+label = "waves"
+type = "float"
+min = 0.5
+max = 6
+default = 1.5
+
+[[param]]
+key = "highlight"
+label = "highlight"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967244
+
+[[param]]
+key = "refraction"
+label = "refraction"
+type = "float"
+min = 0
+max = 0.1
+default = 0.03
+
+[[param]]
+key = "bubbles"
+label = "bubbles"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.flash-fade"
+name = "Flash Fade"
+kind = "transition"
+category = "Light"
+order = 345
+description = "A crossfade that brightens toward a color in the middle"
+family = "light-fx"
+semantics = ["fade", "color", "flash"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FlashFade.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "color"
+label = "color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3865457663
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

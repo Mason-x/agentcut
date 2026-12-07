@@ -1,0 +1,65 @@
+format = 2
+
+[effect]
+id = "gl.slot-reels"
+name = "Slot Reels"
+kind = "transition"
+category = "Wipe"
+order = 559
+description = "The frame is cut into vertical reels that spin downward like drums, motion-blurred with speed, carrying the outgoing image then the incoming one, and stop one after another from left to right with a small mechanical bounce"
+family = "wipe"
+semantics = ["3d", "spin", "stripes", "motion_blur"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SlotReels.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reels"
+label = "reels"
+type = "int"
+min = 1
+max = 16
+default = 5
+step = 1
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.9
+default = 0.45
+
+[[param]]
+key = "bounce"
+label = "bounce"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "separator"
+label = "separator"
+type = "color"
+min = 0
+max = 4294967295
+default = 168431103
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

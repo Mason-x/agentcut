@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.quicksilver"
+name = "Quicksilver"
+kind = "transition"
+category = "Distort"
+order = 505
+description = "Beads of mercury well up on the outgoing picture, each a curved mirror with the whole incoming picture in it; they tremble, roll together and run into one pool, whose sheet spreads over the frame with the last beads still rolling into it, then goes flat until its reflection is the picture itself"
+family = "distortion"
+semantics = ["mirror", "liquid", "metal", "reflection", "optical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Quicksilver.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "chrome"
+label = "chrome"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "bead_size"
+label = "bead Size"
+type = "float"
+min = 0.5
+max = 1.5
+default = 1
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.4

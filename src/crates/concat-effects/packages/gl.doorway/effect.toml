@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.doorway"
+name = "Doorway"
+kind = "transition"
+category = "3D"
+order = 312
+description = "The outgoing image opens like double doors swinging toward the viewer, as the incoming one comes forward from the dark room behind, with a floor reflection"
+family = "3d-motion"
+semantics = ["doors", "3d", "reflection"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Doorway.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reflection"
+label = "reflection"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 1
+max = 10
+default = 3
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

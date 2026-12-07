@@ -1,0 +1,74 @@
+format = 2
+
+[effect]
+id = "gl.card-deal"
+name = "Card Deal"
+kind = "transition"
+category = "3D"
+order = 241
+description = "The incoming image is dealt onto the frame like a hand of cards: tile after tile is flicked from below the frame, spinning through the air with a lifting shadow, and slides to a stop in its place until the picture is complete"
+family = "3d-motion"
+semantics = ["tiles", "card", "rotate", "shadow", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CardDeal.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "grid_x"
+label = "grid X"
+type = "int"
+min = 1
+max = 10
+default = 4
+step = 1
+
+[[param]]
+key = "grid_y"
+label = "grid Y"
+type = "int"
+min = 1
+max = 10
+default = 3
+step = 1
+
+[[param]]
+key = "deck_x"
+label = "deck X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "deck_y"
+label = "deck Y"
+type = "float"
+min = -0.8
+max = 0
+default = -0.4
+
+[[param]]
+key = "spin"
+label = "spin"
+type = "float"
+min = 0
+max = 2
+default = 0.6
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

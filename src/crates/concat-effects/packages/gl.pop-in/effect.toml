@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.pop-in"
+name = "Pop In"
+kind = "transition"
+category = "Zoom"
+order = 491
+description = "The incoming image pops in as a rounded card over the outgoing one, with an elastic overshoot: too big, a bit small, then it settles into the full frame as its corners square off"
+family = "zoom"
+semantics = ["pop", "scale", "zoom", "elastic", "bounce", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PopIn.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "bounce"
+label = "bounce"
+type = "float"
+min = 0
+max = 1.5
+default = 1
+
+[[param]]
+key = "corner"
+label = "corner"
+type = "float"
+min = 0
+max = 0.5
+default = 0.12
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.15

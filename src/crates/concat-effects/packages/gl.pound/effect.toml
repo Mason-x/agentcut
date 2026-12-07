@@ -1,0 +1,33 @@
+format = 2
+
+[effect]
+id = "gl.pound"
+name = "Pound"
+kind = "transition"
+category = "Dissolve"
+order = 493
+description = "Blow after blow lands on the outgoing picture as if pounding dough thin: each blow jolts the frame and spreads the picture outward from where it hit, the spread stays, and where it has been beaten thinnest it tears into lacy pores that stretch with it and open onto the incoming picture"
+family = "organic-dissolve"
+semantics = ["stretch", "distort", "impact", "organic", "tear", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Pound.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "blows"
+label = "blows"
+type = "float"
+min = 1
+max = 8
+default = 6
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

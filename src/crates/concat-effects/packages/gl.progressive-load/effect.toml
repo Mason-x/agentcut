@@ -1,0 +1,33 @@
+format = 2
+
+[effect]
+id = "gl.progressive-load"
+name = "Progressive Load"
+kind = "transition"
+category = "Glitch"
+order = 498
+description = "The incoming picture loads over the outgoing one in passes, like a progressive image on a slow connection: gray blocks scan down the frame, then the blocks take their colors, then smooth into blurry gradients, and a last scan brings the full detail"
+family = "glitch"
+semantics = ["pixel", "blocks", "loading", "digital", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ProgressiveLoad.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "blocks"
+label = "blocks"
+type = "int"
+min = 6
+max = 40
+default = 18
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

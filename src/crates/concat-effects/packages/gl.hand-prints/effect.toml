@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.hand-prints"
+name = "Hand Prints"
+kind = "transition"
+category = "Dissolve"
+order = 382
+description = "Warm hands press the outgoing image one after another, each leaving the print of its palm and fingers in the incoming image; the warmth spreads out of the prints until they run together over the whole frame"
+family = "organic-dissolve"
+semantics = ["organic", "hand", "touch", "heat", "reveal", "playful"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HandPrints.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.8
+max = 2
+default = 1.35
+
+[[param]]
+key = "warmth"
+label = "warmth"
+type = "color"
+min = 0
+max = 4294967295
+default = 4284878182
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

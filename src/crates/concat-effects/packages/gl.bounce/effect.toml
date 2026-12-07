@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.bounce"
+name = "Bounce"
+kind = "transition"
+category = "Slide"
+order = 227
+description = "The outgoing image drops out of the frame with a few bounces, revealing the incoming one"
+family = "slide"
+semantics = ["bounce", "slide", "vertical", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "Adrian Purser"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Bounce.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "shadow_colour"
+label = "shadow colour"
+type = "color"
+min = 0
+max = 4294967295
+default = 153
+
+[[param]]
+key = "shadow_height"
+label = "shadow height"
+type = "float"
+min = 0.01
+max = 0.5
+default = 0.075
+
+[[param]]
+key = "bounces"
+label = "bounces"
+type = "float"
+min = 1
+max = 10
+default = 3
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

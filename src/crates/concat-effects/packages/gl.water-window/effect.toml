@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.water-window"
+name = "Water Window"
+kind = "transition"
+category = "Light"
+order = 658
+description = "Seen from under water, the surface mirrors the outgoing picture everywhere except in a trembling round window where the light gets through, and there the whole incoming picture is crammed; waves tear the rim of the window into drifting islands as it widens until the surface is all open and calm"
+family = "light-fx"
+semantics = ["light", "water", "refraction", "reflection", "optical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WaterWindow.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "waves"
+label = "waves"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "dispersion"
+label = "dispersion"
+type = "float"
+min = 0
+max = 0.1
+default = 0.035
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

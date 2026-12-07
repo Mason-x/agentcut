@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.watercolor-dissolve"
+name = "Watercolor Dissolve"
+kind = "transition"
+category = "Dissolve"
+order = 659
+description = "The outgoing image is washed off into wet paper, then the incoming one is painted in watercolor: pale washes spread first, blooming where the paint is still wet and drying with darker edges and grainy pigment, then deeper glazes go on, darkest tones first, until the picture is complete"
+family = "organic-dissolve"
+semantics = ["watercolor", "paint", "paper", "organic", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WatercolorDissolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "edges"
+label = "edges"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "blooms"
+label = "blooms"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "granulation"
+label = "granulation"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4210420735
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

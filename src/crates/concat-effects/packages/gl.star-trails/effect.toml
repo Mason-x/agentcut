@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.star-trails"
+name = "Star Trails"
+kind = "transition"
+category = "Light"
+order = 593
+description = "The outgoing image starts to turn around a pole like the night sky in a long exposure: its lights leave trails that lengthen into concentric arcs over the smeared image, their colors change to those of the incoming image along the arcs, and the trails catch up into the sharp incoming image"
+family = "light-fx"
+semantics = ["rotate", "trails", "long_exposure", "light", "motion_blur", "sky"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StarTrails.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "turn"
+label = "turn"
+type = "float"
+min = -2
+max = 2
+default = 1
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 0.5
+max = 2
+default = 1
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "pole_x"
+label = "pole X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "pole_y"
+label = "pole Y"
+type = "float"
+min = 0
+max = 1.16
+default = 0.58
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

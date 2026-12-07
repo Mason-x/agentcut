@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.plus-wipe"
+name = "Plus Wipe"
+kind = "transition"
+category = "Wipe"
+order = 487
+description = "A plus-shaped cross grows from the center and widens its arms until the incoming image fills the frame"
+family = "wipe"
+semantics = ["shape", "wipe", "cross", "plus"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PlusWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.1
+default = 0.01
+
+[[param]]
+key = "reverse"
+label = "reverse"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

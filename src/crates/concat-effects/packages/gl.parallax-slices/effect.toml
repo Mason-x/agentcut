@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.parallax-slices"
+name = "Parallax Slices"
+kind = "transition"
+category = "Slide"
+order = 473
+description = "Horizontal depth slices slide sideways at distinct parallax speeds with crisp drop shadows between layers, carrying the outgoing image off while the incoming slices glide into alignment"
+family = "slide"
+semantics = ["parallax", "slices", "layers", "motion", "slide"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ParallaxSlices.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "slices"
+label = "slices"
+type = "float"
+min = 3
+max = 14
+default = 6
+
+[[param]]
+key = "shadow_strength"
+label = "shadow Strength"
+type = "float"
+min = 0
+max = 0.8
+default = 0.45
+
+[[param]]
+key = "depth_spread"
+label = "depth Spread"
+type = "float"
+min = 0
+max = 1
+default = 0.75
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.42

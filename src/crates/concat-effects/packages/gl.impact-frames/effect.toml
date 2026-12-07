@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.impact-frames"
+name = "Impact Frames"
+kind = "transition"
+category = "Zoom"
+order = 403
+description = "The outgoing image takes a hit: jagged rays close in and snap it into a stark black and white ink drawing, scratched by speed lines that are redrawn on a beat; the incoming image bursts out of the center as a second drawing, in red on white, then its real colors shoot out along the same rays"
+family = "zoom"
+semantics = ["comic", "ink", "radial", "impact", "stylized", "zoom"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ImpactFrames.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "ink"
+label = "ink"
+type = "color"
+min = 0
+max = 4294967295
+default = 168301311
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4210553087
+
+[[param]]
+key = "accent"
+label = "accent"
+type = "color"
+min = 0
+max = 4294967295
+default = 4061800959
+
+[[param]]
+key = "threshold"
+label = "threshold"
+type = "float"
+min = 0.1
+max = 0.9
+default = 0.5
+
+[[param]]
+key = "scratches"
+label = "scratches"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0
+max = 0.5
+default = 0.28
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.47

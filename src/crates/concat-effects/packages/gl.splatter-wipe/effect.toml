@@ -1,0 +1,73 @@
+format = 2
+
+[effect]
+id = "gl.splatter-wipe"
+name = "Splatter Wipe"
+kind = "transition"
+category = "Wipe"
+order = 581
+description = "Splats of paint land one after another, each popping in with a spiky outline, flung droplets and a few drips running down, revealing the incoming image until they cover the frame"
+family = "wipe"
+semantics = ["paint", "splash", "organic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SplatterWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "splats"
+label = "splats"
+type = "float"
+min = 2
+max = 10
+default = 4
+step = 1
+
+[[param]]
+key = "spikiness"
+label = "spikiness"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "droplets"
+label = "droplets"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "drips"
+label = "drips"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "rim"
+label = "rim"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "seed"
+label = "seed"
+type = "float"
+min = 0
+max = 6
+default = 3
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

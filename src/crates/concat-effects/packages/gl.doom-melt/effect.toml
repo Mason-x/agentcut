@@ -1,0 +1,65 @@
+format = 2
+
+[effect]
+id = "gl.doom-melt"
+name = "Doom Melt"
+kind = "transition"
+category = "Stylized"
+order = 311
+description = "The outgoing image melts down in uneven columns, like the Doom screen wipe"
+family = "stylized"
+semantics = ["melt", "columns", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "Zeh Fernando"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DoomMelt.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bars"
+label = "bars"
+type = "int"
+min = 1
+max = 60
+default = 30
+step = 1
+
+[[param]]
+key = "amplitude"
+label = "amplitude"
+type = "float"
+min = 0
+max = 4
+default = 2
+
+[[param]]
+key = "noise"
+label = "noise"
+type = "float"
+min = 0
+max = 1
+default = 0.1
+
+[[param]]
+key = "frequency"
+label = "frequency"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "drip_scale"
+label = "drip Scale"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.15

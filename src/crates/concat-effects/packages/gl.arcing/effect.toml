@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.arcing"
+name = "Arcing"
+kind = "transition"
+category = "Light"
+order = 207
+description = "Electric arcs snap between unseen points all over the outgoing picture: each crackling zigzag arc strikes across a gap for an instant and burns a widening channel of the incoming picture with a hot glowing rim, and as more and more gaps arc over, the burnt channels join up into the incoming picture"
+family = "light-fx"
+semantics = ["electricity", "arc", "discharge", "crackle", "light", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Arcing.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "gap"
+label = "gap"
+type = "float"
+min = 0.12
+max = 0.5
+default = 0.26
+
+[[param]]
+key = "crackle"
+label = "crackle"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "glow_color"
+label = "glow Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 2357264383
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

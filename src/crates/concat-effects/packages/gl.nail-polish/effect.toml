@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.nail-polish"
+name = "Nail Polish"
+kind = "transition"
+category = "Wipe"
+order = 457
+description = "The incoming picture is lacquered over the outgoing one in three glossy strokes, middle first then left and right, each a wet coat with a rounded brush end pushing a bead of lacquer, a window highlight, a thick refracting edge and fine brush streaks that level out as it dries"
+family = "wipe"
+semantics = ["paint", "gloss", "brush", "wipe", "liquid"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/NailPolish.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "gloss"
+label = "gloss"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "streaks"
+label = "streaks"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

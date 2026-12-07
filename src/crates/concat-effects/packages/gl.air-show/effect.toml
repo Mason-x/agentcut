@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.air-show"
+name = "Air Show"
+kind = "transition"
+category = "Dissolve"
+order = 202
+description = "Nine jets in a tight arrow formation fly across the outgoing picture, leader ahead and wingmen staggered behind, each laying a trail of colored smoke; the trails billow, swell and merge into one bank of smoke over the frame, and as it drifts apart and thins out the incoming picture shows through"
+family = "organic-dissolve"
+semantics = ["smoke", "festival", "celebration", "organic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/AirShow.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "billow"
+label = "billow"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "leader_color"
+label = "leader Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4160222719
+
+[[param]]
+key = "inner_color"
+label = "inner Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 694281983
+
+[[param]]
+key = "outer_color"
+label = "outer Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3979031551
+
+[[param]]
+key = "jet_color"
+label = "jet Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3520520447
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

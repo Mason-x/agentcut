@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.laser-clean"
+name = "Laser Clean"
+kind = "transition"
+category = "Light"
+order = 423
+description = "A flickering line of laser light sweeps across the outgoing picture in long overlapping strokes, blasting it off in a spray of sparks and leaving the incoming picture bare and glowing hot for a moment behind the beam"
+family = "light-fx"
+semantics = ["laser", "cleaning", "light", "sparks", "workshop", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LaserClean.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strokes"
+label = "strokes"
+type = "float"
+min = 2
+max = 5
+default = 3
+
+[[param]]
+key = "sputter"
+label = "sputter"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "beam_color"
+label = "beam Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 3688300543
+
+[[param]]
+key = "heat_color"
+label = "heat Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4288564479
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

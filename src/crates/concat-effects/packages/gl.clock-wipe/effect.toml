@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.clock-wipe"
+name = "Clock Wipe"
+kind = "transition"
+category = "Wipe"
+order = 257
+description = "A wipe that sweeps around the center from a starting angle"
+family = "wipe"
+semantics = ["wipe", "radial", "clock"]
+
+[licence]
+spdx = "MIT"
+author = "Fernando Kuteken"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ClockWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "starting_angle"
+label = "starting Angle"
+type = "float"
+min = 0
+max = 360
+default = 90
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

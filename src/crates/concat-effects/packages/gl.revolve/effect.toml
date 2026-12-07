@@ -1,0 +1,112 @@
+format = 2
+
+[effect]
+id = "gl.revolve"
+name = "Revolve"
+kind = "transition"
+category = "Zoom"
+order = 519
+description = "The outgoing image swirls and zooms with motion blur into the incoming one"
+family = "zoom"
+semantics = ["swirl", "zoom", "rotate", "blur"]
+
+[licence]
+spdx = "MIT"
+author = "bread"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Revolve.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.46
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.52
+
+[[param]]
+key = "direction"
+label = "direction"
+type = "float"
+min = -1
+max = 1
+default = -1
+
+[[param]]
+key = "max_rotation"
+label = "max Rotation"
+type = "float"
+min = 0
+max = 3.9
+default = 1.95
+
+[[param]]
+key = "peak_zoom"
+label = "peak Zoom"
+type = "float"
+min = 0
+max = 4.44
+default = 2.22
+
+[[param]]
+key = "swirl"
+label = "swirl"
+type = "float"
+min = 0
+max = 5.7
+default = 2.85
+
+[[param]]
+key = "barrel"
+label = "barrel"
+type = "float"
+min = 0
+max = 1
+default = 0.38
+
+[[param]]
+key = "motion_blur"
+label = "motion Blur"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "switch_start"
+label = "switch Start"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "switch_end"
+label = "switch End"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.16
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.2

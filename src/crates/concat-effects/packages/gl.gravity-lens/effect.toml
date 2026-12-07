@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.gravity-lens"
+name = "Gravity Lens"
+kind = "transition"
+category = "Distort"
+order = 376
+description = "A black disk appears and grows, bending the outgoing image around it like a heavy mass bends light: the image is stretched into a bright ring at the disk's edge and swallowed until the frame is black, then the disk shrinks back, unbending the incoming image"
+family = "distortion"
+semantics = ["distort", "lens", "space", "circular", "dark"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GravityLens.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 1.5
+default = 0.6
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "hole"
+label = "hole"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

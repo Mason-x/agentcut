@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.soap-film"
+name = "Soap Film"
+kind = "transition"
+category = "Light"
+order = 568
+description = "The outgoing picture becomes a reflection on a soap film stretched across the frame: rainbow interference bands swirl over it in slow eddies that carry the reflection round with them, and as the film drains thin from the top it turns clear in patches, revealing the incoming picture behind it"
+family = "light-fx"
+semantics = ["soap", "film", "bubble", "iridescent", "liquid", "swirl", "light", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SoapFilm.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "swirl"
+label = "swirl"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "iridescence"
+label = "iridescence"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

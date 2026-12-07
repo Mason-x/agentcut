@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.physarum"
+name = "Physarum"
+kind = "transition"
+category = "Dissolve"
+order = 480
+description = "A slime mold spreads over the outgoing picture as in a time-lapse: a glowing yellow fan with a lobed margin creeps out from one spot, and behind the margin it breaks up into a mesh of yellow tubes that open onto the incoming picture; the tubes swell, lose their yellow and merge as they age until the mesh closes into the whole incoming picture"
+family = "organic-dissolve"
+semantics = ["nature", "organic", "growth", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Physarum.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "origin_x"
+label = "origin X"
+type = "float"
+min = 0
+max = 1
+default = 0.18
+
+[[param]]
+key = "origin_y"
+label = "origin Y"
+type = "float"
+min = 0
+max = 1
+default = 0.25
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 2
+max = 8
+default = 4
+
+[[param]]
+key = "mold_color"
+label = "mold Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4292229375
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

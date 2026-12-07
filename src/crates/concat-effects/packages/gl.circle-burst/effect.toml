@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.circle-burst"
+name = "Circle Burst"
+kind = "transition"
+category = "Geometric"
+order = 251
+description = "Discs of three solid colors burst out of a point one after another, each covering the last, then a hole bursts open from the same point in the last one to reveal the incoming image"
+family = "geometric"
+semantics = ["circle", "burst", "color", "reveal", "motion_graphics"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CircleBurst.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "color1"
+label = "color1"
+type = "color"
+min = 0
+max = 4294967295
+default = 4241050367
+
+[[param]]
+key = "color2"
+label = "color2"
+type = "color"
+min = 0
+max = 4294967295
+default = 4066465023
+
+[[param]]
+key = "color3"
+label = "color3"
+type = "color"
+min = 0
+max = 4294967295
+default = 556158207
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.6

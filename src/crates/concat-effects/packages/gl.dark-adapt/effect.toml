@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.dark-adapt"
+name = "Dark Adapt"
+kind = "transition"
+category = "Light"
+order = 294
+description = "The lights go down and the eye switches to night vision: reds sink to black first while blues stay bright, color drains into a grainy blue-gray where the very center goes dim, the picture changes in the dark, and the incoming one regains its colors as day vision returns"
+family = "light-fx"
+semantics = ["light", "night", "perception", "eye", "color", "grain"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DarkAdapt.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "darkness"
+label = "darkness"
+type = "float"
+min = 0
+max = 1
+default = 0.9
+
+[[param]]
+key = "grain"
+label = "grain"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

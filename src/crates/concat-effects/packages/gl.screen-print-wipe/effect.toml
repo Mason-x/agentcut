@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.screen-print-wipe"
+name = "Screen Print Wipe"
+kind = "transition"
+category = "Wipe"
+order = 534
+description = "A squeegee sweeps back and forth across the frame four times, pushing a bead of ink ahead of its blade and printing the incoming image one halftone ink at a time, yellow, magenta, cyan then black, slightly out of register and streaky, until the layers settle into register and the dots melt into the full picture"
+family = "wipe"
+semantics = ["print", "ink", "halftone", "cmyk", "squeegee", "wipe"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ScreenPrintWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "dots"
+label = "dots"
+type = "float"
+min = 30
+max = 160
+default = 70
+
+[[param]]
+key = "misregistration"
+label = "misregistration"
+type = "float"
+min = 0
+max = 0.03
+default = 0.01
+
+[[param]]
+key = "grit"
+label = "grit"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

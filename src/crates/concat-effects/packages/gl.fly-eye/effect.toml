@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.fly-eye"
+name = "Fly Eye"
+kind = "transition"
+category = "Distort"
+order = 349
+description = "The image breaks into a fly's-eye grid of lenses with color separation"
+family = "distortion"
+semantics = ["lens", "distort", "chromatic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FlyEye.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0
+max = 1
+default = 0.04
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0
+max = 100
+default = 50
+
+[[param]]
+key = "color_separation"
+label = "color Separation"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.slash-split"
+name = "Slash Split"
+kind = "transition"
+category = "Slide"
+order = 550
+description = "A bright blade stroke slashes diagonally across the outgoing image with a flash, then the two cut halves slip along the cut in opposite directions and fly off the frame, casting soft shadows on the incoming image beneath"
+family = "slide"
+semantics = ["split", "slide", "flash", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SlashSplit.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "angle"
+label = "angle"
+type = "float"
+min = -75
+max = 75
+default = 25
+
+[[param]]
+key = "separation"
+label = "separation"
+type = "float"
+min = 0
+max = 0.3
+default = 0.06
+
+[[param]]
+key = "flash"
+label = "flash"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294303999
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "color"
+min = 0
+max = 4294967295
+default = 115
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

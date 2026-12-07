@@ -1,0 +1,89 @@
+format = 2
+
+[effect]
+id = "gl.led-wall"
+name = "Led Wall"
+kind = "transition"
+category = "Light"
+order = 427
+description = "The picture zooms into a giant LED screen of round glowing diodes on a dark panel; a refresh wave sweeps across it, each diode flicking with a bright pop as it switches to the incoming image, then the diodes melt back into the plain picture"
+family = "light-fx"
+semantics = ["dots", "glow", "grid", "wave"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/LedWall.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "cells"
+label = "cells"
+type = "float"
+min = 6
+max = 80
+default = 24
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "flash"
+label = "flash"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0
+max = 0.5
+default = 0.15
+
+[[param]]
+key = "triads"
+label = "triads"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "direction_x"
+label = "direction X"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "direction_y"
+label = "direction Y"
+type = "float"
+min = -1
+max = 1
+default = 0
+
+[[param]]
+key = "panel"
+label = "panel"
+type = "color"
+min = 0
+max = 4294967295
+default = 84215551
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

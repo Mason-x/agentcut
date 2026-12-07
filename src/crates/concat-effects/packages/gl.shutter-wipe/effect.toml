@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.shutter-wipe"
+name = "Shutter Wipe"
+kind = "transition"
+category = "Wipe"
+order = 542
+description = "A camera's focal-plane shutter fires across the frame, seen through the camera's gate: thin metal blades fan down from a tight stack above it until they overlap over the whole frame, then keep running down and stack below it, uncovering the incoming image from the top"
+family = "wipe"
+semantics = ["camera", "shutter", "wipe", "metal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ShutterWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "blades"
+label = "blades"
+type = "int"
+min = 3
+max = 10
+default = 5
+step = 1
+
+[[param]]
+key = "tilt"
+label = "tilt"
+type = "float"
+min = 0
+max = 0.2
+default = 0.06
+
+[[param]]
+key = "gate"
+label = "gate"
+type = "float"
+min = 0
+max = 0.08
+default = 0.035
+
+[[param]]
+key = "color"
+label = "color"
+type = "color"
+min = 0
+max = 4294967295
+default = 387390207
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

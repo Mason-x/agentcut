@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.radar-sweep"
+name = "Radar Sweep"
+kind = "transition"
+category = "Motion"
+order = 506
+description = "A glowing emerald phosphor radar beam sweeps 360 degrees over a polar reticle with range rings and blips, illuminating the incoming image in a decaying phosphor trail"
+family = "motion-blur"
+semantics = ["retro", "radar", "radial", "sweep", "phosphor", "cyber"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RadarSweep.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "phosphor_color"
+label = "phosphor Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 535981055
+
+[[param]]
+key = "rings"
+label = "rings"
+type = "float"
+min = 2
+max = 8
+default = 4
+
+[[param]]
+key = "trail_length"
+label = "trail Length"
+type = "float"
+min = 0.1
+max = 0.8
+default = 0.35
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

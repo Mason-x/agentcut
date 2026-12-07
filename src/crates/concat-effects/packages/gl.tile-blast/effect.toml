@@ -1,0 +1,65 @@
+format = 2
+
+[effect]
+id = "gl.tile-blast"
+name = "Tile Blast"
+kind = "transition"
+category = "3D"
+order = 619
+description = "The outgoing image breaks into square tiles that blast toward the viewer from a point, the nearest ones first, each one tumbling and growing in perspective as it flies out past the frame, uncovering the incoming image behind them"
+family = "3d-motion"
+semantics = ["3d", "tiles", "explode", "fragments"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TileBlast.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "int"
+min = 3
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "spin"
+label = "spin"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

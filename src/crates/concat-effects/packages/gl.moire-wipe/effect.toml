@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.moire-wipe"
+name = "Moire Wipe"
+kind = "transition"
+category = "Wipe"
+order = 451
+description = "Two sets of fine concentric rings, centered on two points that drift toward each other, overlay the image and interfere into a shifting moire of wide bands; the bands open onto the incoming image and widen until it fills the frame, while the thin dark and light ring lines fade away"
+family = "wipe"
+semantics = ["moire", "rings", "interference", "pattern", "graphic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/MoireWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 10
+max = 80
+default = 36
+
+[[param]]
+key = "bands"
+label = "bands"
+type = "float"
+min = 1
+max = 8
+default = 3
+
+[[param]]
+key = "drift"
+label = "drift"
+type = "float"
+min = -1
+max = 1
+default = 0.25
+
+[[param]]
+key = "lines"
+label = "lines"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

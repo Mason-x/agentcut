@@ -1,0 +1,58 @@
+format = 2
+
+[effect]
+id = "gl.curtain-rise"
+name = "Curtain Rise"
+kind = "transition"
+category = "3D"
+order = 288
+description = "The outgoing image rises like a theater festoon curtain: cords lift its hem into scalloped swags while the fabric gathers into shaded ruffles, and it is drawn up out of the frame over the incoming image"
+family = "3d-motion"
+semantics = ["3d", "fold", "vertical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CurtainRise.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "swags"
+label = "swags"
+type = "float"
+min = 1
+max = 8
+default = 3
+step = 1
+
+[[param]]
+key = "sag"
+label = "sag"
+type = "float"
+min = 0
+max = 0.3
+default = 0.14
+
+[[param]]
+key = "ruffles"
+label = "ruffles"
+type = "float"
+min = 4
+max = 30
+default = 14
+step = 1
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

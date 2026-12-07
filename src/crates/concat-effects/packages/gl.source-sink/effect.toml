@@ -1,0 +1,80 @@
+format = 2
+
+[effect]
+id = "gl.source-sink"
+name = "Source Sink"
+kind = "transition"
+category = "Distort"
+order = 570
+description = "The incoming image wells up from one point as a round bubble while the outgoing one streams away along curved field lines and drains into a second point, both pictures flowing like a field between two charges"
+family = "distortion"
+semantics = ["conformal", "flow", "warp", "bubble", "mobius"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SourceSink.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "source_x"
+label = "source X"
+type = "float"
+min = 0
+max = 1
+default = 0.1
+
+[[param]]
+key = "source_y"
+label = "source Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "sink_x"
+label = "sink X"
+type = "float"
+min = 0
+max = 1.8
+default = 0.9
+
+[[param]]
+key = "sink_y"
+label = "sink Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "flow"
+label = "flow"
+type = "float"
+min = 0.5
+max = 4
+default = 1.4
+
+[[param]]
+key = "swirl"
+label = "swirl"
+type = "float"
+min = -2.5
+max = 2.5
+default = 0
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

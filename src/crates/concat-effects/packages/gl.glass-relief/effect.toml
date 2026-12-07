@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.glass-relief"
+name = "Glass Relief"
+kind = "transition"
+category = "Dissolve"
+order = 362
+description = "The shapes of the incoming image rise through the outgoing one as clear molded glass, bending it and catching the light along their outlines; then the glass fills with the incoming image's colors, brightest parts first, and melts flat into it"
+family = "organic-dissolve"
+semantics = ["glass", "relief", "refraction", "content", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/GlassRelief.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "refraction"
+label = "refraction"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "shine"
+label = "shine"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "light_x"
+label = "light X"
+type = "float"
+min = -1.2
+max = 0
+default = -0.6
+
+[[param]]
+key = "light_y"
+label = "light Y"
+type = "float"
+min = 0
+max = 1.6
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

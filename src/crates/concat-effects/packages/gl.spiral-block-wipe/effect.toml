@@ -1,0 +1,68 @@
+format = 2
+
+[effect]
+id = "gl.spiral-block-wipe"
+name = "Spiral Block Wipe"
+kind = "transition"
+category = "Wipe"
+order = 578
+description = "Square blocks switch to the incoming image one after another along a rectangular spiral, from the border inward or from the center outward"
+family = "wipe"
+semantics = ["wipe", "grid", "blocks", "spiral"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SpiralBlockWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "grid_x"
+label = "grid X"
+type = "int"
+min = 1
+max = 16
+default = 8
+step = 1
+
+[[param]]
+key = "grid_y"
+label = "grid Y"
+type = "int"
+min = 1
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "inward"
+label = "inward"
+type = "bool"
+min = 0
+max = 1
+default = 1
+step = 1
+
+[[param]]
+key = "clockwise"
+label = "clockwise"
+type = "bool"
+min = 0
+max = 1
+default = 1
+step = 1
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.5
+default = 0.05
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

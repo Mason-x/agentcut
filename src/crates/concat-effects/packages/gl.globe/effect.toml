@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.globe"
+name = "Globe"
+kind = "transition"
+category = "3D"
+order = 370
+description = "The outgoing image curls round into a shaded globe like a world map over a soft blurred backdrop; the globe spins half a turn to bring the incoming image round from its far side, which then unrolls flat to fill the frame"
+family = "3d-motion"
+semantics = ["3d", "sphere", "globe", "spin", "wrap"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Globe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.25
+max = 0.5
+default = 0.42
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

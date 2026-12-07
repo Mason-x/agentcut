@@ -1,0 +1,25 @@
+format = 2
+
+[effect]
+id = "daedal.reversal-100"
+name = "DAEDAL Reversal 100"
+kind = "filter"
+category = "Film"
+order = 103
+description = "Crisp slide reversal film look with punchy contrast and rich colour (Rec.709, CC0)."
+family = "slide-film"
+semantics = ["film", "reversal", "vivid", "high_contrast", "color_grade"]
+
+[licence]
+spdx = "CC0-1.0"
+author = "DAEDAL"
+source = "https://github.com/luciansofronie/daedal-downloads/releases/tag/packs-v1"
+evidence = "LICENSE.txt in DAEDAL_Film_and_Mono_Pack.zip (CC0 1.0 Universal)"
+checked = "2026-12-07"
+
+[lut]
+file = "look.cube"
+
+[wgsl]
+entry = "effect.wgsl"
+space = "display"

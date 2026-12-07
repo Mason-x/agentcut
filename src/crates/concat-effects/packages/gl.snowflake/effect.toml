@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.snowflake"
+name = "Snowflake"
+kind = "transition"
+category = "Creative"
+order = 565
+description = "A six-armed paper snowflake is cut out of the outgoing picture: the rest of the sheet drops away around it, its punched holes fall out, and the snowflake, still made of the picture, hangs by a thin tab from the top edge, swings and turns, then tears loose and falls, revealing the incoming picture"
+family = "creative"
+semantics = ["paper", "cut", "gravity", "shape"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Snowflake.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.35
+max = 0.5
+default = 0.47
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

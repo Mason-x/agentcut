@@ -1,0 +1,74 @@
+format = 2
+
+[effect]
+id = "gl.domino-fall"
+name = "Domino Fall"
+kind = "transition"
+category = "Wipe"
+order = 309
+description = "The outgoing image is cut into standing slats that topple backward like dominoes in a chain reaction across the frame, each one leaning onto the next and knocking it over, until they all lie flat and reveal the incoming image"
+family = "wipe"
+semantics = ["3d", "stripes", "rotate"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DominoFall.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "count"
+label = "count"
+type = "int"
+min = 2
+max = 40
+default = 12
+step = 1
+
+[[param]]
+key = "reverse"
+label = "reverse"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "knock"
+label = "knock"
+type = "float"
+min = 0.05
+max = 1
+default = 0.2
+
+[[param]]
+key = "lean"
+label = "lean"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

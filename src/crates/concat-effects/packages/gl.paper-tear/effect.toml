@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.paper-tear"
+name = "Paper Tear"
+kind = "transition"
+category = "Creative"
+order = 471
+description = "The outgoing image tears in two along a ragged line, and the halves are pulled apart to reveal the incoming one"
+family = "creative"
+semantics = ["split", "horizontal", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PaperTear.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "roughness"
+label = "roughness"
+type = "float"
+min = 0
+max = 0.3
+default = 0.12
+
+[[param]]
+key = "tilt"
+label = "tilt"
+type = "float"
+min = 0
+max = 0.5
+default = 0.1
+
+[[param]]
+key = "rim"
+label = "rim"
+type = "float"
+min = 0
+max = 0.05
+default = 0.012
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294635775
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "color"
+min = 0
+max = 4294967295
+default = 89
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

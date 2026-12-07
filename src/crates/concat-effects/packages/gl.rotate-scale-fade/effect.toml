@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.rotate-scale-fade"
+name = "Rotate Scale Fade"
+kind = "transition"
+category = "Zoom"
+order = 525
+description = "The outgoing image spins and zooms while fading to the incoming one, over a background color"
+family = "zoom"
+semantics = ["rotate", "zoom", "fade"]
+
+[licence]
+spdx = "MIT"
+author = "Fernando Kuteken"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RotateScaleFade.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "rotations"
+label = "rotations"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 0
+max = 16
+default = 8
+
+[[param]]
+key = "back_color"
+label = "back Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 640034559
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.15

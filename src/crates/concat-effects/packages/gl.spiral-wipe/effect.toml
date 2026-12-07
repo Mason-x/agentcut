@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.spiral-wipe"
+name = "Spiral Wipe"
+kind = "transition"
+category = "Wipe"
+order = 580
+description = "A spiral arm winds out from the center and widens to reveal the incoming image"
+family = "wipe"
+semantics = ["shape", "wipe", "radial"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SpiralWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "turns"
+label = "turns"
+type = "float"
+min = 2
+max = 8
+default = 3
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.5
+default = 0.05
+
+[[param]]
+key = "clockwise"
+label = "clockwise"
+type = "bool"
+min = 0
+max = 1
+default = 1
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

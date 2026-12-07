@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.multitude"
+name = "Multitude"
+kind = "transition"
+category = "Zoom"
+order = 456
+description = "On each of four beats the outgoing picture multiplies into nine times as many copies of itself, up to thousands, and the copies take on the colors of their place in the incoming picture until the crowd draws it; a last beat brings in its detail"
+family = "zoom"
+semantics = ["copies", "mosaic", "grid", "zoom", "beat"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Multitude.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "float"
+min = 0
+max = 1
+default = 1
+
+[[param]]
+key = "bounce"
+label = "bounce"
+type = "float"
+min = 0
+max = 2
+default = 0.9
+
+[[param]]
+key = "punch"
+label = "punch"
+type = "float"
+min = 0
+max = 0.2
+default = 0.05
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.headlong"
+name = "Headlong"
+kind = "transition"
+category = "Zoom"
+order = 383
+description = "The outgoing image turns into flat dark shapes on an empty page and the view plunges headlong into its emptiest spot, the shapes rushing out past; in the void a tiny silhouette of the incoming image appears, grows all the way and fills in with its colors"
+family = "zoom"
+semantics = ["zoom", "silhouette", "flat", "poster", "dive", "graphic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Headlong.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 3
+max = 8
+default = 5
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

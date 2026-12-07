@@ -1,0 +1,96 @@
+format = 2
+
+[effect]
+id = "gl.strip-datamosh-glitch"
+name = "Strip Datamosh Glitch"
+kind = "transition"
+category = "Glitch"
+order = 605
+description = "A datamosh glitch: torn strips, chroma shifts and scan noise drag the outgoing image into the incoming one"
+family = "glitch"
+semantics = ["glitch", "datamosh", "chromatic"]
+
+[licence]
+spdx = "MIT"
+author = "bread"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/StripDatamoshGlitch.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "horizontal_bars"
+label = "horizontal Bars"
+type = "float"
+min = 0
+max = 84
+default = 42
+
+[[param]]
+key = "vertical_slits"
+label = "vertical Slits"
+type = "float"
+min = 0
+max = 36
+default = 18
+
+[[param]]
+key = "tear"
+label = "tear"
+type = "float"
+min = 0
+max = 1
+default = 0.18
+
+[[param]]
+key = "chroma"
+label = "chroma"
+type = "float"
+min = 0
+max = 1
+default = 0.032
+
+[[param]]
+key = "residue"
+label = "residue"
+type = "float"
+min = 0
+max = 1.24
+default = 0.62
+
+[[param]]
+key = "noise_amount"
+label = "noise Amount"
+type = "float"
+min = 0
+max = 1
+default = 0.16
+
+[[param]]
+key = "scan_amount"
+label = "scan Amount"
+type = "float"
+min = 0
+max = 1
+default = 0.13
+
+[[param]]
+key = "flash_amount"
+label = "flash Amount"
+type = "float"
+min = 0
+max = 1
+default = 0.2
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

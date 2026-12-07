@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.tidal-bands"
+name = "Tidal Bands"
+kind = "transition"
+category = "Wipe"
+order = 617
+description = "From one corner on, the outgoing image's shapes comb out into bold wavy stripes of its own flat colors that stream steadily across the frame; the stripes take the incoming image's colors one after another, then pile up into its shapes from the same corner on"
+family = "wipe"
+semantics = ["stripes", "waves", "flat", "poster", "palette", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/TidalBands.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "stripes"
+label = "stripes"
+type = "float"
+min = 1
+max = 5
+default = 2.2
+
+[[param]]
+key = "swing"
+label = "swing"
+type = "float"
+min = 0
+max = 0.3
+default = 0.12
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

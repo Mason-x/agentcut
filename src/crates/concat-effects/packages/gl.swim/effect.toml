@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.swim"
+name = "Swim"
+kind = "transition"
+category = "Dissolve"
+order = 612
+description = "The outgoing image turns into a fish and swims out of the frame head first: its body narrows into a forked tail, a bending wave runs from its head to its tail and swings wider beat by beat, lighting and shading its flanks as it bends and driving it faster until it is gone, revealing the incoming image under its soft shadow"
+family = "organic-dissolve"
+semantics = ["organic", "swim", "wave", "bend", "directional", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Swim.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "swing"
+label = "swing"
+type = "float"
+min = 0
+max = 0.25
+default = 0.12
+
+[[param]]
+key = "beats"
+label = "beats"
+type = "float"
+min = 1
+max = 4
+default = 2.5
+
+[[param]]
+key = "taper"
+label = "taper"
+type = "float"
+min = 0
+max = 0.9
+default = 0.65
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.somersault"
+name = "Somersault"
+kind = "transition"
+category = "3D"
+order = 569
+description = "A tiny square of the incoming picture pops up in the outgoing one, then flips over its corner again and again, each flip landing a bigger square beside the last, so the squares spiral out like a Fibonacci tiling until the last huge flip covers the frame"
+family = "3d-motion"
+semantics = ["squares", "fibonacci", "spiral", "geometry", "flip", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Somersault.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lines"
+label = "lines"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "line_color"
+label = "line Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.25
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

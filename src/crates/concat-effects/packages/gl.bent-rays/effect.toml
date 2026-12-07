@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.bent-rays"
+name = "Bent Rays"
+kind = "transition"
+category = "Geometric"
+order = 214
+description = "The outgoing image is drawn out into flat rays of its own colors that zigzag in and out from the center like a jagged star; the star turns and keeps growing, the colors of the incoming image open along every ray, and the zigzags straighten out into it"
+family = "geometric"
+semantics = ["rays", "zigzag", "star", "flat_color", "geometric"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BentRays.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rays"
+label = "rays"
+type = "float"
+min = 6
+max = 24
+default = 12
+step = 1
+
+[[param]]
+key = "turns"
+label = "turns"
+type = "float"
+min = -1
+max = 1
+default = 0.25
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

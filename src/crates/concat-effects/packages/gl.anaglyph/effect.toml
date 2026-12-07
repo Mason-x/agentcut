@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.anaglyph"
+name = "Anaglyph"
+kind = "transition"
+category = "3D"
+order = 204
+description = "The picture turns into a red and cyan 3D anaglyph whose two copies pull apart, more at the bottom of the frame; the cyan eye sees the incoming picture first while the red eye still holds the outgoing one, then the red eye catches up, the copies close together and color returns"
+family = "3d-motion"
+semantics = ["3d", "color", "split", "stereo", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Anaglyph.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0
+max = 0.08
+default = 0.035
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

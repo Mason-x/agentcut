@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.fisheye"
+name = "Fisheye"
+kind = "transition"
+category = "Zoom"
+order = 341
+description = "The outgoing image bulges toward the viewer through a strong fisheye lens, then the incoming one flattens back into place"
+family = "zoom"
+semantics = ["lens", "distort", "zoom", "blend"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Fisheye.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "strength"
+label = "strength"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

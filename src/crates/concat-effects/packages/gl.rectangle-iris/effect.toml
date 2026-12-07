@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.rectangle-iris"
+name = "Rectangle Iris"
+kind = "transition"
+category = "Zoom"
+order = 514
+description = "The outgoing image shrinks into a small rectangle over a background color, then the incoming one grows from it"
+family = "zoom"
+semantics = ["box", "iris", "zoom"]
+
+[licence]
+spdx = "MIT"
+author = "martiniti"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RectangleIris.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bgcolor"
+label = "bgcolor"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

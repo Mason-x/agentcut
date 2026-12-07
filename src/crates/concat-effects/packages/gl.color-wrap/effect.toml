@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.color-wrap"
+name = "Color Wrap"
+kind = "transition"
+category = "Glitch"
+order = 270
+description = "Each color channel of the outgoing image is shifted and wraps around into psychedelic bands, while crossfading to the incoming image"
+family = "glitch"
+semantics = ["color", "glitch", "psychedelic", "fade"]
+
+[licence]
+spdx = "MIT"
+author = "Yoni Maltsman @friendlyspinach"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ColorWrap.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "r_strength"
+label = "r strength"
+type = "float"
+min = -2
+max = 2
+default = 1
+
+[[param]]
+key = "g_strength"
+label = "g strength"
+type = "float"
+min = -2
+max = 2
+default = 1
+
+[[param]]
+key = "b_strength"
+label = "b strength"
+type = "float"
+min = -2
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

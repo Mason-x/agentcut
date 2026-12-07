@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.fade-color"
+name = "Fade Color"
+kind = "transition"
+category = "Dissolve"
+order = 330
+description = "A fade through a solid color, black by default"
+family = "organic-dissolve"
+semantics = ["fade", "color"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FadeColor.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "color"
+label = "color"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[[param]]
+key = "color_phase"
+label = "color Phase"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

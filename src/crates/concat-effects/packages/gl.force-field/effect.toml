@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.force-field"
+name = "Force Field"
+kind = "transition"
+category = "Distort"
+order = 353
+description = "The outgoing image sits behind a hexagonal energy shield that takes four shots in a row: each hit flares, a wave of lit hexagons ripples out from it and bends the picture like a lens, and every hexagon the wave passes turns into the incoming image from its center"
+family = "distortion"
+semantics = ["hexagon", "shield", "energy", "impact", "ripple", "game"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ForceField.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 3
+max = 20
+default = 9
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "shield_color"
+label = "shield Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 1507459071
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,64 @@
+format = 2
+
+[effect]
+id = "gl.hologram"
+name = "Hologram"
+kind = "transition"
+category = "Glitch"
+order = 392
+description = "The outgoing image turns into a flickering hologram (blue by default) with scanlines and jittering rows, breaks up, and the hologram resolves into the incoming image in full color"
+family = "glitch"
+semantics = ["hologram", "sci_fi", "scanlines", "flicker", "glitch"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Hologram.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tint"
+label = "tint"
+type = "color"
+min = 0
+max = 4294967295
+default = 868220927
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 331263
+
+[[param]]
+key = "scanlines"
+label = "scanlines"
+type = "float"
+min = 20
+max = 300
+default = 150
+
+[[param]]
+key = "jitter"
+label = "jitter"
+type = "float"
+min = 0
+max = 0.2
+default = 0.04
+
+[[param]]
+key = "flicker"
+label = "flicker"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

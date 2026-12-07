@@ -1,0 +1,66 @@
+format = 2
+
+[effect]
+id = "gl.waterfall-wipe"
+name = "Waterfall Wipe"
+kind = "transition"
+category = "Wipe"
+order = 660
+description = "Blocks of the incoming image pour down from above the frame column after column, like a waterfall: in each column they fall one behind the other, land with a small bounce and stack up from the bottom, casting soft shadows on the outgoing image until the stack fills the frame"
+family = "wipe"
+semantics = ["blocks", "grid", "fall", "cascade", "stack", "gravity", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WaterfallWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "columns"
+label = "columns"
+type = "int"
+min = 2
+max = 40
+default = 10
+step = 1
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.8
+default = 0.45
+
+[[param]]
+key = "bounce"
+label = "bounce"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "reverse"
+label = "reverse"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

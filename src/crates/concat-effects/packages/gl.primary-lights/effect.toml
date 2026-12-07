@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.primary-lights"
+name = "Primary Lights"
+kind = "transition"
+category = "Light"
+order = 495
+description = "The lights dim on the outgoing image and three round beams of red, green and blue light glide in from three sides, each showing the incoming image in its own color; where they overlap the colors add up, and where all three meet the incoming image appears in full color, until the merged beam fills the frame"
+family = "light-fx"
+semantics = ["light", "color", "rgb", "additive", "circles", "spotlight"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PrimaryLights.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "darkness"
+label = "darkness"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "softness"
+label = "softness"
+type = "float"
+min = 0
+max = 0.2
+default = 0.06
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

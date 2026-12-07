@@ -1,0 +1,24 @@
+format = 2
+
+[effect]
+id = "gl.slide-away-right"
+name = "Slide Away Right"
+kind = "transition"
+category = "Slide"
+order = 551
+description = "The outgoing image slides to the right, uncovering a crossfade to the incoming one"
+family = "slide"
+semantics = ["slide", "horizontal", "blend"]
+
+[licence]
+spdx = "MIT"
+author = "lizhongjian"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SlideAwayRight.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

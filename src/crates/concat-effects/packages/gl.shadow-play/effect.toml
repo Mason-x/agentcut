@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.shadow-play"
+name = "Shadow Play"
+kind = "transition"
+category = "Light"
+order = 536
+description = "The incoming picture is a shadow caster between three colored lamps and the outgoing picture: its shadow arrives huge, blurred and split into colored fringes, shrinks and sharpens into one crisp gray shadow on the outgoing picture, then front light catches the caster and it lights up in color, bright parts first"
+family = "light-fx"
+semantics = ["shadow", "light", "silhouette", "stage", "color", "blur"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ShadowPlay.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "softness"
+label = "softness"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,42 @@
+format = 2
+
+[effect]
+id = "gl.rolls"
+name = "Rolls"
+kind = "transition"
+category = "Motion"
+order = 524
+description = "The outgoing image rolls away around a corner, revealing the incoming one"
+family = "motion-blur"
+semantics = ["rotate", "roll"]
+
+[licence]
+spdx = "MIT"
+author = "Mark Craig"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Rolls.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "mode"
+label = "type"
+type = "int"
+min = 0
+max = 3
+default = 0
+step = 1
+
+[[param]]
+key = "rot_down"
+label = "Rot Down"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

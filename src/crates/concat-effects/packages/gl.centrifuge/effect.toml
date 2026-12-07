@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.centrifuge"
+name = "Centrifuge"
+kind = "transition"
+category = "Motion"
+order = 245
+description = "The outgoing picture is spun like a sample in a centrifuge and separates by weight: its darkest parts let go first and are flung outward in curving spiral streaks, lighter and lighter parts follow, and the incoming picture shows where they left"
+family = "motion-blur"
+semantics = ["spin", "centrifuge", "luminance", "streaks", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Centrifuge.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "separation"
+label = "separation"
+type = "float"
+min = 0
+max = 1
+default = 0.85
+
+[[param]]
+key = "spin"
+label = "spin"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "twist"
+label = "twist"
+type = "float"
+min = 0
+max = 3
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

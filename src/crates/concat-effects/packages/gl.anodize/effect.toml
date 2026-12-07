@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.anodize"
+name = "Anodize"
+kind = "transition"
+category = "Light"
+order = 205
+description = "The outgoing picture is anodized like titanium: as the voltage climbs, interference colors run over it through bronze, purple, blue, gold, pink and green, its bright and dark parts a step apart so its shapes stay readable, and under the running colors it becomes the incoming picture, which loses the oxide and gets its own colors back"
+family = "light-fx"
+semantics = ["color", "metal", "light", "rainbow", "dissolve"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Anodize.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "voltage"
+label = "voltage"
+type = "float"
+min = 0.5
+max = 2
+default = 1.2
+
+[[param]]
+key = "relief"
+label = "relief"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

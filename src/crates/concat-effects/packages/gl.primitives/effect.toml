@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.primitives"
+name = "Primitives"
+kind = "transition"
+category = "Creative"
+order = 496
+description = "Flat red, yellow and blue circles, squares and triangles pop onto the outgoing picture one after another with a springy overshoot and a little spin, the incoming picture popping inside each a beat later, until a last red ring opens from the middle over the whole frame"
+family = "creative"
+semantics = ["shapes", "pop", "graphic", "motion_design", "circles", "squares", "triangles"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Primitives.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "lag"
+label = "lag"
+type = "float"
+min = 0
+max = 0.2
+default = 0.07
+
+[[param]]
+key = "color1"
+label = "color1"
+type = "color"
+min = 0
+max = 4294967295
+default = 3896849407
+
+[[param]]
+key = "color2"
+label = "color2"
+type = "color"
+min = 0
+max = 4294967295
+default = 4207030015
+
+[[param]]
+key = "color3"
+label = "color3"
+type = "color"
+min = 0
+max = 4294967295
+default = 558213375
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

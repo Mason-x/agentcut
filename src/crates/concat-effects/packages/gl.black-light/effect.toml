@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.black-light"
+name = "Black Light"
+kind = "transition"
+category = "Light"
+order = 217
+description = "The house lights go out and ultraviolet comes on: the outgoing picture's whites glow lavender and its saturated colors turn neon with a soft halo over a deep violet dark; the incoming picture's most fluorescent parts light up first, the rest follows, then white light comes back on it"
+family = "light-fx"
+semantics = ["light", "neon", "glow", "ultraviolet", "color", "stage"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BlackLight.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

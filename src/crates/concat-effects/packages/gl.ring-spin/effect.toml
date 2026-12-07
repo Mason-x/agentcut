@@ -1,0 +1,75 @@
+format = 2
+
+[effect]
+id = "gl.ring-spin"
+name = "Ring Spin"
+kind = "transition"
+category = "Motion"
+order = 521
+description = "The frame is cut into concentric rings that spin like the dials of a combination lock, in alternating directions and blurred with speed, one after another from the center outward; each ring overshoots a little and locks into place on the incoming image"
+family = "motion-blur"
+semantics = ["rotate", "circle", "rings", "motion_blur"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RingSpin.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rings"
+label = "rings"
+type = "int"
+min = 2
+max = 12
+default = 6
+step = 1
+
+[[param]]
+key = "square"
+label = "square"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "turns"
+label = "turns"
+type = "int"
+min = 1
+max = 3
+default = 1
+step = 1
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.8
+default = 0.5
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "settle"
+label = "settle"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

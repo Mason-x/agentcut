@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.halftone"
+name = "Halftone"
+kind = "transition"
+category = "Geometric"
+order = 380
+description = "The image breaks into printed halftone dots whose size follows its shades, the dots reshape into the incoming image, then merge back into it"
+family = "geometric"
+semantics = ["dots", "pattern", "retro"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Halftone.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "dots"
+label = "dots"
+type = "float"
+min = 4
+max = 80
+default = 28
+
+[[param]]
+key = "angle"
+label = "angle"
+type = "float"
+min = 0
+max = 90
+default = 45
+
+[[param]]
+key = "paper"
+label = "paper"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

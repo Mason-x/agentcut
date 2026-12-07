@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.hyperbolic-mosaic"
+name = "Hyperbolic Mosaic"
+kind = "transition"
+category = "Glitch"
+order = 401
+description = "The camera pulls back and the outgoing image turns out to be one tile of a curved mosaic on a hyperbolic plane, six tiles meeting at every corner and shrinking endlessly toward a round rim, alternating between the two images; the mosaic glides one tile over and the camera pushes into the incoming image"
+family = "glitch"
+semantics = ["hyperbolic", "tiling", "mosaic", "geometry", "math"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/HyperbolicMosaic.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "joints"
+label = "joints"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

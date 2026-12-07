@@ -1,0 +1,73 @@
+format = 2
+
+[effect]
+id = "gl.pinch-lift"
+name = "Pinch Lift"
+kind = "transition"
+category = "3D"
+order = 481
+description = "The outgoing image is pinched at one point like a handkerchief: its sides drop and swing in under the pinch, gathering into hanging pleats, then it is let go and falls down out of the frame, revealing the incoming image behind its shadow"
+family = "3d-motion"
+semantics = ["fabric", "fold", "gravity", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/PinchLift.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "pleats"
+label = "pleats"
+type = "float"
+min = 4
+max = 24
+default = 9
+step = 1
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0
+max = 1
+default = 0.8
+
+[[param]]
+key = "swing"
+label = "swing"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

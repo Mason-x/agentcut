@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.cloud-banks"
+name = "Cloud Banks"
+kind = "transition"
+category = "Creative"
+order = 259
+description = "The outgoing image's flat tones pile up into four banks of round clouds drifting past each other; puffs in the incoming image's colors well up inside each bank and swell until it has changed color, then the clouds melt into the incoming image"
+family = "creative"
+semantics = ["clouds", "layers", "flat", "palette", "parallax", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CloudBanks.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "drift"
+label = "drift"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

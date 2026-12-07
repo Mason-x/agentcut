@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.rough-to-fine"
+name = "Rough To Fine"
+kind = "transition"
+category = "Glitch"
+order = 527
+description = "Huge flat tilted squares in the incoming image's colors slap over the frame, then smaller ones tilted another way, and smaller still, layer on layer, until the heap of squares turns out to be the incoming image"
+family = "glitch"
+semantics = ["squares", "mosaic", "flat", "layers", "abstract", "collage"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RoughToFine.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "big"
+label = "big"
+type = "float"
+min = 0.6
+max = 2.5
+default = 1
+
+[[param]]
+key = "kick"
+label = "kick"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.45

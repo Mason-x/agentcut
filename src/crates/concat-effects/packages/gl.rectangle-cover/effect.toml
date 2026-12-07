@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.rectangle-cover"
+name = "Rectangle Cover"
+kind = "transition"
+category = "Creative"
+order = 513
+description = "A rectangle grows from the center to cover the outgoing image, then shrinks to reveal the incoming one"
+family = "creative"
+semantics = ["box", "shape", "iris"]
+
+[licence]
+spdx = "MIT"
+author = "martiniti"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/RectangleCover.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bgcolor"
+label = "bgcolor"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

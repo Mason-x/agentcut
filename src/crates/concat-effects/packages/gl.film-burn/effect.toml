@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.film-burn"
+name = "Film Burn"
+kind = "transition"
+category = "Light"
+order = 337
+description = "Glowing film-burn light leaks wash over the image and reveal the incoming one"
+family = "light-fx"
+semantics = ["burn", "film", "light_leak"]
+
+[licence]
+spdx = "MIT"
+author = "Anastasia Dunbar"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FilmBurn.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "seed"
+label = "Seed"
+type = "float"
+min = 0
+max = 4.62
+default = 2.31
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

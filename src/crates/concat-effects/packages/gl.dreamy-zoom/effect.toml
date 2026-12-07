@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.dreamy-zoom"
+name = "Dreamy Zoom"
+kind = "transition"
+category = "Zoom"
+order = 317
+description = "Zooms and rotates into a bright flash, then out to the incoming image"
+family = "zoom"
+semantics = ["zoom", "rotate", "flash"]
+
+[licence]
+spdx = "MIT"
+author = "Zeh Fernando"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/DreamyZoom.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rotation"
+label = "rotation"
+type = "float"
+min = 0
+max = 12
+default = 6
+
+[[param]]
+key = "scale"
+label = "scale"
+type = "float"
+min = 0
+max = 2.4
+default = 1.2
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.2

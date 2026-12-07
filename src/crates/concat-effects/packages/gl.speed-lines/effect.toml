@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.speed-lines"
+name = "Speed Lines"
+kind = "transition"
+category = "Zoom"
+order = 575
+description = "Comic-style speed lines shoot in from the edges of the frame toward a focus point as the outgoing image punches in; at the peak it cuts to the incoming image, which settles back as the lines retract to the edges"
+family = "zoom"
+semantics = ["comic", "lines", "radial", "zoom", "stylized"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/SpeedLines.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "center_x"
+label = "center X"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "center_y"
+label = "center Y"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "line_color"
+label = "line Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294967295
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 30
+max = 240
+default = 110
+
+[[param]]
+key = "focus"
+label = "focus"
+type = "float"
+min = 0
+max = 1
+default = 0.35
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0
+max = 0.5
+default = 0.12
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

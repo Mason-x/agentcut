@@ -1,0 +1,32 @@
+format = 2
+
+[effect]
+id = "gl.buffering"
+name = "Buffering"
+kind = "transition"
+category = "Distort"
+order = 234
+description = "Five dots of the incoming picture pop up in a row and hop in a staggered wave like a loading indicator, stretching in the air and squashing on landing, then huddle together, melt into one gooey bar and swell into the full frame"
+family = "distortion"
+semantics = ["dots", "bounce", "liquid", "graphic", "reveal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Buffering.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "gooeyness"
+label = "gooeyness"
+type = "float"
+min = 0
+max = 0.15
+default = 0.08
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

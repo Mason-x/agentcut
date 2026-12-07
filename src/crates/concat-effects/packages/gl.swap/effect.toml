@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.swap"
+name = "Swap"
+kind = "transition"
+category = "3D"
+order = 610
+description = "The two images swap places in 3D, with a floor reflection"
+family = "3d-motion"
+semantics = ["3d", "swap", "reflection"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Swap.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "reflection"
+label = "reflection"
+type = "float"
+min = 0
+max = 1
+default = 0.4
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 1
+default = 0.2
+
+[[param]]
+key = "depth"
+label = "depth"
+type = "float"
+min = 0
+max = 6
+default = 3
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.fur-shake"
+name = "Fur Shake"
+kind = "transition"
+category = "Dissolve"
+order = 357
+description = "The outgoing picture grows a thick coat of fur and shakes itself like a wet animal: the skin rolls from side to side, the long hair whips after it, and each lash leaves more of the coat in the colors of the incoming picture, which settles and grows smooth again"
+family = "organic-dissolve"
+semantics = ["fur", "shake", "animal", "playful", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/FurShake.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "fur"
+label = "fur"
+type = "float"
+min = 0.04
+max = 0.16
+default = 0.13
+
+[[param]]
+key = "density"
+label = "density"
+type = "float"
+min = 40
+max = 100
+default = 80
+
+[[param]]
+key = "shake"
+label = "shake"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

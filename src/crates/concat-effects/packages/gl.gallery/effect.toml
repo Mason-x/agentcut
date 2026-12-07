@@ -1,0 +1,72 @@
+format = 2
+
+[effect]
+id = "gl.gallery"
+name = "Gallery"
+kind = "transition"
+category = "Slide"
+order = 359
+description = "The camera pulls back from the outgoing image to show it as a slide hanging in a row on a wall in perspective, the row glides along as each slide turns away from the center, and the camera moves back in on the incoming slide until it fills the frame"
+family = "slide"
+semantics = ["3d", "perspective", "gallery", "slide", "reflection", "directional"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Gallery.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "direction"
+label = "direction"
+type = "float"
+min = -1
+max = 1
+default = 1
+
+[[param]]
+key = "tilt"
+label = "tilt"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[[param]]
+key = "gap"
+label = "gap"
+type = "float"
+min = 0
+max = 1
+default = 0.15
+
+[[param]]
+key = "zoom"
+label = "zoom"
+type = "float"
+min = 0.2
+max = 3
+default = 2
+
+[[param]]
+key = "reflection"
+label = "reflection"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "background"
+label = "background"
+type = "color"
+min = 0
+max = 4294967295
+default = 303174911
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

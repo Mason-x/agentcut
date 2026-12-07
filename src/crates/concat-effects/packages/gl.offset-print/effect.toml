@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.offset-print"
+name = "Offset Print"
+kind = "transition"
+category = "Stylized"
+order = 460
+description = "Separates the image into grainy fluorescent pink, teal, and yellow soy-ink offset plates that drift out of registration, swap to the incoming plates, and snap back together"
+family = "stylized"
+semantics = ["print", "offset", "halftone", "retro", "color"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/OffsetPrint.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "misregister"
+label = "misregister"
+type = "float"
+min = 0.01
+max = 0.12
+default = 0.045
+
+[[param]]
+key = "grain"
+label = "grain"
+type = "float"
+min = 0
+max = 0.6
+default = 0.22
+
+[[param]]
+key = "paper_color"
+label = "paper Color"
+type = "color"
+min = 0
+max = 4294967295
+default = 4159891199
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.48

@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.crazy-parametric-fun"
+name = "Crazy Parametric Fun"
+kind = "transition"
+category = "Distort"
+order = 278
+description = "The outgoing image is pulled along a parametric curve into a psychedelic swirl"
+family = "distortion"
+semantics = ["distort", "psychedelic"]
+
+[licence]
+spdx = "MIT"
+author = "mandubian"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/CrazyParametricFun.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "a"
+label = "a"
+type = "float"
+min = 0
+max = 8
+default = 4
+
+[[param]]
+key = "b"
+label = "b"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "amplitude"
+label = "amplitude"
+type = "float"
+min = 0
+max = 240
+default = 120
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 1
+default = 0.1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

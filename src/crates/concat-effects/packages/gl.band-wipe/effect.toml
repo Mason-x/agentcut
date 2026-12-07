@@ -1,0 +1,58 @@
+format = 2
+
+[effect]
+id = "gl.band-wipe"
+name = "Band Wipe"
+kind = "transition"
+category = "Wipe"
+order = 212
+description = "Alternating bands wipe in from opposite sides together and interleave like fingers, while both images stay still"
+family = "wipe"
+semantics = ["wipe", "stripes", "interleave", "horizontal"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/BandWipe.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "bands"
+label = "bands"
+type = "int"
+min = 2
+max = 40
+default = 8
+step = 1
+
+[[param]]
+key = "vertical"
+label = "vertical"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "smoothness"
+label = "smoothness"
+type = "float"
+min = 0
+max = 0.2
+default = 0.02
+
+[[param]]
+key = "stagger"
+label = "stagger"
+type = "float"
+min = 0
+max = 0.8
+default = 0.1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

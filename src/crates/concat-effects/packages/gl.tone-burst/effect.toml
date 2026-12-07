@@ -1,0 +1,80 @@
+format = 2
+
+[effect]
+id = "gl.tone-burst"
+name = "Tone Burst"
+kind = "transition"
+category = "Stylized"
+order = 627
+description = "The brightest parts of the outgoing image burst into flat vivid color, and a run of five colors pours down through its tones from light to dark; the contours bend into the shapes of the incoming image, whose lights open first and whose shadows close the run"
+family = "stylized"
+semantics = ["color", "flat", "poster", "pop", "luminance", "contour", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ToneBurst.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "color1"
+label = "color1"
+type = "color"
+min = 0
+max = 4294967295
+default = 4292562175
+
+[[param]]
+key = "color2"
+label = "color2"
+type = "color"
+min = 0
+max = 4294967295
+default = 4285222143
+
+[[param]]
+key = "color3"
+label = "color3"
+type = "color"
+min = 0
+max = 4294967295
+default = 3676930303
+
+[[param]]
+key = "color4"
+label = "color4"
+type = "color"
+min = 0
+max = 4294967295
+default = 1546231551
+
+[[param]]
+key = "color5"
+label = "color5"
+type = "color"
+min = 0
+max = 4294967295
+default = 444645375
+
+[[param]]
+key = "spread"
+label = "spread"
+type = "float"
+min = 0
+max = 1
+default = 0.3
+
+[[param]]
+key = "softness"
+label = "softness"
+type = "float"
+min = 0
+max = 0.06
+default = 0.03
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

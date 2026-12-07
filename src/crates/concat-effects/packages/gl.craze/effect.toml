@@ -1,0 +1,41 @@
+format = 2
+
+[effect]
+id = "gl.craze"
+name = "Craze"
+kind = "transition"
+category = "Creative"
+order = 277
+description = "The outgoing image is a brittle coat on a sheet pulled from both sides: it stretches, a crack runs down its middle and gapes open, then cracks run down the middle of every piece in turn, each strip snapping back to its own width as the gaps widen onto the incoming image, until the strips lose their grip and drop out of the frame"
+family = "creative"
+semantics = ["physical", "stretch", "crack", "strips", "gravity"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Craze.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "levels"
+label = "levels"
+type = "int"
+min = 1
+max = 4
+default = 3
+step = 1
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "float"
+min = 0
+max = 1
+default = 0.45
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

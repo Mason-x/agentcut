@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.umbrella"
+name = "Umbrella"
+kind = "transition"
+category = "3D"
+order = 641
+description = "Seen from above, an umbrella made of the incoming picture pops open over the outgoing one: a furled star of pleats spins as its ribs spread and stretch the fabric into taut shaded panels with a scalloped hem and a soft shadow, then the canopy rises toward the camera and flattens out to fill the frame"
+family = "3d-motion"
+semantics = ["umbrella", "open", "3d", "object", "playful"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Umbrella.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "ribs"
+label = "ribs"
+type = "int"
+min = 5
+max = 12
+default = 8
+step = 1
+
+[[param]]
+key = "shading"
+label = "shading"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "spin"
+label = "spin"
+type = "float"
+min = 0
+max = 3
+default = 1.6
+
+[[param]]
+key = "metal"
+label = "metal"
+type = "color"
+min = 0
+max = 4294967295
+default = 3435642367
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

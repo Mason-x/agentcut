@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.three-inks"
+name = "Three Inks"
+kind = "transition"
+category = "Dissolve"
+order = 616
+description = "The outgoing image is reduced to three flat inks that overprint, light and dark, warm and cool, green and purple; one after another their shapes snap into a slanted plane, a disc and a band, which glide and turn through each other while they take the incoming image's colors, then break one after another into its shapes"
+family = "organic-dissolve"
+semantics = ["overprint", "ink", "flat", "poster", "palette", "geometric", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/ThreeInks.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2
+default = 1
+
+[[param]]
+key = "size"
+label = "size"
+type = "float"
+min = 0.5
+max = 1.5
+default = 1
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

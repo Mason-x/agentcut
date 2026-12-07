@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.shoal"
+name = "Shoal"
+kind = "transition"
+category = "3D"
+order = 538
+description = "The outgoing picture turns out to be a dense shoal of silvery fish, every fish carrying its patch of it; startled, they dart, flash and turn round in a wave from the middle outward, and their other flank is the incoming picture, which swims still and smooths flat"
+family = "3d-motion"
+semantics = ["fish", "organic", "water", "tiles", "3d"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Shoal.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "rows"
+label = "rows"
+type = "float"
+min = 5
+max = 16
+default = 8
+
+[[param]]
+key = "shine"
+label = "shine"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "startle"
+label = "startle"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.52

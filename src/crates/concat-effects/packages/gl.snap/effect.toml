@@ -1,0 +1,48 @@
+format = 2
+
+[effect]
+id = "gl.snap"
+name = "Snap"
+kind = "transition"
+category = "Creative"
+order = 562
+description = "The outgoing image spans the frame like a plank held at its sides: it sags in the middle under its own weight, a jagged crack runs up from the bottom, and the two halves snap apart, swing down around their outer top corners and drop out of the frame, revealing the incoming image under their shadow"
+family = "creative"
+semantics = ["physical", "gravity", "break", "crack", "fall"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Snap.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "sag"
+label = "sag"
+type = "float"
+min = 0
+max = 0.2
+default = 0.12
+
+[[param]]
+key = "jaggedness"
+label = "jaggedness"
+type = "float"
+min = 0
+max = 0.1
+default = 0.035
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "color"
+min = 0
+max = 4294967295
+default = 128
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

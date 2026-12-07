@@ -1,0 +1,49 @@
+format = 2
+
+[effect]
+id = "gl.whittle"
+name = "Whittle"
+kind = "transition"
+category = "Slide"
+order = 669
+description = "Straight cuts are scored across the outgoing image one after another, and each time the piece beyond the cut lifts and slides away along it, whittling the image down to a small polygon that slides off last and uncovers the incoming image"
+family = "slide"
+semantics = ["cut", "slice", "slide", "shadow"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Whittle.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "cuts"
+label = "cuts"
+type = "int"
+min = 2
+max = 6
+default = 5
+step = 1
+
+[[param]]
+key = "score"
+label = "score"
+type = "color"
+min = 0
+max = 4294967295
+default = 4294436569
+
+[[param]]
+key = "shadow"
+label = "shadow"
+type = "color"
+min = 0
+max = 4294967295
+default = 115
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

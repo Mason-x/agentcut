@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.braid"
+name = "Braid"
+kind = "transition"
+category = "Creative"
+order = 231
+description = "The outgoing image's tones draw out into four broad flat ribbons braided over and under each other, running across the frame; the incoming image's colors travel down them one ribbon at a time while the ground changes behind, then the braid loosens into the incoming image"
+family = "creative"
+semantics = ["braid", "ribbons", "flat", "poster", "palette", "abstract"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Braid.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "thick"
+label = "thick"
+type = "float"
+min = 0.05
+max = 0.16
+default = 0.085
+
+[[param]]
+key = "vivid"
+label = "vivid"
+type = "float"
+min = 0
+max = 2.5
+default = 1.5
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.5

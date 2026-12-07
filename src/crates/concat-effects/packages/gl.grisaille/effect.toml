@@ -1,0 +1,40 @@
+format = 2
+
+[effect]
+id = "gl.grisaille"
+name = "Grisaille"
+kind = "transition"
+category = "Dissolve"
+order = 379
+description = "A warm brown wash is brushed over the outgoing picture until it is a sepia monochrome; under the brush the monochrome turns into the incoming picture, then transparent color glazes are brushed on one hue at a time, warm colors first, then greens, then blues, until it is in full color"
+family = "organic-dissolve"
+semantics = ["painting", "brush", "sepia", "monochrome", "color", "organic"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/Grisaille.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "warmth"
+label = "warmth"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[[param]]
+key = "brushiness"
+label = "brushiness"
+type = "float"
+min = 0
+max = 1
+default = 0.6
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

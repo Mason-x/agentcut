@@ -1,0 +1,57 @@
+format = 2
+
+[effect]
+id = "gl.whip-tilt"
+name = "Whip Tilt"
+kind = "transition"
+category = "3D"
+order = 666
+description = "The camera tilts fast from the outgoing image to the incoming one, set edge to edge at an angle above it, streaking both in perspective with a vertical motion blur"
+family = "3d-motion"
+semantics = ["3d", "rotate", "motion_blur", "vertical"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/WhipTilt.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "down"
+label = "down"
+type = "bool"
+min = 0
+max = 1
+default = 0
+step = 1
+
+[[param]]
+key = "blur"
+label = "blur"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "chroma"
+label = "chroma"
+type = "float"
+min = 0
+max = 1
+default = 0.5
+
+[[param]]
+key = "perspective"
+label = "perspective"
+type = "float"
+min = 0
+max = 1
+default = 0.7
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.3

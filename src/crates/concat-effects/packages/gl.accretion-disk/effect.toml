@@ -1,0 +1,56 @@
+format = 2
+
+[effect]
+id = "gl.accretion-disk"
+name = "Accretion Disk"
+kind = "transition"
+category = "3D"
+order = 201
+description = "A black hole opens in the outgoing picture and shears it into a glowing disk of its own colors; the camera swings down to the edge of the disk, whose far side is seen bent up over the dark shadow, with the incoming picture as the sky warped all around; the disk is swallowed, the hole evaporates and the sky straightens out"
+family = "3d-motion"
+semantics = ["space", "black_hole", "lens", "3d", "distort"]
+
+[licence]
+spdx = "MIT"
+author = "gre"
+source = "https://github.com/gl-transitions/gl-transitions/blob/master/transitions/AccretionDisk.glsl"
+evidence = "npm gl-transitions@3.7.0 gl-transitions.json (MIT)"
+checked = "2026-12-07"
+
+[[param]]
+key = "tilt"
+label = "tilt"
+type = "float"
+min = 0
+max = 1.45
+default = 1.36
+
+[[param]]
+key = "hole_size"
+label = "hole Size"
+type = "float"
+min = 0.03
+max = 0.14
+default = 0.085
+
+[[param]]
+key = "glow"
+label = "glow"
+type = "float"
+min = 0
+max = 1.5
+default = 0.8
+
+[[param]]
+key = "hole"
+label = "hole"
+type = "color"
+min = 0
+max = 4294967295
+default = 255
+
+[transition]
+entry = "effect.wgsl"
+
+[card]
+progress = 0.58
