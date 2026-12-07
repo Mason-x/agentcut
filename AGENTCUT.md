@@ -1,0 +1,119 @@
+# agentcut
+
+agentcut is a video editing engine for software agents, forked from
+[Concat](https://github.com/jub0t/Concat). An agent drives it headless over
+MCP or JSON-RPC. The agent describes the cut it wants and checks the result
+with the engine's own eyes and ears before exporting.
+
+It is general-purpose. Nothing in it belongs to one client: any program that
+speaks MCP or JSON-RPC can use it, and client-specific glue lives in the
+client.
+
+## Why Concat
+
+Concat was built API-first, which is why it is the base:
+
+- **Engine and window are separate.** The editing engine lives in its own
+  crates, and the window is one client of its API. Apart from the window's
+  crate, nothing in the workspace depends on the UI toolkit (Slint).
+- **It already has headless transports.**
+  - An MCP server whose tools are generated from the API's request types.
+  - JSON-RPC over stdio or a socket, with a token and allowed roots.
+  - A command line for probing, rendering and previews.
+- **Edits are checked transactions, with undo.** Several edits can be sent
+  as one batch.
+- **Time is kept in flicks** (1/705,600,000 s), so common frame rates and
+  sample rates divide it evenly.
+- **Compositing runs on the GPU** (wgpu) in linear light. Export links
+  FFmpeg directly, with hardware encoders.
+- **Effects, transitions and looks are packages.** Each package is a
+  manifest with parameter ranges, a WGSL shader and pixel probes that test
+  it.
+
+## Branches and upstream
+
+- `main` mirrors upstream `main` and is never committed to. GitHub's
+  "Sync fork" keeps it current.
+- `agentcut` is where the work happens. It starts from an upstream release
+  tag (now `v0.2.13`), and each later upstream release is merged into it.
+- Changes are additive where possible: new crates (`agentcut-*`), new effect
+  packages and new API methods. An upstream file is edited only when there
+  is no other way, and every such edit is listed at the end of this file.
+- Nothing is sent upstream.
+
+## Licence
+
+- **The code.** agentcut is AGPL-3.0-or-later, inherited from Concat (see
+  `LICENSE` and `LICENSING.md`). Anyone who receives a build, or uses a
+  modified build over a network, is entitled to its source, which is this
+  repository.
+- **Your videos.** Videos made with the engine are not covered by the AGPL.
+- **The window.** Concat's window uses Slint under GPL-3.0. agentcut's
+  headless builds don't include it.
+- **The name.** "Concat" is its author's trademark (`TRADEMARK.md`).
+  agentcut builds are not Concat, and a distributed build must not carry
+  Concat's name or icon.
+- **Assets.** Every asset in agentcut's catalogue will carry its licence,
+  and a policy decides what may be used. By default, an asset is admitted
+  only if its licence allows commercial use and modification without
+  share-alike: CC0 and public domain, CC BY with a named author, MIT, BSD,
+  Apache-2.0, ISC and OFL. Non-commercial (NC), no-derivatives (ND),
+  share-alike (SA) and unknown licences are rejected.
+- **Excluded until checked.** Two upstream assets fail that policy or have
+  not been checked against it yet, so agentcut's tools don't use them:
+  - the Robust Video Matting weights (GPL-3.0);
+  - the sound library Concat downloads from `concatapp/assets` (licences
+    not yet checked).
+
+## Building and running
+
+On Linux, fetch the pinned FFmpeg build upstream CI uses (which includes
+`libopenh264` and `libkvazaar`) and optionally install Mesa's software Vulkan
+driver (`vulkan-swrast` / lavapipe, needed for the GPU driver-crash CPU
+fallback test):
+
+```sh
+scripts/agentcut/ffmpeg.sh       # fetches CI FFmpeg into src/target/ci-ffmpeg/dev
+source scripts/agentcut/env.sh   # points at CI FFmpeg and system ONNX Runtime
+cd src                           # the Cargo workspace is src/, not the repo root
+cargo build -p concat-mcp -p concat-cli
+```
+
+The toolchain is pinned in `src/rust-toolchain.toml`, and rustup installs it
+on first use.
+
+**Running it headless.** `target/debug/concat-mcp headless` serves MCP over
+stdio. The server writes only under your home folder unless
+`CONCAT_MCP_ROOTS` lists other folders. `docs/MCP.md` describes the tools.
+
+**Checks and smoke test.**
+- `scripts/agentcut/check.sh [log-folder]` runs upstream CI's engine checks on
+  this machine: format, models, clippy with warnings as errors, the workspace
+  tests on a real GPU, the uncontested 4K shader budget test, the corpus and
+  the doc tests.
+- `scripts/agentcut/smoke.py` drives both JSON-RPC (`concat-cli api`) and MCP
+  (`concat-mcp headless`) end to end, exports an H.264 clip with a transition,
+  and checks streams, frame count, and audio/video duration parity with
+  `ffprobe`.
+
+## Plan
+
+| Step | What | Done when |
+|---|---|---|
+| M0 Fork | Fork, pinned toolchain, headless build, upstream's engine checks, smoke test | Checks pass; the smoke test exports |
+| M1 Declarative edit spec | The agent sends the whole edit as one document: tracks, clips, transitions, titles, looks and audio. Three tools handle it. `spec_validate` checks the spec. `spec_apply` diffs it against the project and commits the difference as one atomic batch. `spec_read` returns the project as a spec. The agent names things; the engine maps names to its ids. | Applying the same spec twice changes nothing the second time; errors point at the offending field |
+| M2 Eyes and ears | `cuts_filmstrip` shows the frames around each cut. `contact_sheet` shows the whole cut at a glance. `audio_report` gives loudness (LUFS), true peak, silences and clipping. `timeline_lint` finds gaps, flash frames, text outside the safe area, overlapping titles, transitions longer than their clips, and pops at cuts. | Every fault planted in a test project is found |
+| M3 Catalogue and licences | Effect manifests gain `[licence]` (SPDX, author, source, evidence, date checked), `family` and `semantics`. A catalogue test fails on a disallowed or unknown licence. Imports: GL Transitions (GLSL to WGSL, with generated probes, adapted shaders excluded), Kdenlive's CC0 luma wipes as one wipe with a luma parameter, and CC0 LUTs. An API method imports a `.cube` LUT. | Catalogue test and every new package's probes pass |
+| M4 Determinism and finish | Every random choice is seeded, so a spec re-renders identically. Draft and final presets. Loudness normalisation (default −14 LUFS, −1 dBTP) and ducking under speech. | Two renders hash the same; the loudness report meets the target |
+| M5 Overlays | Lottie (velato/vello), image sequences and APNG, animated emoji sets, and SVG icons (resvg) | Overlays land on the right frame |
+
+Clients connect over MCP or JSON-RPC. Upstream already plans editing the
+project that is open in the window ("live mode", upstream issue #337), so
+agentcut doesn't build that.
+
+## Upstream files changed
+
+- `src/crates/concat-media/src/audio.rs`: track `Feed::end` as `self.end.max(end)` in `mux()` so encoders with B-frames (such as NVENC `p5`) don't pull the video end timestamp backwards on trailing reordered B-frames and truncate the end of the audio stream; added B-frame mux regression test.
+- `src/crates/concat-media/src/encode.rs`: honour `hardware: false` for `VideoCodec::Hevc` on Linux and Windows (falling back to `libkvazaar` / `hevc_mf`, matching `VideoCodec::H264`) instead of always picking `hevc_nvenc` first.
+- `src/crates/concat-host/tests/export.rs`: set `hardware: codec == VideoCodec::Hevc` in the `picture()` test helper to match `an_export_decodes_on_the_hardware_when_preferred`'s `hardware: true` probe at `160x90` (Kvazaar requires dimensions divisible by 8).
+- `src/crates/concat-text/src/lib.rs`: allow 1px anti-aliasing tolerance (`right - left <= rendered.block_width + 1`) in `a_box_smaller_than_the_words_grows_to_hold_them` for centred plates whose fractional width rounds down (seen with Liberation Sans on Arch/Omarchy).

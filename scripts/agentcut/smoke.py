@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Smoke test: drive the engine headless, end to end, and check the export.
+
+    source scripts/agentcut/env.sh
+    scripts/agentcut/smoke.py [--bin-dir DIR] [--work DIR]
+
+It makes two 3-second test clips with FFmpeg (1080p30, with a tone each).
+Then it does two things:
+
+- Over JSON-RPC (`concat-cli api`), it asks for the version and checks that
+  the transition it is about to use is in the catalogue.
+- Over MCP (`concat-mcp headless`), it creates a project, imports both
+  clips, lays them end to end, puts a transition over the cut, saves, draws
+  the frame at the cut, and exports H.264.
+
+ffprobe then checks the export: H.264 at 1920x1080 and 30 fps, 180 frames,
+with AAC sound. The script exits non-zero if any step fails.
+
+env.sh first, so the binaries load the FFmpeg they were built against.
+"""
+
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+TRANSITION = "concat.whip-pan"
+
+
+class Failure(Exception):
+    pass
+
+
+def tool_path(name):
+    """FFmpeg's own tools from FFMPEG_DIR when env.sh set it, so they load
+    the libraries LD_LIBRARY_PATH points at; the system's otherwise."""
+    folder = os.environ.get("FFMPEG_DIR")
+    if folder and (pathlib.Path(folder) / "bin" / name).exists():
+        return str(pathlib.Path(folder) / "bin" / name)
+    found = shutil.which(name)
+    if not found:
+        raise Failure(f"{name} is not on PATH")
+    return found
+
+
+def run(command):
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode != 0:
+        raise Failure(f"{command[0]} failed: {done.stderr.strip()[-800:]}")
+    return done.stdout
+
+
+def make_clip(out, source, tone):
+    run([
+        tool_path("ffmpeg"), "-v", "error", "-y",
+        "-f", "lavfi", "-i", f"{source}=size=1920x1080:rate=30:duration=3",
+        "-f", "lavfi", "-i", f"sine=frequency={tone}:sample_rate=48000:duration=3",
+        "-c:v", "mpeg4", "-q:v", "2", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-shortest", str(out),
+    ])
+
+
+def step(name, started, note=""):
+    print(f"ok   {name:<22} {time.monotonic() - started:7.2f}s  {note}".rstrip())
+
+
+def json_rpc(binary):
+    """Two calls over the stdin transport, one line each."""
+    calls = [
+        {"jsonrpc": "2.0", "id": 1, "method": "version"},
+        {"jsonrpc": "2.0", "id": 2, "method": "catalogue.list", "params": {"kind": "transition"}},
+    ]
+    started = time.monotonic()
+    out = subprocess.run(
+        [binary, "api"],
+        input="".join(json.dumps(call) + "\n" for call in calls),
+        capture_output=True, text=True, timeout=120,
+    )
+    if out.returncode != 0:
+        raise Failure(f"concat-cli api exited {out.returncode}: {out.stderr.strip()[-800:]}")
+    replies = {}
+    for line in out.stdout.splitlines():
+        message = json.loads(line)
+        if "id" in message:
+            replies[message["id"]] = message
+    for call in calls:
+        reply = replies.get(call["id"])
+        if reply is None or "error" in reply:
+            raise Failure(f"JSON-RPC {call['method']}: {json.dumps(reply)[:800]}")
+    step("json-rpc version", started, json.dumps(replies[1]["result"]))
+    ids = [package.get("id") for package in replies[2]["result"]]
+    if TRANSITION not in ids:
+        raise Failure(f"{TRANSITION} is not among the {len(ids)} transitions")
+    step("json-rpc catalogue", started, f"{len(ids)} transitions, {TRANSITION} among them")
+
+
+class Mcp:
+    """An MCP client over the server's stdin and stdout."""
+
+    def __init__(self, binary, roots, log):
+        self.proc = subprocess.Popen(
+            [binary, "headless"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
+            text=True, bufsize=1,
+            env=dict(os.environ, CONCAT_MCP_ROOTS=str(roots)),
+        )
+        self.last = 0
+        self.request("initialize", {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "agentcut-smoke", "version": "0"},
+        })
+        self.send({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}})
+
+    def send(self, message):
+        self.proc.stdin.write(json.dumps(message) + "\n")
+        self.proc.stdin.flush()
+
+    def request(self, method, params):
+        self.last += 1
+        self.send({"jsonrpc": "2.0", "id": self.last, "method": method, "params": params})
+        while True:
+            line = self.proc.stdout.readline()
+            if not line:
+                raise Failure(f"the MCP server closed during {method}")
+            reply = json.loads(line)
+            if reply.get("id") != self.last:
+                continue
+            if "error" in reply:
+                raise Failure(f"{method}: {json.dumps(reply['error'])[:800]}")
+            return reply["result"]
+
+    def tool(self, name, /, *, note=None, **arguments):
+        # name is positional-only: project_create takes a `name` of its own.
+        started = time.monotonic()
+        result = self.request("tools/call", {"name": name, "arguments": arguments})
+        data = result.get("structuredContent")
+        if data is None:
+            text = "".join(c.get("text", "") for c in result.get("content", []) if c.get("type") == "text")
+            try:
+                data = json.loads(text)
+            except ValueError:
+                data = text
+        if result.get("isError"):
+            raise Failure(f"{name}: {json.dumps(data)[:800]}")
+        step(f"mcp {name}", started, note(data) if note else "")
+        return data
+
+    def close(self):
+        self.proc.stdin.close()
+        self.proc.wait(timeout=120)
+
+
+def check_export(out):
+    probe = json.loads(run([
+        tool_path("ffprobe"), "-v", "error", "-count_frames",
+        "-show_streams", "-show_format", "-of", "json", str(out),
+    ]))
+    video = [s for s in probe["streams"] if s["codec_type"] == "video"]
+    audio = [s for s in probe["streams"] if s["codec_type"] == "audio"]
+    if len(video) != 1 or len(audio) != 1:
+        raise Failure(f"expected one video and one audio stream, got {len(video)} and {len(audio)}")
+    v, a = video[0], audio[0]
+    found = {
+        "video codec": v["codec_name"],
+        "size": f"{v['width']}x{v['height']}",
+        "rate": v["r_frame_rate"],
+        "frames": v.get("nb_read_frames"),
+        "audio codec": a["codec_name"],
+    }
+    wanted = {
+        "video codec": "h264",
+        "size": "1920x1080",
+        "rate": "30/1",
+        "frames": "180",
+        "audio codec": "aac",
+    }
+    wrong = {k: (found[k], wanted[k]) for k in wanted if found[k] != wanted[k]}
+    if wrong:
+        raise Failure("the export is not what was asked for: "
+                      + ", ".join(f"{k} {got} (wanted {want})" for k, (got, want) in wrong.items()))
+    video_dur = float(v["duration"])
+    audio_dur = float(a["duration"])
+    if abs(audio_dur - video_dur) > 0.04:
+        raise Failure(f"audio duration {audio_dur:.3f}s does not match video {video_dur:.3f}s")
+    return found, float(probe["format"]["duration"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--bin-dir", default=str(ROOT / "src" / "target" / "debug"),
+                        help="where concat-mcp and concat-cli are (default: the debug build)")
+    parser.add_argument("--work", default=str(ROOT / "src" / "target" / "agentcut-smoke"),
+                        help="a folder for the clips, the project and the export; emptied first")
+    args = parser.parse_args()
+
+    bin_dir = pathlib.Path(args.bin_dir).resolve()
+    work = pathlib.Path(args.work).resolve()
+    if work.exists():
+        shutil.rmtree(work)
+    media = work / "media"
+    media.mkdir(parents=True)
+
+    try:
+        started = time.monotonic()
+        make_clip(media / "a.mp4", "testsrc2", 440)
+        make_clip(media / "b.mp4", "smptehdbars", 660)
+        step("make test clips", started)
+
+        json_rpc(str(bin_dir / "concat-cli"))
+
+        with open(work / "mcp-stderr.log", "w") as log:
+            mcp = Mcp(str(bin_dir / "concat-mcp"), work, log)
+            created = mcp.tool("project_create", location=str(work), name="project")
+            path = (created.get("path") if isinstance(created, dict) else None) or str(work / "project")
+            ids = [
+                mcp.tool("media_import", path=path, file=str(media / name))["createdId"]
+                for name in ("a.mp4", "b.mp4")
+            ]
+            mcp.tool("clips_add_sequence", path=path, mediaIds=ids, start=0)
+            mcp.tool("edit_apply", path=path, command={
+                "op": "addTransitionClip", "start": 2.6, "duration": 0.8,
+                "transitionId": TRANSITION, "name": "transition",
+            })
+            mcp.tool("project_save", path=path)
+            frame = work / "frame-at-cut.png"
+            mcp.tool("preview_frame", path=path, time=3.0, output=str(frame))
+            if not frame.is_file() or frame.stat().st_size == 0:
+                raise Failure(f"no frame was written to {frame}")
+            out = work / "export.mp4"
+            job = mcp.tool("export_start", path=path, output=str(out), codec="h264")
+            exported = time.monotonic()
+            mcp.tool("export_wait", note=lambda d: json.dumps(d)[:300],
+                     job=job["job"], timeoutSeconds=600)
+            took = time.monotonic() - exported
+            mcp.close()
+
+        found, duration = check_export(out)
+        print(f"ok   export                 {took:7.2f}s  "
+              f"{', '.join(f'{k} {v}' for k, v in found.items())}, {duration:.2f} s, "
+              f"{int(found['frames']) / took:.0f} frames/s")
+        print(f"pass  {out}")
+        return 0
+    except Failure as failure:
+        print(f"FAIL  {failure}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
