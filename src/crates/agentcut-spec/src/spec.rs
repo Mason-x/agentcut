@@ -186,16 +186,197 @@ pub enum BackgroundSpec {
     },
 }
 
-/// One media file declared in the bin.
+/// One media file or overlay declared in the bin.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MediaSpec {
-    /// File path on disk.
+    /// File path, printf sequence pattern, or `overlay:<id>` URI.
     pub file: String,
     /// Optional display name in the bin (defaults to the file's basename).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Hex tint (`#rrggbb` or `#rrggbbaa`) for SVG `currentColor`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// Frame rate override for image sequences (fps).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fps: Option<f64>,
+    /// Target long-side pixel size for vector overlays.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u32>,
+    /// Loop animated overlay cleanly past its natural duration.
+    #[serde(default, rename = "loop", skip_serializing_if = "Option::is_none")]
+    pub looping: Option<bool>,
+}
+
+const OVERLAY_CATALOGUE_PREFIX: &str = "overlay:";
+const OVERLAY_FILE_PREFIX: &str = "overlay-file:";
+
+impl MediaSpec {
+    /// Returns the canonical stored path or overlay URI passed to `concat-media`
+    /// and persisted on `concat_doc::model::Media::path`.
+    ///
+    /// Plain files without overlay options stay unchanged; `overlay:<id>` URIs
+    /// and local files with overlay options (`color`, `fps`, `size`, `loop`) are
+    /// encoded in canonical query order (`color`, `fps`, `loop`, `size`).
+    pub fn resolved_path(&self) -> String {
+        let mut parsed = Self::from_stored_path(&self.file, None);
+        if self.color.is_some() {
+            parsed.color.clone_from(&self.color);
+        }
+        if self.fps.is_some() {
+            parsed.fps = self.fps;
+        }
+        if self.size.is_some() {
+            parsed.size = self.size;
+        }
+        if self.looping.is_some() {
+            parsed.looping = self.looping;
+        }
+        let has_opts = parsed.color.is_some()
+            || parsed.fps.is_some()
+            || parsed.size.is_some()
+            || parsed.looping.is_some();
+
+        let mut out = if let Some(id) = parsed.file.strip_prefix(OVERLAY_CATALOGUE_PREFIX) {
+            format!("{OVERLAY_CATALOGUE_PREFIX}{id}")
+        } else if !has_opts {
+            return parsed.file;
+        } else {
+            format!("{OVERLAY_FILE_PREFIX}{}", percent_encode(&parsed.file))
+        };
+
+        let mut params = Vec::new();
+        if let Some(color) = &parsed.color {
+            params.push(format!("color={}", percent_encode(color)));
+        }
+        if let Some(fps) = parsed.fps {
+            params.push(format!("fps={fps}"));
+        }
+        if let Some(looping) = parsed.looping {
+            params.push(format!("loop={looping}"));
+        }
+        if let Some(size) = parsed.size {
+            params.push(format!("size={size}"));
+        }
+        if !params.is_empty() {
+            out.push('?');
+            out.push_str(&params.join("&"));
+        }
+        out
+    }
+
+    /// Parses a stored `Media::path` (plain path, `overlay:<id>[?...]`, or
+    /// `overlay-file:<encoded>[?...]`) back into a canonical [`MediaSpec`].
+    pub fn from_stored_path(stored: &str, name: Option<String>) -> Self {
+        let (is_cat, rest) = if let Some(r) = stored.strip_prefix(OVERLAY_CATALOGUE_PREFIX) {
+            (true, r)
+        } else if let Some(r) = stored.strip_prefix(OVERLAY_FILE_PREFIX) {
+            (false, r)
+        } else {
+            return Self {
+                file: stored.to_owned(),
+                name,
+                color: None,
+                fps: None,
+                size: None,
+                looping: None,
+            };
+        };
+
+        let (base, query) = match rest.split_once('?') {
+            Some((b, q)) => (b, Some(q)),
+            None => (rest, None),
+        };
+        let decoded_base = percent_decode(base).unwrap_or_else(|| base.to_owned());
+        let file = if is_cat {
+            format!("{OVERLAY_CATALOGUE_PREFIX}{decoded_base}")
+        } else {
+            decoded_base
+        };
+
+        let mut spec = Self {
+            file,
+            name,
+            color: None,
+            fps: None,
+            size: None,
+            looping: None,
+        };
+        if let Some(q) = query {
+            for pair in q.split('&').filter(|p| !p.is_empty()) {
+                let Some((k, v)) = pair.split_once('=') else {
+                    continue;
+                };
+                let val = percent_decode(v).unwrap_or_else(|| v.to_owned());
+                match k {
+                    "color" => spec.color = Some(val),
+                    "fps" => {
+                        if let Ok(fps) = val.parse::<f64>() {
+                            spec.fps = Some(fps);
+                        }
+                    }
+                    "size" => {
+                        if let Ok(size) = val.parse::<u32>() {
+                            spec.size = Some(size);
+                        }
+                    }
+                    "loop" => match val.as_str() {
+                        "true" | "1" => spec.looping = Some(true),
+                        "false" | "0" => spec.looping = Some(false),
+                        _ => {}
+                    },
+                    _ => {}
+                }
+            }
+        }
+        spec
+    }
+}
+
+fn percent_encode(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for byte in input.bytes() {
+        let keep =
+            byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~' | b'/' | b':');
+        if keep {
+            out.push(byte as char);
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
+fn percent_decode(input: &str) -> Option<String> {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            if i + 2 >= bytes.len() {
+                return None;
+            }
+            let hi = hex_nibble(bytes[i + 1])?;
+            let lo = hex_nibble(bytes[i + 2])?;
+            out.push((hi << 4) | lo);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+fn hex_nibble(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
 }
 
 /// One track (lane) in the timeline stack.
@@ -300,310 +481,309 @@ impl TakeSpec {
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ClipSpec {
-    /// Agent-chosen unique symbolic item id.
+    /// Unique symbolic id.
     pub id: String,
-    /// Optional human-readable label for the clip.
+    /// Optional label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Symbolic media key from `spec.media`.
+    /// Key in `spec.media`.
     pub media: String,
-    /// What of the file to play: `"whole"` (default) or `"sound"`.
+    /// `"whole"` (default) or `"sound"`.
     #[serde(default, skip_serializing_if = "TakeSpec::is_whole")]
     pub take: TakeSpec,
-    /// Optional audio stream index within the file.
+    /// Audio stream index.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stream: Option<u32>,
-    /// Timeline start time in seconds (`>= 0`).
+    /// Start in seconds (`>= 0`).
     pub start: f64,
-    /// Timeline duration in seconds (`> 0`).
+    /// Duration in seconds (`> 0`).
     pub duration: f64,
-    /// Source in-point in seconds (`>= 0`, default `0.0`).
+    /// Source in-point in seconds (`>= 0`).
     #[serde(default, skip_serializing_if = "is_zero_f64")]
     pub source_start: f64,
-    /// Playback speed factor (`0.0625..=16.0`, or negative for reverse; default `1.0`).
+    /// Speed (`0.0625..=16.0`, negative reverses).
     #[serde(default = "default_one_f64", skip_serializing_if = "is_one_f64")]
     pub speed: f64,
-    /// Picture placement, scale, rotation, stretch, and flips.
+    /// Placement, scale, rotation, stretch, flips.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transform: Option<TransformSpec>,
-    /// Picture opacity in `0..=1` (default `1.0`).
+    /// Opacity (`0..=1`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opacity: Option<f64>,
-    /// Blend mode against lower tracks (default `"normal"`).
+    /// Blend mode (default `"normal"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blend: Option<BlendSpec>,
-    /// Edge crop ratios in `0..1`.
+    /// Edge crop fractions (`0..1`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crop: Option<CropSpec>,
-    /// Clip-specific background fill overriding the timeline's.
+    /// Background fill override.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background: Option<BackgroundSpec>,
-    /// Audio volume, fades, mute, and pitch preservation.
+    /// Volume, fades, mute, keepPitch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audio: Option<AudioSpec>,
-    /// Picture effects / looks applied in order.
+    /// Picture effects / looks.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub effects: Vec<EffectSpec>,
-    /// Audio filters applied in order.
+    /// Audio filters.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub filters: Vec<EffectSpec>,
-    /// Optional transition attached directly to the cut into this clip.
+    /// Cut-in transition.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cut_in: Option<CutInSpec>,
-    /// Optional keyframes on animatable clip properties (`at` in seconds from clip start).
+    /// Property keyframes (`at` seconds from clip start).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub keyframes: BTreeMap<KeyPropertySpec, Vec<KeyframeSpec>>,
 }
 
-/// A standalone transition placed on a track above one or more clips.
+/// Standalone transition placed above clips.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TransitionSpec {
-    /// Agent-chosen unique symbolic item id.
+    /// Unique symbolic id.
     pub id: String,
-    /// Optional human-readable label.
+    /// Optional label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Timeline start time in seconds (`>= 0`).
+    /// Start in seconds (`>= 0`).
     pub start: f64,
-    /// Timeline duration in seconds (`> 0`).
+    /// Duration in seconds (`> 0`).
     pub duration: f64,
-    /// Transition package id from the catalogue (e.g. `"concat.whip-pan"`).
+    /// Transition package id.
     pub package: String,
-    /// Whether the transition is active (default `true`).
+    /// Active flag (default `true`).
     #[serde(default = "default_true", skip_serializing_if = "is_true")]
     pub enabled: bool,
-    /// Parameter overrides keyed by manifest parameter key.
+    /// Parameter overrides by key.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub params: BTreeMap<String, f64>,
-    /// Optional parameter keyframes (`at` in seconds from transition start).
+    /// Parameter keyframes (`at` seconds from start).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub param_keyframes: BTreeMap<String, Vec<KeyframeSpec>>,
 }
 
-/// A transition on the cut into a clip.
+/// Transition on the cut into a clip.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CutInSpec {
-    /// Transition package id from the catalogue (e.g. `"concat.cross-dissolve"`).
+    /// Transition package id.
     pub package: String,
-    /// Transition length in seconds (`> 0`).
+    /// Duration in seconds (`> 0`).
     pub duration: f64,
-    /// Whether the transition is active (default `true`).
+    /// Active flag (default `true`).
     #[serde(default = "default_true", skip_serializing_if = "is_true")]
     pub enabled: bool,
-    /// Parameter overrides keyed by manifest parameter key.
+    /// Parameter overrides by key.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub params: BTreeMap<String, f64>,
-    /// Optional parameter keyframes (`at` in seconds from clip start).
+    /// Parameter keyframes (`at` seconds from clip start).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub param_keyframes: BTreeMap<String, Vec<KeyframeSpec>>,
 }
 
-/// A rendered text title placed on a track.
+/// Rendered text title.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TitleSpec {
-    /// Agent-chosen unique symbolic item id.
+    /// Unique symbolic id.
     pub id: String,
-    /// Optional human-readable label.
+    /// Optional label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Timeline start time in seconds (`>= 0`).
+    /// Start in seconds (`>= 0`).
     pub start: f64,
-    /// Timeline duration in seconds (`> 0`).
+    /// Duration in seconds (`> 0`).
     pub duration: f64,
-    /// The text content (newlines allowed).
+    /// Text content (newlines allowed).
     pub text: String,
-    /// Font family name (defaults to `"Hanken Grotesk"`).
+    /// Font family (default `"Hanken Grotesk"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_family: Option<String>,
-    /// Font cap height as a fraction of frame height (`> 0`, default `0.09`).
+    /// Cap height / frame height (`> 0`, default `0.09`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_size: Option<f64>,
-    /// Font weight (`100..=900`, default `700`).
+    /// Weight (`100..=900`, default `700`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_weight: Option<f64>,
-    /// Italic styling (default `false`).
+    /// Italic flag.
     #[serde(default, skip_serializing_if = "is_false")]
     pub italic: bool,
-    /// Underline styling (default `false`).
+    /// Underline flag.
     #[serde(default, skip_serializing_if = "is_false")]
     pub underline: bool,
-    /// Strikethrough styling (default `false`).
+    /// Strikethrough flag.
     #[serde(default, skip_serializing_if = "is_false")]
     pub strikethrough: bool,
-    /// Fill colour as `#rrggbb` or `#rrggbbaa` (default `"#ffffff"`).
+    /// Fill `#rrggbb[aa]` (default `"#ffffff"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
-    /// Text-specific opacity in `0..=1` (default `1.0`).
+    /// Text opacity (`0..=1`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_opacity: Option<f64>,
-    /// Line alignment (`"left"`, `"center"`, `"right"`, default `"center"`).
+    /// Alignment (`"left"`, `"center"`, `"right"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub align: Option<TextAlignSpec>,
-    /// Text casing transform (`"original"`, `"upper"`, `"lower"`, `"sentence"`).
+    /// Casing (`"original"`, `"upper"`, `"lower"`, `"sentence"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub case: Option<TextCaseSpec>,
     /// Line height multiple (`>= 0.5`, default `1.2`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_height: Option<f64>,
-    /// Letter tracking as a fraction of frame height (default `0.0`).
+    /// Letter tracking / frame height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tracking: Option<f64>,
-    /// Maximum line wrap width as a fraction of frame width (`>= 0`, `0` = no limit).
+    /// Max wrap width / frame width (`0` = none).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_width: Option<f64>,
-    /// Fixed block height as a fraction of frame height (`>= 0`, `0` = auto).
+    /// Max block height / frame height (`0` = auto).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_height: Option<f64>,
-    /// Outline colour as `#rrggbb` or `#rrggbbaa` (default `"#000000"`).
+    /// Outline `#rrggbb[aa]`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stroke_color: Option<String>,
-    /// Outline thickness as a fraction of frame height (`>= 0`, default `0.0`).
+    /// Outline thickness / frame height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stroke_width: Option<f64>,
-    /// Drop shadow enabled (default `true`).
+    /// Drop shadow (default `true`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shadow: Option<bool>,
-    /// Optional background plate colour as `#rrggbb` or `#rrggbbaa`.
+    /// Background plate `#rrggbb[aa]`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plate: Option<String>,
-    /// Horizontal plate padding as a fraction of frame height (`>= 0`).
+    /// Plate horizontal padding / frame height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plate_padding_x: Option<f64>,
-    /// Vertical plate padding as a fraction of frame height (`>= 0`).
+    /// Plate vertical padding / frame height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plate_padding_y: Option<f64>,
-    /// Plate corner radius as a fraction of frame height (`>= 0`).
+    /// Plate corner radius / frame height.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plate_radius: Option<f64>,
-    /// Styled character ranges within `text`.
+    /// Styled character ranges.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub runs: Vec<TextRunSpec>,
-    /// Picture placement, scale, rotation, stretch, and flips.
+    /// Placement, scale, rotation, stretch, flips.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transform: Option<TransformSpec>,
-    /// Item opacity in `0..=1` (default `1.0`).
+    /// Opacity (`0..=1`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opacity: Option<f64>,
-    /// Blend mode against lower tracks.
+    /// Blend mode.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blend: Option<BlendSpec>,
-    /// Picture effects applied to the rendered title.
+    /// Picture effects.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub effects: Vec<EffectSpec>,
-    /// Optional keyframes on animatable item properties (`at` in seconds from title start).
+    /// Property keyframes (`at` seconds from start).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub keyframes: BTreeMap<KeyPropertySpec, Vec<KeyframeSpec>>,
 }
 
-/// Per-range styling override on characters `[start, end)` of a title's text.
+/// Character-range style override on `[start, end)`.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TextRunSpec {
-    /// Start character index (Unicode scalar index, inclusive).
+    /// Start char index (inclusive).
     pub start: u32,
-    /// End character index (Unicode scalar index, exclusive; must be `> start`).
+    /// End char index (exclusive, `> start`).
     pub end: u32,
-    /// Optional fill colour override (`#rrggbb` or `#rrggbbaa`).
+    /// Fill `#rrggbb[aa]`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
-    /// Optional size multiplier over the title's font size (`0.1..=10.0`).
+    /// Size multiplier (`0.1..=10.0`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_scale: Option<f64>,
-    /// Optional weight override (`100..=900`).
+    /// Weight (`100..=900`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_weight: Option<f64>,
-    /// Optional italic override.
+    /// Italic override.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub italic: Option<bool>,
-    /// Optional underline override.
+    /// Underline override.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub underline: Option<bool>,
-    /// Optional strikethrough override.
+    /// Strikethrough override.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strikethrough: Option<bool>,
-    /// Optional stroke colour override (`#rrggbb` or `#rrggbbaa`).
+    /// Stroke `#rrggbb[aa]`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stroke_color: Option<String>,
 }
 
-/// An adjustment / look layer treating everything rendered beneath it.
+/// Adjustment / look layer treating tracks beneath it.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EffectLayerSpec {
-    /// Agent-chosen unique symbolic item id.
+    /// Unique symbolic id.
     pub id: String,
-    /// Optional human-readable label.
+    /// Optional label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Timeline start time in seconds (`>= 0`).
+    /// Start in seconds (`>= 0`).
     pub start: f64,
-    /// Timeline duration in seconds (`> 0`).
+    /// Duration in seconds (`> 0`).
     pub duration: f64,
-    /// Layer strength in `0..=1` (default `1.0`).
+    /// Strength (`0..=1`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opacity: Option<f64>,
-    /// Picture effects / looks applied in order.
+    /// Picture effects / looks.
     #[serde(default)]
     pub effects: Vec<EffectSpec>,
-    /// Optional keyframes on animatable layer properties (e.g. `opacity`).
+    /// Property keyframes.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub keyframes: BTreeMap<KeyPropertySpec, Vec<KeyframeSpec>>,
 }
 
-/// A sound treatment layer applying audio filters to the mix over its span.
+/// Sound layer applying audio filters over its span.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SoundLayerSpec {
-    /// Agent-chosen unique symbolic item id.
+    /// Unique symbolic id.
     pub id: String,
-    /// Optional human-readable label.
+    /// Optional label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Timeline start time in seconds (`>= 0`).
+    /// Start in seconds (`>= 0`).
     pub start: f64,
-    /// Timeline duration in seconds (`> 0`).
+    /// Duration in seconds (`> 0`).
     pub duration: f64,
-    /// Wet/dry mix strength in `0..=1` (default `1.0`).
+    /// Wet/dry mix (`0..=1`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opacity: Option<f64>,
-    /// Optional audio settings (fades, mute, volume).
+    /// Audio fades, mute, volume.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audio: Option<AudioSpec>,
-    /// Audio filter packages applied in order.
+    /// Audio filter packages.
     #[serde(default)]
     pub filters: Vec<EffectSpec>,
-    /// Optional keyframes on animatable properties (e.g. `opacity`, `volume`).
+    /// Property keyframes.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub keyframes: BTreeMap<KeyPropertySpec, Vec<KeyframeSpec>>,
 }
 
-/// One picture effect, colour look, or audio filter in a chain.
+/// Picture effect, look, or audio filter in a chain.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EffectSpec {
-    /// Optional agent-chosen symbolic id for stable id mapping across edits.
+    /// Optional symbolic id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
-    /// Package id from the catalogue (e.g. `"concat.film"`, `"concat.warm"`).
+    /// Catalogue package id.
     pub package: String,
-    /// Whether the effect is active (default `true`).
+    /// Active flag (default `true`).
     #[serde(default = "default_true", skip_serializing_if = "is_true")]
     pub enabled: bool,
-    /// Parameter values keyed by manifest parameter key (and `"intensity"` in
-    /// `0..=100` for `filter` packages).
+    /// Parameter values by key (plus `"intensity"` `0..=100` for filters).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub params: BTreeMap<String, f64>,
-    /// Optional parameter keyframes (`at` in seconds from the owning item's start).
+    /// Parameter keyframes (`at` seconds from item start).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub param_keyframes: BTreeMap<String, Vec<KeyframeSpec>>,
 }

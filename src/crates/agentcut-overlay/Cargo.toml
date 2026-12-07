@@ -1,0 +1,33 @@
+[package]
+name = "agentcut-overlay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Frame-accurate overlays for agentcut: Lottie (velato/vello), APNG, image sequences, animated emoji sets (Noto, Fluent), and Iconify SVG icons (resvg)."
+
+[dependencies]
+concat-core.workspace = true
+concat-effects.workspace = true
+concat-media.workspace = true
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tiff"] }
+log = "0.4"
+png = "0.18"
+pollster.workspace = true
+resvg = "0.48"
+schemars = { workspace = true, optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+thiserror.workspace = true
+velato = "0.13"
+vello = "0.12"
+wgpu.workspace = true
+
+[features]
+schema = ["dep:schemars"]
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

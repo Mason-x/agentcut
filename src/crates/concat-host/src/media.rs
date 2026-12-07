@@ -231,8 +231,17 @@ const IMAGE_EXTENSIONS: &[&str] = &[
 /// shows its first frame rather than failing.
 fn classify(info: &concat_media::MediaInfo) -> FileKind {
     use FileKind as MediaKind;
-    if info.video.is_none() {
+    let Some(video) = &info.video else {
         return MediaKind::Audio;
+    };
+
+    // Animated overlay codecs (Lottie, APNG, image sequence) are always Video
+    // even when looping omits a finite duration or an APNG carries a `.png`
+    // extension; static SVG overlays remain Images.
+    match video.codec.as_str() {
+        "lottie" | "apng" | "image-sequence" => return MediaKind::Video,
+        "svg" => return MediaKind::Image,
+        _ => {}
     }
 
     let extension = info
@@ -295,6 +304,7 @@ impl From<concat_media::MediaInfo> for MediaSummary {
 /// Reports what is inside a media file. Opening a file on a slow or network
 /// volume takes real time, so call this off the UI thread.
 pub fn probe(path: &str) -> Result<MediaSummary, String> {
+    agentcut_overlay::register();
     concat_media::probe(path)
         .map(MediaSummary::from)
         .map_err(describe)

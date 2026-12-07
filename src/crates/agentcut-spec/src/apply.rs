@@ -82,17 +82,18 @@ where
         if sym.trim().is_empty() || media_spec.file.trim().is_empty() {
             continue;
         }
+        let resolved_path = media_spec.resolved_path();
         if let Some(id_str) = old_symbols.media.get(sym)
             && let Ok(id) = id_str.parse::<MediaId>()
             && let Some(existing) = document.media.get(id)
-            && existing.path == media_spec.file
+            && existing.path == resolved_path
             && claimed_ids.insert(id)
         {
             let mut m = existing.as_ref().clone();
             m.name = media_spec
                 .name
                 .clone()
-                .unwrap_or_else(|| default_media_name(&media_spec.file));
+                .unwrap_or_else(|| default_media_name(&resolved_path));
             known_media.insert(sym.clone(), m.clone());
             resolved_media.insert(sym.clone(), (Some(id), m));
         }
@@ -106,28 +107,29 @@ where
         {
             continue;
         }
+        let resolved_path = media_spec.resolved_path();
         if let Some((id, existing)) = document
             .media
             .iter()
-            .find(|(id, m)| !claimed_ids.contains(id) && m.path == media_spec.file)
+            .find(|(id, m)| !claimed_ids.contains(id) && m.path == resolved_path)
         {
             claimed_ids.insert(id);
             let mut m = existing.as_ref().clone();
             m.name = media_spec
                 .name
                 .clone()
-                .unwrap_or_else(|| default_media_name(&media_spec.file));
+                .unwrap_or_else(|| default_media_name(&resolved_path));
             known_media.insert(sym.clone(), m.clone());
             resolved_media.insert(sym.clone(), (Some(id), m));
             continue;
         }
-        match probe(&media_spec.file) {
+        match probe(&resolved_path) {
             Ok(mut probed) => {
-                probed.path.clone_from(&media_spec.file);
+                probed.path.clone_from(&resolved_path);
                 probed.name = media_spec
                     .name
                     .clone()
-                    .unwrap_or_else(|| default_media_name(&media_spec.file));
+                    .unwrap_or_else(|| default_media_name(&resolved_path));
                 known_media.insert(sym.clone(), probed.clone());
                 resolved_media.insert(sym.clone(), (None, probed));
             }

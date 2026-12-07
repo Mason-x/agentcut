@@ -120,7 +120,7 @@ fn sample_full_spec() -> EditSpec {
         "shot_a".to_owned(),
         MediaSpec {
             file: "/media/a.mp4".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
     media.insert(
@@ -128,20 +128,21 @@ fn sample_full_spec() -> EditSpec {
         MediaSpec {
             file: "/media/b.mp4".to_owned(),
             name: Some("B-Roll".to_owned()),
+            ..MediaSpec::default()
         },
     );
     media.insert(
         "bgm".to_owned(),
         MediaSpec {
             file: "/media/bgm.wav".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
     media.insert(
         "bg_still".to_owned(),
         MediaSpec {
             file: "/media/bg.png".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
 
@@ -529,7 +530,7 @@ fn fractional_frame_times_round_trip_without_drift() {
         "m".to_owned(),
         MediaSpec {
             file: "/media/clip.mp4".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
     let third = 1.0 / 3.0;
@@ -622,21 +623,21 @@ fn validation_errors_point_to_exact_offending_fields() {
         "vid".to_owned(),
         MediaSpec {
             file: "/a.mp4".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
     media.insert(
         "img".to_owned(),
         MediaSpec {
             file: "/still.png".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
     media.insert(
         "unused".to_owned(),
         MediaSpec {
             file: "/unused.wav".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
 
@@ -888,7 +889,7 @@ fn validation_errors_point_to_exact_offending_fields() {
         "bad_clip".to_owned(),
         MediaSpec {
             file: "/nonexistent.missing".to_owned(),
-            name: None,
+            ..MediaSpec::default()
         },
     );
     let err = apply_spec(&doc0, &missing_spec).expect_err("must fail on missing media");
@@ -1089,4 +1090,105 @@ fn seed_track_roles_and_audio_finish_round_trip_and_validate() {
         "expected no_speech_tracks warning, got {:?}",
         warn_report.warnings
     );
+}
+
+#[test]
+fn overlay_media_options_round_trip_idempotently_and_validate() {
+    let doc0 = fresh_doc();
+    let mut spec = EditSpec {
+        version: SPEC_VERSION,
+        video: Some(VideoSpec {
+            name: Some("Overlays".to_owned()),
+            width: 1280,
+            height: 720,
+            rate_num: 30,
+            rate_den: 1,
+            color_space: ColorSpaceSpec::Sdr,
+            canvas: None,
+            background: None,
+            linkage: None,
+        }),
+        ..EditSpec::default()
+    };
+    spec.media.insert(
+        "fire".to_owned(),
+        MediaSpec {
+            file: "overlay:noto.fire".to_owned(),
+            size: Some(256),
+            looping: Some(true),
+            ..MediaSpec::default()
+        },
+    );
+    spec.media.insert(
+        "icon".to_owned(),
+        MediaSpec {
+            file: "overlay:lucide.sparkles".to_owned(),
+            color: Some("#00ff88".to_owned()),
+            size: Some(128),
+            ..MediaSpec::default()
+        },
+    );
+    spec.media.insert(
+        "seq".to_owned(),
+        MediaSpec {
+            file: "/tmp/frames/frame_%04d.png".to_owned(),
+            fps: Some(12.0),
+            looping: Some(true),
+            ..MediaSpec::default()
+        },
+    );
+
+    assert_eq!(
+        spec.media["fire"].resolved_path(),
+        "overlay:noto.fire?loop=true&size=256"
+    );
+    assert_eq!(
+        spec.media["icon"].resolved_path(),
+        "overlay:lucide.sparkles?color=%2300ff88&size=128"
+    );
+    assert_eq!(
+        spec.media["seq"].resolved_path(),
+        "overlay-file:/tmp/frames/frame_%2504d.png?fps=12&loop=true"
+    );
+
+    let (doc1, _out1, changed1) = apply_spec(&doc0, &spec).expect("apply overlays");
+    assert!(changed1);
+    let read1 = read_spec(&doc1).expect("read back");
+    assert_eq!(read1.media["fire"], spec.media["fire"]);
+    assert_eq!(read1.media["icon"], spec.media["icon"]);
+    assert_eq!(read1.media["seq"], spec.media["seq"]);
+
+    // Second apply of read-back spec is a strict zero-diff no-op.
+    let (_doc2, out2, changed2) = apply_spec(&doc1, &read1).expect("re-apply read-back");
+    assert!(
+        !changed2,
+        "overlay MediaSpec must round-trip with zero diff"
+    );
+    assert!(out2.summary.is_empty());
+
+    // Invalid overlay options produce exact field-path diagnostics.
+    let mut bad = EditSpec::default();
+    bad.media.insert(
+        "broken".to_owned(),
+        MediaSpec {
+            file: "overlay:lucide.sparkles".to_owned(),
+            color: Some("not-a-hex".to_owned()),
+            fps: Some(0.0),
+            size: Some(0),
+            ..MediaSpec::default()
+        },
+    );
+    let report = validate(&bad, Catalogue::builtin(), &BTreeMap::new());
+    assert!(!report.valid);
+    let paths: Vec<&str> = report.errors.iter().map(|e| e.path.as_str()).collect();
+    for expected in [
+        "media.broken.color",
+        "media.broken.fps",
+        "media.broken.size",
+    ] {
+        assert!(
+            paths.contains(&expected),
+            "expected diagnostic `{expected}`, got {paths:#?}"
+        );
+    }
 }

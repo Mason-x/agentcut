@@ -644,8 +644,24 @@ struct Source {
     lasts: Option<Rational>,
 }
 
-/// Decodes a file through libavcodec and libavfilter.
-pub struct Decoder {
+/// Decodes a file through libavcodec and libavfilter, or via a registered
+/// [`crate::MediaProvider`] (for Lottie, APNG, image sequences, and tinted SVG
+/// overlays).
+pub struct Decoder(DecoderImpl);
+
+enum DecoderImpl {
+    Ffmpeg(Box<FfmpegDecoder>),
+    Custom {
+        source: Box<dyn SeekableSource + Send>,
+        codec: String,
+        pre_chain: Option<String>,
+        filter_chain: Option<String>,
+        target_size: Option<(u32, u32)>,
+        produced: u64,
+    },
+}
+
+struct FfmpegDecoder {
     path: PathBuf,
     input: format::context::Input,
     stream: usize,
@@ -708,6 +724,142 @@ pub struct Decoder {
 impl Decoder {
     /// Opens `path` for decoding.
     pub fn open(path: impl AsRef<Path>, options: &DecodeOptions) -> Result<Self> {
+        let path_ref = path.as_ref();
+        if let Some(opened) = crate::provider::open_handled(path_ref, options) {
+            let provided = opened?;
+            return Ok(Decoder(DecoderImpl::Custom {
+                source: provided.source,
+                codec: provided.codec,
+                pre_chain: options.pre_chain.clone(),
+                filter_chain: options.filter_chain.clone(),
+                target_size: options.size,
+                produced: 0,
+            }));
+        }
+        Ok(Decoder(DecoderImpl::Ffmpeg(Box::new(FfmpegDecoder::open(
+            path_ref, options,
+        )?))))
+    }
+
+    /// How many frames have been produced so far.
+    pub const fn produced(&self) -> u64 {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.produced(),
+            DecoderImpl::Custom { produced, .. } => *produced,
+        }
+    }
+
+    /// The device the codec is decoding on, or `None` in software: also
+    /// the answer once a device has failed and the reader has moved on
+    /// without it, or once the codec has shown, with its first frame, that
+    /// it declined the device for this stream.
+    pub fn hardware(&self) -> Option<HwDevice> {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.hardware(),
+            DecoderImpl::Custom { .. } => None,
+        }
+    }
+
+    /// The threads the codec was opened on, as libavcodec holds them.
+    #[cfg(test)]
+    fn codec_threads(&self) -> i32 {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.codec_threads(),
+            DecoderImpl::Custom { .. } => 0,
+        }
+    }
+
+    /// The decoder libavcodec is running, by its own name: `h264`,
+    /// `libdav1d`, `libvpx-vp9`, `hevc_mediacodec`, or a provider codec name
+    /// (`lottie`, `apng`, `image-sequence`, `svg`).
+    pub fn codec_name(&self) -> String {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.codec_name(),
+            DecoderImpl::Custom { codec, .. } => codec.clone(),
+        }
+    }
+
+    /// What the stream says its colour is; see [`ColorSignal`].
+    pub fn color(&self) -> ColorSignal {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.color(),
+            DecoderImpl::Custom { .. } => ColorSignal {
+                primaries: ffmpeg::color::Primaries::BT709,
+                transfer: ffmpeg::color::TransferCharacteristic::IEC61966_2_1,
+                matrix: ffmpeg::color::Space::RGB,
+                range: ffmpeg::color::Range::JPEG,
+                implied: false,
+            },
+        }
+    }
+}
+
+impl FrameSource for Decoder {
+    fn width(&self) -> u32 {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.width(),
+            DecoderImpl::Custom { source, .. } => source.width(),
+        }
+    }
+
+    fn height(&self) -> u32 {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.height(),
+            DecoderImpl::Custom { source, .. } => source.height(),
+        }
+    }
+
+    fn position(&self) -> Option<Rational> {
+        match &self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.position(),
+            DecoderImpl::Custom { source, .. } => source.position(),
+        }
+    }
+
+    fn next_frame(&mut self) -> Result<Option<Frame>> {
+        match &mut self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.next_frame(),
+            DecoderImpl::Custom {
+                source,
+                pre_chain,
+                filter_chain,
+                target_size,
+                produced,
+                ..
+            } => {
+                let Some(frame) = source.next_frame()? else {
+                    return Ok(None);
+                };
+                *produced += 1;
+                if pre_chain.is_some() || filter_chain.is_some() {
+                    let (w, h) = target_size.unwrap_or((frame.width(), frame.height()));
+                    Ok(Some(crate::treat::fit(
+                        &frame,
+                        pre_chain.as_deref(),
+                        w,
+                        h,
+                        filter_chain.as_deref(),
+                    )?))
+                } else {
+                    Ok(Some(frame))
+                }
+            }
+        }
+    }
+}
+
+impl SeekableSource for Decoder {
+    fn seek(&mut self, to: Rational) -> Result<()> {
+        match &mut self.0 {
+            DecoderImpl::Ffmpeg(inner) => inner.seek(to),
+            DecoderImpl::Custom { source, .. } => source.seek(to),
+        }
+    }
+}
+
+impl FfmpegDecoder {
+    /// Opens `path` for decoding through FFmpeg.
+    fn open(path: impl AsRef<Path>, options: &DecodeOptions) -> Result<Self> {
         ffi::init();
         // No slot rule on the chain, unlike the audio mix's: this graph is
         // the clip's own, in to out, and a chain that branches and rejoins
@@ -1603,14 +1755,14 @@ impl Decoder {
     }
 }
 
-impl Decoder {
+impl FfmpegDecoder {
     /// What the stream says its colour is; see [`ColorSignal`].
-    pub fn color(&self) -> ColorSignal {
+    fn color(&self) -> ColorSignal {
         self.color
     }
 }
 
-impl FrameSource for Decoder {
+impl FrameSource for FfmpegDecoder {
     fn width(&self) -> u32 {
         self.width
     }
@@ -1662,7 +1814,7 @@ fn first_picture_within(path: &Path, name: &'static str, wait: std::time::Durati
                 let mut input = ffmpeg::format::input(&path).ok()?;
                 let (mut codec, index) = {
                     let stream = input.streams().best(ffmpeg::media::Type::Video)?;
-                    let (codec, _) = Decoder::open_codec(
+                    let (codec, _) = FfmpegDecoder::open_codec(
                         &path,
                         &stream,
                         &DecodeOptions::default(),
@@ -1703,7 +1855,7 @@ fn share(frame: &Video) -> Video {
     if result < 0 { frame.clone() } else { shared }
 }
 
-impl SeekableSource for Decoder {
+impl SeekableSource for FfmpegDecoder {
     fn seek(&mut self, to: Rational) -> Result<()> {
         self.jump(to)
     }

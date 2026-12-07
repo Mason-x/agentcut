@@ -98,6 +98,7 @@ impl Default for Monitor {
 impl Monitor {
     /// A monitor with the engine's default pool budget.
     pub fn new() -> Self {
+        agentcut_overlay::register();
         Self {
             pool: Arc::clone(crate::scheduler().pool()),
             plan: Arc::new(Mutex::new(None)),
@@ -121,6 +122,7 @@ impl Monitor {
         lost: Arc<std::sync::atomic::AtomicBool>,
         uncaught: Arc<std::sync::atomic::AtomicU64>,
     ) -> Self {
+        agentcut_overlay::register();
         Self {
             pool: Arc::clone(crate::scheduler().pool()),
             plan: Arc::new(Mutex::new(None)),

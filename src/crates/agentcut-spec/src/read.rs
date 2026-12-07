@@ -54,13 +54,7 @@ pub fn read_spec(document: &Document<Model>) -> Result<EditSpec, SpecError> {
             Some(media.name.clone())
         };
         media_id_to_sym.insert(media_id, sym.clone());
-        media_spec_map.insert(
-            sym,
-            MediaSpec {
-                file: media.path.clone(),
-                name,
-            },
-        );
+        media_spec_map.insert(sym, MediaSpec::from_stored_path(&media.path, name));
     }
 
     let video = VideoSpec {

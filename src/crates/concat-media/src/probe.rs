@@ -107,8 +107,11 @@ impl MediaInfo {
 
 /// Opens the file and summarises what it found.
 pub fn probe(path: impl AsRef<Path>) -> Result<MediaInfo> {
-    ffi::init();
     let path = path.as_ref();
+    if let Some(probed) = crate::provider::probe_handled(path) {
+        return probed;
+    }
+    ffi::init();
     // An SVG is probed as its drawing, and described as itself; see svg.rs.
     let drawn = crate::svg::readable(path)?;
     let input = ffmpeg::format::input(&drawn).map_err(|error| ffi::fail("open", path, error))?;

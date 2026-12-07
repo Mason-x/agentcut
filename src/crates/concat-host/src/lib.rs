@@ -71,6 +71,13 @@ pub use session::{Change, ProjectSettings, Session};
 pub use stabilize::{StabilizeRequest, Stabilizers};
 pub use titles::{TitleClip, Titles};
 
+/// Registers the `agentcut-overlay` media provider with `concat-media` and
+/// points its user-imported overlay catalogue at `dirs.data/overlays`.
+pub fn init_overlays(dirs: &AppDirs) {
+    agentcut_overlay::set_user_dir(dirs.data.join("overlays"));
+    agentcut_overlay::register();
+}
+
 /// The one scheduler every decode for the screen goes through: the
 /// monitor's frames and the frames ahead of the playhead first, then
 /// filmstrips, the bin's artwork and proxies in turn, on a few threads

@@ -247,6 +247,33 @@ impl<'a> Validator<'a> {
                     "media display name must not be blank when provided",
                 );
             }
+            if let Some(color) = &media.color
+                && parse_color(color).is_none()
+            {
+                self.error(
+                    format!("media.{key}.color"),
+                    "invalid_color",
+                    format!("invalid hex colour {color:?}; expected #rrggbb or #rrggbbaa"),
+                );
+            }
+            if let Some(fps) = media.fps
+                && (!fps.is_finite() || fps <= 0.0 || fps > MAX_RATE)
+            {
+                self.error(
+                    format!("media.{key}.fps"),
+                    "out_of_range",
+                    format!("overlay fps {fps} must be in (0, {MAX_RATE}]"),
+                );
+            }
+            if let Some(size) = media.size
+                && (size == 0 || size > MAX_SIDE)
+            {
+                self.error(
+                    format!("media.{key}.size"),
+                    "out_of_range",
+                    format!("overlay size {size} must be in 1..={MAX_SIDE}"),
+                );
+            }
         }
     }
 

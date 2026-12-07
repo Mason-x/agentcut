@@ -80,6 +80,11 @@ pub struct Order {
     /// target audio bitrate).
     #[serde(default)]
     pub audio_finish: Option<concat_export::ExportAudioFinish>,
+    /// Optional user overlay catalogue directory configured by the parent
+    /// process, so out-of-process workers find imported overlays even when
+    /// running under custom app dirs.
+    #[serde(default)]
+    pub overlays_dir: Option<PathBuf>,
 }
 
 /// An export's progress on the wire: [`Progress`] with its stage as text.
@@ -153,6 +158,7 @@ impl Order {
                 .collect(),
             seed: 0,
             audio_finish: None,
+            overlays_dir: agentcut_overlay::user_dir(),
         }
     }
 
@@ -230,6 +236,12 @@ impl concat_worker::Job for Export {
             concat_media::encode::assume_encoder(encoder, *opened);
         }
         let dirs = crate::dirs::AppDirs::locate().map_err(Halt::Failed)?;
+        if let Some(dir) = &order.overlays_dir {
+            agentcut_overlay::set_user_dir(dir.clone());
+            agentcut_overlay::register();
+        } else {
+            crate::init_overlays(&dirs);
+        }
         install_packages(&dirs.effects(), &order.packages);
         render(
             &order,
