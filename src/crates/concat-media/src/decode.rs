@@ -34,10 +34,12 @@ use ffmpeg_the_third::filter;
 use ffmpeg_the_third::format::{self, Pixel};
 use ffmpeg_the_third::util::frame::video::Video;
 
+use crate::deep::Gain;
 use crate::error::{Error, Result};
 use crate::feed;
 use crate::ffi;
 use crate::hardware::{self, Device, HwDevice, HwPolicy, Seat};
+use crate::yuv;
 
 /// The threads a reader's codec runs on a hwaccel device: what the caller
 /// asked for, but never more than [`hardware::DEVICE_FRAME_THREADS`], and
@@ -186,10 +188,12 @@ pub struct DecodeOptions {
     /// is none, takes video range the way a player does. See
     /// [`ColorRange`].
     pub color_range: Option<ColorRange>,
-    /// Keep a wide or HDR source's own signal, at sixteen bits a channel,
-    /// rather than tone-map it to eight-bit Rec. 709 on the CPU: for a
-    /// caller whose frames go straight to the GPU, which converts them as it
-    /// uploads. Ignored for a narrow source, and where a chain or a
+    /// Hand over what a source holds beyond eight-bit Rec. 709 at sixteen
+    /// bits a channel, for a caller whose frames go straight to the GPU,
+    /// which converts them as it uploads: a wide or HDR source in its own
+    /// signal, rather than tone-mapped on the CPU, and a Rec. 709 one of
+    /// more than eight bits with its levels, rather than rounded to eight.
+    /// Ignored for an eight-bit Rec. 709 source, and where a chain or a
     /// pre-chain runs, since those are FFmpeg filters on eight bits. See
     /// [`Frame::signal`].
     pub deep: bool,
@@ -271,7 +275,8 @@ impl DecodeOptions {
         self
     }
 
-    /// Keeps a wide or HDR source deep; see [`DecodeOptions::deep`].
+    /// Keeps a source that holds more than eight-bit Rec. 709 deep; see
+    /// [`DecodeOptions::deep`].
     pub fn deep(mut self, deep: bool) -> Self {
         self.deep = deep;
         self
@@ -506,9 +511,9 @@ impl ColorSignal {
     }
 
     /// What a deep frame of this source says it holds, when the source is
-    /// one the compositor converts on the GPU: Rec. 2020 primaries, with
-    /// PQ, HLG or a gamma. `None` for anything else - a P3 source, say -
-    /// which keeps the eight-bit conversion here.
+    /// one whose colour the compositor converts on the GPU: Rec. 2020
+    /// primaries, with PQ, HLG or a gamma. `None` for anything else, which
+    /// is read as Rec. 709.
     pub fn deep_signal(&self) -> Option<Signal> {
         use ffmpeg::color::{Primaries, TransferCharacteristic as Transfer};
         match self.transfer {
@@ -519,8 +524,8 @@ impl ColorSignal {
         }
     }
 
-    /// The `scale` filter's arguments for a deep frame: the source's own
-    /// matrix and range, to RGB and nothing more - its primaries and
+    /// The `scale` filter's arguments for a wide source's deep frame: the
+    /// source's own matrix and range, to RGB and nothing more - its primaries and
     /// transfer are left as they are, for the GPU to convert.
     fn native_args(self) -> String {
         use ffmpeg::color::{Range, Space};
@@ -538,14 +543,30 @@ impl ColorSignal {
 }
 
 /// The signal a deep frame is decoded in, when `options` asks for one and
-/// the source is one the compositor converts: nothing in the decoder's
-/// graph may need eight bits, so no chain and no pre-chain.
-fn deep_output(options: &DecodeOptions, color: Option<&ColorSignal>) -> Option<Signal> {
+/// the source, which stores `format`, has something for it: a wide source's
+/// own signal, or Rec. 709 where it has more than eight bits a channel.
+/// Nothing in the decoder's graph may need eight bits, so no chain and no
+/// pre-chain.
+fn deep_output(options: &DecodeOptions, color: &ColorSignal, format: Pixel) -> Option<Signal> {
     if !options.deep || options.filter_chain.is_some() || options.pre_chain.is_some() {
         return None;
     }
-    color?.deep_signal()
+    color
+        .deep_signal()
+        .or_else(|| hardware::deep(format).then_some(Signal::Sdr))
 }
+
+/// swscale's flags for a picture read into eight-bit RGBA: bilinear, every
+/// value rounded to the nearest level, and chroma interpolated. Without the
+/// last two swscale takes quick paths that round down: a colour came out
+/// one to three levels dark, and how dark depended on the size it was read
+/// at and on whether a device had decoded it.
+pub(crate) const FIT: &str = "bilinear+accurate_rnd+full_chroma_int";
+
+/// The flags for a sixteen-bit read, and for a wide or HDR picture's
+/// conversion, which goes through sixteen bits on the way. Only bilinear:
+/// `full_chroma_int` gives sixteen-bit RGB the wrong colours (FFmpeg 9.0).
+const DEEP_FIT: &str = "bilinear";
 
 /// The filtergraph between the decoder and the caller, as one string.
 ///
@@ -554,13 +575,15 @@ fn deep_output(options: &DecodeOptions, color: Option<&ColorSignal>) -> Option<S
 /// picture is brought into BT.709; then the effect chain at output
 /// resolution (cheaper than filtering the source size, and parameters mean
 /// the same thing at every export size); then the guard scale that pins the
-/// frame size the caller was promised; then RGBA.
+/// frame size the caller was promised; then RGBA, at sixteen bits a channel
+/// where the frames are `deep` (see `deep_output`).
 fn video_filter(
     rotation: i64,
     options: &DecodeOptions,
     width: u32,
     height: u32,
     color: Option<&ColorSignal>,
+    deep: Option<Signal>,
 ) -> String {
     let mut parts: Vec<String> = Vec::new();
     if let Some(turn) = ffi::rotation_filters(rotation) {
@@ -576,9 +599,8 @@ fn video_filter(
     // for a file that lies about it. A range read off the codec in place
     // of a tag is named only when it is full: the frames carry no tag for
     // swscale to read, and untagged already means limited to it.
-    let deep = deep_output(options, color);
     let convert = match (color, options.color_range) {
-        (Some(signal), _) if deep.is_some() => signal.native_args(),
+        (Some(signal), _) if signal.is_wide() && deep.is_some() => signal.native_args(),
         (Some(signal), _) if signal.is_wide() => signal.bt709_args(),
         (_, Some(range)) => format!(":in_range={}", range.scale_name()),
         (Some(signal), None) if signal.implied && signal.range == ffmpeg::color::Range::JPEG => {
@@ -586,10 +608,15 @@ fn video_filter(
         }
         _ => String::new(),
     };
-    parts.push(format!("scale={width}:{height}:flags=bilinear{convert}"));
+    let fit = if deep.is_some() || color.is_some_and(ColorSignal::is_wide) {
+        DEEP_FIT
+    } else {
+        FIT
+    };
+    parts.push(format!("scale={width}:{height}:flags={fit}{convert}"));
     if let Some(chain) = &options.filter_chain {
         parts.push(chain.clone());
-        parts.push(format!("scale={width}:{height}:flags=bilinear"));
+        parts.push(format!("scale={width}:{height}:flags={FIT}"));
     }
     parts.push(
         if deep.is_some() {
@@ -719,6 +746,9 @@ struct FfmpegDecoder {
     position: Option<Rational>,
     /// What the stream says its colour is.
     color: ColorSignal,
+    /// The signal its frames come out deep in, where they do; see
+    /// `deep_output`.
+    deep: Option<Signal>,
 }
 
 impl Decoder {
@@ -1084,6 +1114,7 @@ impl FfmpegDecoder {
             produced: 0,
             position: None,
             color,
+            deep: deep_output(options, &color, format),
         };
         if let Some(start) = options.start
             && !start.is_zero()
@@ -1567,8 +1598,35 @@ impl FfmpegDecoder {
         }
     }
 
-    /// Runs one decoded picture through the graph and copies the RGBA out.
+    /// Whether the graph would do no more to `source` than convert it from
+    /// Rec. 709's video range: nothing to turn, scale or filter.
+    fn only_converts(&self, source: &Video) -> bool {
+        (source.width(), source.height()) == (self.width, self.height)
+            && ffi::rotation_filters(self.rotation).is_none()
+            && self.options.pre_chain.is_none()
+            && self.options.filter_chain.is_none()
+            && self.deep.is_none()
+            && !self.color.is_wide()
+            && self.color.range != ffmpeg::color::Range::JPEG
+    }
+
+    /// Turns one decoded picture into a frame: ordinary footage straight
+    /// from its planes, and anything else through the graph.
     fn convert(&mut self, source: &Video) -> Result<Frame> {
+        if self.only_converts(source)
+            && let Some(matrix) = yuv::Matrix::of(source)
+        {
+            let pixels = matrix.rgba(source);
+            return Frame::from_rgba(self.width, self.height, pixels).ok_or_else(|| Error::Probe {
+                path: self.path.clone(),
+                detail: "the decoder gave a picture of the wrong size".to_owned(),
+            });
+        }
+        self.through_graph(source)
+    }
+
+    /// Runs one decoded picture through the graph and copies the RGBA out.
+    fn through_graph(&mut self, source: &Video) -> Result<Frame> {
         let key = (source.format(), source.width(), source.height());
         if self
             .graph
@@ -1598,20 +1656,32 @@ impl FfmpegDecoder {
 
         // The sink's picture is RGBA already - sixteen bits a channel for a
         // deep frame - and only its row padding differs from the packed
-        // buffer a Frame is.
-        let deep = deep_output(&self.options, Some(&self.color));
+        // buffer a Frame is, and a deep one's levels.
+        let deep = self.deep.map(|signal| {
+            let full_range = self.color.range == ffmpeg::color::Range::JPEG;
+            (signal, Gain::from_swscale(key.0, full_range))
+        });
         let width = filtered.width();
         let height = filtered.height();
         let row = width as usize * if deep.is_some() { 8 } else { 4 };
         let stride = filtered.stride(0);
         let data = filtered.data(0);
-        let mut pixels = Vec::with_capacity(row * height as usize);
-        for y in 0..height as usize {
-            pixels.extend_from_slice(&data[y * stride..y * stride + row]);
-        }
+        let rows = (0..height as usize).map(|y| &data[y * stride..y * stride + row]);
         let frame = match deep {
-            Some(signal) => Frame::from_rgba64(width, height, pixels, signal),
-            None => Frame::from_rgba(width, height, pixels),
+            Some((signal, gain)) => {
+                let mut pixels = vec![0; row * height as usize];
+                for (to, from) in pixels.chunks_exact_mut(row.max(1)).zip(rows) {
+                    gain.copy(from, to);
+                }
+                Frame::from_rgba64(width, height, pixels, signal)
+            }
+            None => {
+                let mut pixels = Vec::with_capacity(row * height as usize);
+                for from in rows {
+                    pixels.extend_from_slice(from);
+                }
+                Frame::from_rgba(width, height, pixels)
+            }
         };
         frame.ok_or_else(|| Error::Probe {
             path: self.path.clone(),
@@ -1652,6 +1722,7 @@ impl FfmpegDecoder {
             self.width,
             self.height,
             Some(&self.color),
+            self.deep,
         );
         graph
             .output("in", 0)
@@ -2020,16 +2091,16 @@ mod tests {
             .scaled_to(640, 360)
             .filtered("hue=s=0");
         assert_eq!(
-            video_filter(0, &options, 640, 360, None),
-            "scale=640:360:flags=bilinear,hue=s=0,scale=640:360:flags=bilinear,format=rgba",
+            video_filter(0, &options, 640, 360, None, None),
+            format!("scale=640:360:flags={FIT},hue=s=0,scale=640:360:flags={FIT},format=rgba"),
         );
     }
 
     #[test]
     fn rotation_comes_first() {
         let options = DecodeOptions::default();
-        assert!(video_filter(90, &options, 1080, 1920, None).starts_with("transpose=clock,"));
-        assert!(video_filter(0, &options, 1920, 1080, None).starts_with("scale="));
+        assert!(video_filter(90, &options, 1080, 1920, None, None).starts_with("transpose=clock,"));
+        assert!(video_filter(0, &options, 1920, 1080, None, None).starts_with("scale="));
     }
 
     #[test]
@@ -2045,8 +2116,8 @@ mod tests {
         };
         assert!(!sdr.is_wide());
         assert_eq!(
-            video_filter(0, &options, 640, 360, Some(&sdr)),
-            "scale=640:360:flags=bilinear,format=rgba"
+            video_filter(0, &options, 640, 360, Some(&sdr), None),
+            format!("scale=640:360:flags={FIT},format=rgba")
         );
         let hdr = ColorSignal {
             primaries: Primaries::BT2020,
@@ -2056,7 +2127,7 @@ mod tests {
             implied: false,
         };
         assert!(hdr.is_wide() && hdr.is_hdr());
-        let spec = video_filter(0, &options, 640, 360, Some(&hdr));
+        let spec = video_filter(0, &options, 640, 360, Some(&hdr), None);
         assert!(spec.starts_with("scale=640:360:flags=bilinear:in_primaries=bt2020:in_transfer=smpte2084:in_color_matrix=bt2020nc:in_range=tv:out_primaries=bt709"), "{spec}");
         assert!(spec.contains("intent=perceptual,format=rgba"), "{spec}");
         // wide gamut with an SDR curve converts too, and the untagged
@@ -2070,7 +2141,7 @@ mod tests {
         };
         assert!(wide.is_wide() && !wide.is_hdr());
         assert!(
-            video_filter(0, &options, 64, 64, Some(&wide))
+            video_filter(0, &options, 64, 64, Some(&wide), None)
                 .contains(":in_transfer=auto:in_color_matrix=auto:in_range=auto:")
         );
     }
@@ -2133,21 +2204,49 @@ mod tests {
             implied,
         };
         assert_eq!(
-            video_filter(0, &options, 640, 360, Some(&signal(Range::JPEG, true))),
-            "scale=640:360:flags=bilinear:in_range=pc,format=rgba"
+            video_filter(
+                0,
+                &options,
+                640,
+                360,
+                Some(&signal(Range::JPEG, true)),
+                None
+            ),
+            format!("scale=640:360:flags={FIT}:in_range=pc,format=rgba")
         );
         assert_eq!(
-            video_filter(0, &options, 640, 360, Some(&signal(Range::MPEG, true))),
-            "scale=640:360:flags=bilinear,format=rgba"
+            video_filter(
+                0,
+                &options,
+                640,
+                360,
+                Some(&signal(Range::MPEG, true)),
+                None
+            ),
+            format!("scale=640:360:flags={FIT},format=rgba")
         );
         assert_eq!(
-            video_filter(0, &options, 640, 360, Some(&signal(Range::JPEG, false))),
-            "scale=640:360:flags=bilinear,format=rgba"
+            video_filter(
+                0,
+                &options,
+                640,
+                360,
+                Some(&signal(Range::JPEG, false)),
+                None
+            ),
+            format!("scale=640:360:flags={FIT},format=rgba")
         );
         let limited = options.clone().in_range(Some(ColorRange::Limited));
         assert_eq!(
-            video_filter(0, &limited, 640, 360, Some(&signal(Range::JPEG, true))),
-            "scale=640:360:flags=bilinear:in_range=tv,format=rgba"
+            video_filter(
+                0,
+                &limited,
+                640,
+                360,
+                Some(&signal(Range::JPEG, true)),
+                None
+            ),
+            format!("scale=640:360:flags={FIT}:in_range=tv,format=rgba")
         );
     }
 
@@ -2170,20 +2269,20 @@ mod tests {
             .scaled_to(640, 360)
             .in_range(Some(ColorRange::Full));
         assert_eq!(
-            video_filter(0, &full, 640, 360, Some(&sdr)),
-            "scale=640:360:flags=bilinear:in_range=pc,format=rgba"
+            video_filter(0, &full, 640, 360, Some(&sdr), None),
+            format!("scale=640:360:flags={FIT}:in_range=pc,format=rgba")
         );
         let limited = DecodeOptions::default()
             .scaled_to(640, 360)
             .in_range(Some(ColorRange::Limited));
         assert_eq!(
-            video_filter(0, &limited, 640, 360, Some(&sdr)),
-            "scale=640:360:flags=bilinear:in_range=tv,format=rgba"
+            video_filter(0, &limited, 640, 360, Some(&sdr), None),
+            format!("scale=640:360:flags={FIT}:in_range=tv,format=rgba")
         );
         let untold = DecodeOptions::default().scaled_to(640, 360);
         assert_eq!(
-            video_filter(0, &untold, 640, 360, Some(&sdr)),
-            "scale=640:360:flags=bilinear,format=rgba",
+            video_filter(0, &untold, 640, 360, Some(&sdr), None),
+            format!("scale=640:360:flags={FIT},format=rgba"),
             "with no override the filter says nothing about range"
         );
         // On a wide picture the override has already replaced the signal's
@@ -2197,7 +2296,7 @@ mod tests {
             implied: false,
         };
         assert!(
-            video_filter(0, &full, 640, 360, Some(&hdr_full)).contains(":in_range=pc:"),
+            video_filter(0, &full, 640, 360, Some(&hdr_full), None).contains(":in_range=pc:"),
             "a wide picture carries the range among its conversion terms"
         );
         assert_eq!(ColorRange::parse("PC"), Some(ColorRange::Full));
@@ -2532,6 +2631,86 @@ mod tests {
             .map(|(a, b)| u32::from(a.abs_diff(*b)))
             .max()
             .unwrap_or(0)
+    }
+
+    /// Ordinary footage read at its own size never meets the graph, and is
+    /// the graph's picture all the same, to within a level. Whatever the
+    /// graph is there for still goes through it.
+    #[test]
+    fn a_picture_read_past_the_graph_is_the_graphs() {
+        use ffmpeg::color::{Range, Space};
+        use ffmpeg::sys::AVChromaLocation as Location;
+        let path = grey_steps("past-the-graph");
+        let open = |options: DecodeOptions| {
+            FfmpegDecoder::open(&path, &options.in_software()).expect("opens")
+        };
+        let picture = |space: Space, range: Range, location: Location| {
+            let mut picture = Video::new(Pixel::YUV420P, 64, 64);
+            for plane in 0..3 {
+                for (at, sample) in picture.data_mut(plane).iter_mut().enumerate() {
+                    let mixed = at * (plane + 1) + 7_919;
+                    *sample = (mixed.wrapping_mul(0x9e37_79b9) >> 16) as u8;
+                }
+            }
+            picture.set_color_space(space);
+            picture.set_color_range(range);
+            // SAFETY: a frame this test owns; a plain field.
+            unsafe { (*picture.as_mut_ptr()).chroma_location = location };
+            picture
+        };
+        for (space, location) in [
+            (Space::BT709, Location::LEFT),
+            (Space::BT709, Location::CENTER),
+            (Space::BT470BG, Location::LEFT),
+            (Space::SMPTE170M, Location::LEFT),
+            (Space::Unspecified, Location::UNSPECIFIED),
+        ] {
+            for range in [Range::MPEG, Range::Unspecified] {
+                let picture = picture(space, range, location);
+                let mut decoder = open(DecodeOptions::default());
+                let frame = decoder.convert(&picture).expect("converts");
+                assert!(decoder.graph.is_none());
+                let graphs = decoder.through_graph(&picture).expect("converts");
+                let worst = worst_difference(&frame, &graphs);
+                assert!(
+                    worst <= 1,
+                    "{space:?} {location:?} {range:?}: {worst} apart"
+                );
+            }
+        }
+        let ordinary = || picture(Space::BT709, Range::MPEG, Location::LEFT);
+        for (why, options, picture) in [
+            (
+                "size",
+                DecodeOptions::default().scaled_to(32, 32),
+                ordinary(),
+            ),
+            (
+                "pre-chain",
+                DecodeOptions::default().prefiltered("null"),
+                ordinary(),
+            ),
+            (
+                "named range",
+                DecodeOptions::default().in_range(Some(ColorRange::Full)),
+                ordinary(),
+            ),
+            (
+                "tagged range",
+                DecodeOptions::default(),
+                picture(Space::BT709, Range::JPEG, Location::LEFT),
+            ),
+            (
+                "matrix",
+                DecodeOptions::default(),
+                picture(Space::BT2020NCL, Range::MPEG, Location::LEFT),
+            ),
+        ] {
+            let mut decoder = open(options);
+            decoder.convert(&picture).expect("converts");
+            assert!(decoder.graph.is_some(), "{why}");
+        }
+        let _ = std::fs::remove_file(&path);
     }
 
     /// Insisting on software gives software, whatever the preference, and

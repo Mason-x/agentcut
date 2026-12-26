@@ -824,6 +824,16 @@ fn open_mix_encoder(
     if global_header {
         audio.set_flags(ffmpeg::codec::Flags::GLOBAL_HEADER);
     }
+    // Suppress FFmpeg's native AAC encoder from embedding `Lavc<version>`
+    // into frame 0's FIL element so exports stay bit-exact and free of
+    // internal libavcodec build fingerprints.
+    if codec_name == "aac" {
+        // SAFETY: `audio` owns a live AVCodecContext before `open()`; `flags`
+        // is a plain bitfield read by the encoder during initialization.
+        unsafe {
+            (*audio.as_mut_ptr()).flags |= ffmpeg::sys::AV_CODEC_FLAG_BITEXACT as i32;
+        }
+    }
     // FFmpeg's own Opus encoder is still marked experimental, and opens
     // only when told that is all right; libopus needs no such word.
     if codec_name == "opus" {
@@ -3097,6 +3107,10 @@ mod tests {
         let bytes_b = std::fs::read(&m4a_b).expect("read b");
         assert!(!bytes_a.is_empty());
         assert_eq!(bytes_a, bytes_b, "identical f32 encodes must be bit-exact");
+        assert!(
+            !bytes_a.windows(4).any(|w| w == b"Lavc" || w == b"Lavf"),
+            "bit-exact AAC output must not embed Lavc/Lavf encoder fingerprints"
+        );
 
         let probe_m4a = crate::probe::probe(&m4a_a).expect("probe m4a");
         assert!(probe_m4a.audio.is_some());

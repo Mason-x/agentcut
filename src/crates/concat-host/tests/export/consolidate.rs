@@ -72,6 +72,21 @@ fn draw_whole(studio: &mut Studio, label: &str) -> Exported {
     Exported::read(label, &output, (30, 1))
 }
 
+/// The frame's average colour.
+fn average(frame: &concat_core::Frame) -> [u8; 3] {
+    let mut sums = [0_u64; 3];
+    for y in 0..frame.height() {
+        for x in 0..frame.width() {
+            let pixel = frame.pixel(x, y).expect("inside the frame");
+            for (sum, level) in sums.iter_mut().zip(pixel) {
+                *sum += u64::from(level);
+            }
+        }
+    }
+    let count = u64::from(frame.width()) * u64::from(frame.height());
+    sums.map(|sum| ((sum + count / 2) / count) as u8)
+}
+
 fn near(got: impl IntoIterator<Item = u8>, want: impl IntoIterator<Item = u8>) -> bool {
     got.into_iter()
         .zip(want)
@@ -381,9 +396,10 @@ fn after_a_merge_at_a_fractional_start_every_frame_exports_as_before() {
     let after = draw_whole(&mut studio, "grid after");
 
     assert_eq!(after.frames.len(), before.frames.len());
+    // Averages, not one pixel: an eight-bit file is dithered, and a pixel
+    // of a flat colour is as far out as the noise and the encoder take it.
     for (index, (got, want)) in after.frames.iter().zip(&before.frames).enumerate() {
-        let got = got.pixel(WIDTH / 2, HEIGHT / 2).expect("a pixel");
-        let want = want.pixel(WIDTH / 2, HEIGHT / 2).expect("a pixel");
+        let (got, want) = (average(got), average(want));
         assert!(
             near(got, want),
             "frame {index}: {got:?} after merging, {want:?} before"

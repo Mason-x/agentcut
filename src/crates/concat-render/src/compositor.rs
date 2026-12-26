@@ -21,8 +21,26 @@ use crate::plan::FramePlan;
 pub enum Drawn {
     /// Eight or sixteen bits a channel, RGBA.
     Rgba(Frame),
-    /// Eight-bit 4:2:0, converted where it was drawn.
+    /// 4:2:0 at eight bits or ten, converted where it was drawn.
     Yuv(Yuv420),
+}
+
+/// How the levels of an SDR frame are made from the light it was drawn in;
+/// see [`Compositor::sdr_levels`].
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum SdrLevels {
+    /// Eight bits a channel, each the nearest level: what a screen shows,
+    /// and what a still and every check of a frame's pixels read.
+    #[default]
+    Nearest,
+    /// Eight bits a channel for an eight-bit file, the rounding hidden
+    /// under noise a level wide so that a slow gradient does not band.
+    /// The noise is a fixed function of the pixel and of this number, one a
+    /// picture, so a picture drawn again comes out the same. Pure black and
+    /// pure white stay exactly themselves.
+    Dithered(u32),
+    /// Sixteen bits a channel, for a file that holds more than eight.
+    Sixteen,
 }
 
 /// Draws a plan into a frame.
@@ -56,13 +74,19 @@ pub trait Compositor {
     }
 
     /// From here on, an SDR frame [`Compositor::submit`] starts comes back
-    /// as 4:2:0 YUV in `layout` - BT.709's coefficients, in its range -
-    /// converted on the device, so it reads back at a byte and a half a
-    /// pixel and the encoder converts nothing. `None` goes back to RGBA. A
-    /// frame that cannot be - an HDR file's, one with alpha kept, an odd
-    /// side - still comes back RGBA, and a compositor that cannot do it
-    /// at all does nothing.
+    /// as 4:2:0 YUV in `layout` - BT.709's coefficients, in its range, at
+    /// its depth - converted on the device, so it reads back at a sample
+    /// and a half a pixel and the encoder converts nothing. `None` goes
+    /// back to RGBA. A frame that cannot be - an HDR file's, one with alpha
+    /// kept, an odd side - still comes back RGBA, and a compositor that
+    /// cannot do it at all does nothing.
     fn planar(&mut self, _layout: Option<YuvLayout>) {}
+
+    /// From here on, an SDR frame's levels are made as `levels` says, in
+    /// RGBA and in eight-bit YUV alike: an export asks for what its file
+    /// holds, and nothing else asks. A compositor that cannot does nothing,
+    /// and its frames are eight bits to the nearest level.
+    fn sdr_levels(&mut self, _levels: SdrLevels) {}
 
     /// Combines two finished frames with a transition: the outgoing picture
     /// `from` and the incoming one `to`, at the pass's `progress`. The shader

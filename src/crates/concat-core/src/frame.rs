@@ -10,14 +10,17 @@
 //!
 //! The exception is a deep frame ([`Depth::Sixteen`]): sixteen bits a
 //! channel, still RGBA, in the source's own signal ([`Signal`]) - an HDR clip
-//! as it was shot, not tone-mapped to eight bits on the CPU. The decoder
-//! makes one only when a caller asks (`DecodeOptions::deep`) and the source
-//! is wide, and the only caller that asks is the one whose frames go
-//! straight to the GPU, which brings them into its working space as it
-//! uploads them. Nothing else ever sees one, so no call site branches on
-//! the depth: the note that once said a deeper frame would arrive as a
-//! type of its own gave way to that, since a second type would have run
-//! through the frame pool, the plan and every cache for one reader.
+//! as it was shot, not tone-mapped to eight bits on the CPU, or a ten-bit
+//! Rec. 709 one with every level it has. The decoder makes one only when a
+//! caller asks (`DecodeOptions::deep`) and the source holds more than
+//! eight-bit Rec. 709 does, and the only caller that asks is the one whose
+//! frames go straight to the GPU, which brings them into its working space
+//! as it uploads them. The compositor makes one for a file that holds more
+//! than eight bits, and the encoder takes it. Nothing else ever sees one, so no
+//! other call site branches on the depth: the note that once said a deeper
+//! frame would arrive as a type of its own gave way to that, since a second
+//! type would have run through the frame pool, the plan and every cache for
+//! one reader.
 
 use std::fmt;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -321,7 +324,7 @@ impl fmt::Debug for Frame {
 }
 
 /// How a [`Yuv420`] picture's two chroma planes are laid out.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Chroma {
     /// One plane of U and V interleaved, as hardware encoders take it.
     Nv12,
@@ -329,24 +332,36 @@ pub enum Chroma {
     I420,
 }
 
-/// What a [`Yuv420`] picture is: its chroma layout, and the range its
-/// levels span.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// What a [`Yuv420`] picture is: its chroma layout, the range its levels
+/// span, and how many bits a level has.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct YuvLayout {
     /// How the chroma is laid out.
     pub chroma: Chroma,
     /// Full range (0-255) rather than limited (16-235, 16-240).
     pub full_range: bool,
+    /// Ten bits a sample rather than eight, each a little-endian `u16`: the
+    /// level in the high ten bits for [`Chroma::Nv12`], which is P010, and
+    /// in the low ten for [`Chroma::I420`], as each kind of encoder reads
+    /// it.
+    pub ten_bit: bool,
 }
 
-/// A finished SDR picture as an encoder takes it: eight-bit 4:2:0 YUV with
-/// BT.709's coefficients, in planes, rows packed tightly. The luma plane
-/// comes first, `width * height` bytes; then the chroma, half as wide and
-/// half as tall, in the layout's arrangement.
+impl YuvLayout {
+    /// Bytes a sample takes.
+    pub const fn sample_bytes(self) -> usize {
+        if self.ten_bit { 2 } else { 1 }
+    }
+}
+
+/// A finished SDR picture as an encoder takes it: 4:2:0 YUV with BT.709's
+/// coefficients, eight bits a sample or ten, in planes, rows packed tightly.
+/// The luma plane comes first, `width * height` samples; then the chroma,
+/// half as wide and half as tall, in the layout's arrangement.
 ///
 /// What the compositor hands an export when the encoder says it takes
 /// one, so that a frame is converted where it was drawn and comes back
-/// at a byte and a half a pixel instead of four.
+/// at a sample and a half a pixel instead of four.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Yuv420 {
     width: u32,
@@ -356,11 +371,11 @@ pub struct Yuv420 {
 }
 
 impl Yuv420 {
-    /// Bytes a picture of this size holds: a luma byte a pixel, and two
-    /// chroma bytes for each two by two block. Both sides must be even.
-    pub const fn byte_len(width: u32, height: u32) -> usize {
+    /// Bytes a picture of this size holds: a luma sample a pixel, and two
+    /// chroma samples for each two by two block. Both sides must be even.
+    pub const fn byte_len(width: u32, height: u32, layout: YuvLayout) -> usize {
         let luma = width as usize * height as usize;
-        luma + luma / 2
+        (luma + luma / 2) * layout.sample_bytes()
     }
 
     /// Wraps `data`, the planes as [`Yuv420`] describes them. `None` when a
@@ -368,7 +383,7 @@ impl Yuv420 {
     pub fn new(width: u32, height: u32, layout: YuvLayout, data: Vec<u8>) -> Option<Self> {
         (width.is_multiple_of(2)
             && height.is_multiple_of(2)
-            && data.len() == Self::byte_len(width, height))
+            && data.len() == Self::byte_len(width, height, layout))
         .then_some(Self {
             width,
             height,
@@ -387,21 +402,26 @@ impl Yuv420 {
         self.height
     }
 
-    /// The chroma layout and range.
+    /// The chroma layout, the range and the depth.
     pub const fn layout(&self) -> YuvLayout {
         self.layout
     }
 
-    /// The luma plane, `width` bytes a row.
-    pub fn luma(&self) -> &[u8] {
-        &self.data[..self.width as usize * self.height as usize]
+    /// Bytes the luma plane takes.
+    fn luma_len(&self) -> usize {
+        self.width as usize * self.height as usize * self.layout.sample_bytes()
     }
 
-    /// The chroma: one interleaved plane `width` bytes a row for
-    /// [`Chroma::Nv12`], or a U plane then a V plane `width / 2` bytes a
+    /// The luma plane, `width` samples a row.
+    pub fn luma(&self) -> &[u8] {
+        &self.data[..self.luma_len()]
+    }
+
+    /// The chroma: one interleaved plane `width` samples a row for
+    /// [`Chroma::Nv12`], or a U plane then a V plane `width / 2` samples a
     /// row for [`Chroma::I420`].
     pub fn chroma(&self) -> &[u8] {
-        &self.data[self.width as usize * self.height as usize..]
+        &self.data[self.luma_len()..]
     }
 }
 
@@ -458,5 +478,23 @@ mod tests {
         let frame = Frame::black(5, 4);
         assert_eq!(frame.rows().count(), 4);
         assert!(frame.rows().all(|row| row.len() == 20));
+    }
+
+    /// A ten-bit picture takes two bytes a sample, in each plane.
+    #[test]
+    fn a_ten_bit_picture_holds_two_bytes_a_sample() {
+        for (ten_bit, sample) in [(false, 1), (true, 2)] {
+            let layout = YuvLayout {
+                chroma: Chroma::I420,
+                full_range: false,
+                ten_bit,
+            };
+            let length = Yuv420::byte_len(4, 2, layout);
+            assert_eq!(length, 12 * sample);
+            let picture = Yuv420::new(4, 2, layout, vec![0; length]).expect("the right length");
+            assert_eq!(picture.luma().len(), 8 * sample);
+            assert_eq!(picture.chroma().len(), 4 * sample);
+            assert!(Yuv420::new(4, 2, layout, vec![0; length + 1]).is_none());
+        }
     }
 }

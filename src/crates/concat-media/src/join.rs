@@ -130,6 +130,12 @@ pub fn join_video(parts: &[Part], output: &Path) -> Result<()> {
             added.metadata_mut().set("alpha_mode", mode);
         }
     }
+    // Bit-exact container headers so joined multi-part exports omit
+    // wall-clock timestamps and muxer version tags, matching single-pass files.
+    // SAFETY: `out` owns a live AVFormatContext before write_header.
+    unsafe {
+        (*out.as_mut_ptr()).flags |= ffmpeg::sys::AVFMT_FLAG_BITEXACT;
+    }
     out.write_header()
         .map_err(|error| ffi::fail("write header", output, error))?;
     let to = out

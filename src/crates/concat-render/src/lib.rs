@@ -28,7 +28,7 @@ mod reference;
 mod transitions;
 pub mod upscale;
 
-pub use compositor::{Compositor, Drawn};
+pub use compositor::{Compositor, Drawn, SdrLevels};
 pub use gpu::{ForgedShader, Rung, ShaderForge, WgpuCompositor};
 pub use ladder::{CpuRung, Ladder};
 pub use metrics::ssim;

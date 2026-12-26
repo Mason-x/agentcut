@@ -17,6 +17,7 @@ use ffmpeg_the_third::software::scaling;
 use ffmpeg_the_third::util::frame::video::Video;
 
 use crate::decode::ColorRange;
+use crate::deep::Gain;
 use crate::error::{Error, Result};
 use crate::ffi;
 
@@ -924,6 +925,21 @@ fn implied_kbps(
     (mbps * 1000.0).round().clamp(500.0, 200_000.0) as u32
 }
 
+/// The most NVENC may spend on a constant-quality HEVC file, in kb/s. Told
+/// none it keeps to the main tier of the smallest level the picture fits -
+/// 25 Mb/s for 4K at 30 frames a second, 12 for 1080p - and every CRF under
+/// about 22 came out as the same file. This is 45 Mb/s for 4K at 30, the
+/// most YouTube asks of an upload, and goes by the two-thirds power of the
+/// pixels a second, which leaves no usual size with less than it had. A
+/// slower film gets as much as one at 30: its frames are fewer and further
+/// apart.
+fn nvenc_ceiling_kbps(width: u32, height: u32, rate: ffmpeg::Rational) -> u32 {
+    let fps = f64::from(rate.numerator()) / f64::from(rate.denominator().max(1));
+    let pixels = f64::from(width) * f64::from(height) / (3840.0 * 2160.0);
+    let kbps = 45_000.0 * (pixels * fps.max(30.0) / 30.0).powf(2.0 / 3.0);
+    kbps.round().max(3_000.0) as u32
+}
+
 /// One encoder's context, set up and opened for the file: the frame's
 /// size, rate and tags, and the settings `encoder_name` is steered by.
 /// Returns the encoder and the pixel format it takes its pictures in.
@@ -1321,6 +1337,31 @@ fn open_video(
             "maxrate" => peak.as_str(),
             "bufsize" => window.as_str(),
         },
+        // HEVC with a ceiling named, as NVENC sets a low one of its own
+        // otherwise (see [`nvenc_ceiling_kbps`]), and with spatial AQ,
+        // which moves bits from busy texture to the smooth gradients that
+        // band first: the same XPSNR for 6 to 12% fewer bits on camera,
+        // drawn and rendered pictures, at the same speed. H.264 gains
+        // nothing by it, and neither it nor AV1 is held so low.
+        "hevc_nvenc" => ffmpeg::dict! {
+            "preset" => "p5",
+            "rc" => "vbr",
+            "cq" => &options.crf.min(51).to_string(),
+            "b" => "0",
+            "maxrate" => &format!("{}k", nvenc_ceiling_kbps(width, height, rate)),
+            "bufsize" => &format!("{}k", nvenc_ceiling_kbps(width, height, rate) * 2),
+            "spatial-aq" => "1",
+            "aq-strength" => "8",
+            // A big picture in two halves, each on an encoder of its own:
+            // 160 frames of 4K a second for 100, for about 1% more bits
+            // and no line where they meet. A card with one encoder takes
+            // the picture whole.
+            "split_encode_mode" => if u64::from(width) * u64::from(height) >= 2560 * 1440 {
+                "2"
+            } else {
+                "auto"
+            },
+        },
         _ if family == Family::Nvenc => ffmpeg::dict! {
             "preset" => "p5",
             "rc" => "vbr",
@@ -1424,6 +1465,9 @@ pub struct Encoder {
     output: format::context::Output,
     encoder: encoder::video::Encoder,
     scaler: scaling::Context,
+    /// The conversion of sixteen-bit frames, where an SDR file holds more
+    /// than eight bits a sample; see [`Encoder::ten_bit`].
+    fine_scaler: Option<scaling::Context>,
     /// The encoder's time base, and the stream's after the header was
     /// written - the muxer is free to pick its own.
     encoder_time_base: ffmpeg::Rational,
@@ -1856,45 +1900,55 @@ impl Encoder {
             .unwrap_or(time_base);
 
         let deep = hdr.is_some();
-        let mut scaler = scaling::Context::get(
-            if deep { Pixel::RGBA64LE } else { Pixel::RGBA },
-            width,
-            height,
-            pixel_format,
-            width,
-            height,
-            scaling::Flags::BILINEAR,
-        )
-        .map_err(|error| ffi::fail("scaler", path, error))?;
-        // BT.709 coefficients from full-range RGB to YUV in the range the
-        // file is tagged with, rather than swscale's BT.601 default: the
-        // file says 709, so the numbers in it are 709, and it says which
-        // range, so the numbers span that range.
-        // SAFETY: `scaler` owns a live SwsContext; the coefficient tables
-        // are static and the call only sets fields on the context.
-        unsafe {
-            let coefficients = ffmpeg::sys::sws_getCoefficients(if deep {
-                ffmpeg::sys::SWS_CS_BT2020
-            } else {
-                ffmpeg::sys::SWS_CS_ITU709
-            });
-            ffmpeg::sys::sws_setColorspaceDetails(
-                scaler.as_mut_ptr(),
-                coefficients,
-                1,
-                coefficients,
-                i32::from(options.color_range == ColorRange::Full),
-                0,
-                1 << 16,
-                1 << 16,
-            );
-        }
+        let scaler_from = |frames: Pixel| {
+            let mut scaler = scaling::Context::get(
+                frames,
+                width,
+                height,
+                pixel_format,
+                width,
+                height,
+                scaling::Flags::BILINEAR,
+            )
+            .map_err(|error| ffi::fail("scaler", path, error))?;
+            // BT.709 coefficients from full-range RGB to YUV in the range the
+            // file is tagged with, rather than swscale's BT.601 default: the
+            // file says 709, so the numbers in it are 709, and it says which
+            // range, so the numbers span that range.
+            // SAFETY: `scaler` owns a live SwsContext; the coefficient tables
+            // are static and the call only sets fields on the context.
+            unsafe {
+                let coefficients = ffmpeg::sys::sws_getCoefficients(if deep {
+                    ffmpeg::sys::SWS_CS_BT2020
+                } else {
+                    ffmpeg::sys::SWS_CS_ITU709
+                });
+                ffmpeg::sys::sws_setColorspaceDetails(
+                    scaler.as_mut_ptr(),
+                    coefficients,
+                    1,
+                    coefficients,
+                    i32::from(options.color_range == ColorRange::Full),
+                    0,
+                    1 << 16,
+                    1 << 16,
+                );
+            }
+            Ok(scaler)
+        };
+        let scaler = scaler_from(if deep { Pixel::RGBA64LE } else { Pixel::RGBA })?;
+        // The same conversion from sixteen bits, for an SDR file that has
+        // somewhere to put them.
+        let fine_scaler = (!deep && crate::hardware::deep(pixel_format))
+            .then(|| scaler_from(Pixel::RGBA64LE))
+            .transpose()?;
 
         Ok(Self {
             path: path.to_path_buf(),
             output,
             encoder,
             scaler,
+            fine_scaler,
             encoder_time_base: time_base,
             stream_time_base,
             width,
@@ -1908,13 +1962,16 @@ impl Encoder {
             light: pq.then(LightLevel::new),
             takes: match pixel_format {
                 _ if deep => None,
-                Pixel::NV12 => Some(Chroma::Nv12),
-                Pixel::YUV420P => Some(Chroma::I420),
+                Pixel::NV12 => Some((Chroma::Nv12, false)),
+                Pixel::YUV420P => Some((Chroma::I420, false)),
+                Pixel::P010LE => Some((Chroma::Nv12, true)),
+                Pixel::YUV420P10LE => Some((Chroma::I420, true)),
                 _ => None,
             }
-            .map(|chroma| YuvLayout {
+            .map(|(chroma, ten_bit)| YuvLayout {
                 chroma,
                 full_range: options.color_range == ColorRange::Full,
+                ten_bit,
             }),
         })
     }
@@ -1952,19 +2009,32 @@ impl Encoder {
     }
 
     /// The YUV picture this encoder takes as it is, with no conversion:
-    /// eight-bit 4:2:0 BT.709 in its own chroma layout and its stream's
-    /// range. `None` for one that takes something else - ten bits, alpha,
-    /// an HDR file - which is handed [`Frame`]s.
+    /// 4:2:0 BT.709 in its own chroma layout and depth and its stream's
+    /// range. `None` for one that takes something else - alpha, an HDR
+    /// file - which is handed [`Frame`]s.
     pub fn yuv_layout(&self) -> Option<YuvLayout> {
         self.takes
     }
 
+    /// Whether this is an SDR file that holds more than eight bits a
+    /// sample. One takes sixteen-bit SDR frames, which keep the levels
+    /// between eight-bit ones; it takes eight-bit frames too, which have
+    /// none to keep.
+    pub fn ten_bit(&self) -> bool {
+        self.fine_scaler.is_some()
+    }
+
     /// Encodes a picture already in the encoder's own YUV - see
-    /// [`Encoder::yuv_layout`] - copying its planes in, with nothing
-    /// converted. The colour must be the frame [`FrameSink::write_frame`]
-    /// would make of the same picture: BT.709's coefficients, in the
-    /// stream's range.
-    pub fn write_yuv(&mut self, picture: &Yuv420) -> Result<()> {
+    /// [`Encoder::yuv_layout`] - with nothing converted. The colour must be
+    /// the frame [`FrameSink::write_frame`] would make of the same picture:
+    /// BT.709's coefficients, in the stream's range.
+    ///
+    /// NVENC copies a picture to memory of its own, so it is lent this one
+    /// as it is; every other encoder is handed a copy laid out as FFmpeg
+    /// lays out its own frames. At 4K and ten bits the copy is 25 MB, and
+    /// during an export, with every thread at the same memory, it took a
+    /// quarter of the time a frame had.
+    pub fn write_yuv(&mut self, picture: Yuv420) -> Result<()> {
         if picture.width() != self.width || picture.height() != self.height {
             return Err(Error::FrameSizeMismatch {
                 want_width: self.width,
@@ -1983,13 +2053,18 @@ impl Encoder {
                 }),
             });
         }
-        let width = self.width as usize;
-        let nv12 = picture.layout().chroma == Chroma::Nv12;
-        let mut video = Video::new(
-            if nv12 { Pixel::NV12 } else { Pixel::YUV420P },
-            self.width,
-            self.height,
-        );
+        let layout = picture.layout();
+        let row = self.width as usize * layout.sample_bytes();
+        let pixel = match (layout.chroma, layout.ten_bit) {
+            (Chroma::Nv12, false) => Pixel::NV12,
+            (Chroma::Nv12, true) => Pixel::P010LE,
+            (Chroma::I420, false) => Pixel::YUV420P,
+            (Chroma::I420, true) => Pixel::YUV420P10LE,
+        };
+        if Family::of(self.encoder_name) == Family::Nvenc {
+            return self.encode_converted(ffi::lent(picture, pixel));
+        }
+        let mut video = Video::new(pixel, self.width, self.height);
         // Each plane row by row into the frame's own strides, which pad.
         let mut plane = |index: usize, from: &[u8], row: usize| {
             let stride = video.stride(index);
@@ -1998,14 +2073,15 @@ impl Encoder {
                 data[y * stride..y * stride + row].copy_from_slice(source);
             }
         };
-        plane(0, picture.luma(), width);
+        plane(0, picture.luma(), row);
         let chroma = picture.chroma();
-        if nv12 {
-            plane(1, chroma, width);
-        } else {
-            let (u, v) = chroma.split_at(chroma.len() / 2);
-            plane(1, u, width / 2);
-            plane(2, v, width / 2);
+        match layout.chroma {
+            Chroma::Nv12 => plane(1, chroma, row),
+            Chroma::I420 => {
+                let (u, v) = chroma.split_at(chroma.len() / 2);
+                plane(1, u, row / 2);
+                plane(2, v, row / 2);
+            }
         }
         self.encode_converted(video)
     }
@@ -2214,16 +2290,23 @@ impl FrameSink for Encoder {
         }
 
         let deep = frame.depth() == Depth::Sixteen;
-        if deep != self.deep {
+        let scaler = match (self.deep, deep) {
+            (true, true) | (false, false) => Some(&mut self.scaler),
+            (false, true) if frame.signal() == Signal::Sdr => self.fine_scaler.as_mut(),
+            _ => None,
+        };
+        let Some(scaler) = scaler else {
             return Err(Error::Io {
                 path: self.path.clone(),
                 source: std::io::Error::other(if self.deep {
                     "an HDR file takes sixteen-bit frames"
+                } else if self.fine_scaler.is_some() {
+                    "an SDR file takes frames in SDR"
                 } else {
-                    "an SDR file takes eight-bit frames"
+                    "an eight-bit SDR file takes eight-bit frames"
                 }),
             });
-        }
+        };
         let (pixel, bytes) = if deep {
             (Pixel::RGBA64LE, 8)
         } else {
@@ -2235,14 +2318,19 @@ impl FrameSink for Encoder {
             let row = self.width as usize * bytes;
             let data = rgba.data_mut(0);
             for (y, source) in frame.pixels().chunks_exact(row).enumerate() {
-                data[y * stride..y * stride + row].copy_from_slice(source);
+                let to = &mut data[y * stride..y * stride + row];
+                if deep {
+                    Gain::TO_SWSCALE.copy(source, to);
+                } else {
+                    to.copy_from_slice(source);
+                }
             }
         }
         if let Some(light) = &mut self.light {
             light.measure(frame.pixels());
         }
         let mut converted = Video::empty();
-        self.scaler
+        scaler
             .run(&rgba, &mut converted)
             .map_err(|error| ffi::fail("convert", &self.path, error))?;
         self.encode_converted(converted)
@@ -2801,6 +2889,96 @@ mod tests {
         );
         // A thumbnail-sized file still gets a rate a chip will take.
         assert_eq!(implied_kbps(VideoCodec::H264, 26, 64, 64, thirty), 500);
+    }
+
+    /// NVENC's ceiling for constant-quality HEVC is what a site asks of 4K,
+    /// and no usual size gets less than the main tier it was kept to.
+    #[test]
+    fn nvencs_ceiling_takes_nothing_from_any_usual_size() {
+        let at = |fps: i32| ffmpeg::Rational::new(fps, 1);
+        assert_eq!(nvenc_ceiling_kbps(3840, 2160, at(30)), 45_000);
+        assert_eq!(nvenc_ceiling_kbps(3840, 2160, at(24)), 45_000);
+        // The size and rate, and the main tier of the level they fall in.
+        for (width, height, fps, main_tier) in [
+            (256, 144, 30, 1_500),
+            (640, 360, 30, 3_000),
+            (854, 480, 30, 6_000),
+            (1280, 720, 24, 10_000),
+            (1280, 720, 60, 12_000),
+            (1920, 1080, 24, 12_000),
+            (1080, 1920, 30, 12_000),
+            (1920, 1080, 60, 20_000),
+            (2560, 1440, 24, 25_000),
+            (2560, 1440, 60, 25_000),
+            (3840, 2160, 60, 40_000),
+            (7680, 4320, 30, 60_000),
+        ] {
+            let ceiling = nvenc_ceiling_kbps(width, height, at(fps));
+            assert!(
+                ceiling >= main_tier,
+                "{width}x{height} at {fps}: {ceiling} for {main_tier}"
+            );
+        }
+    }
+
+    /// A big HEVC file off NVENC is as big as its CRF asks: at 4K every CRF
+    /// under 22 once came out as the same 25 Mb/s.
+    #[test]
+    fn the_quality_steers_a_big_hevc_file() {
+        const SIZE: (u32, u32) = (3840, 2160);
+        const FRAMES: usize = 45;
+        let (width, height) = SIZE;
+        let count = (width * height) as usize;
+        // A little noise that never repeats, which a fine quantiser keeps
+        // and a coarse one drops.
+        let mut seed = 0x9E37_79B9_u32;
+        let noise: Vec<u8> = (0..count + FRAMES * 977)
+            .map(|_| {
+                seed ^= seed << 13;
+                seed ^= seed >> 17;
+                seed ^= seed << 5;
+                116 + (seed % 17) as u8
+            })
+            .collect();
+        let mbps = |crf: u8| {
+            let path = std::env::temp_dir().join(format!(
+                "concat-encode-quality-{crf}-{}.mp4",
+                std::process::id()
+            ));
+            let options = EncodeOptions {
+                codec: VideoCodec::Hevc,
+                crf,
+                ..EncodeOptions::default()
+            };
+            let mut encoder =
+                Encoder::create(&path, width, height, FrameRate::THIRTY, &options).ok()?;
+            let layout = encoder.yuv_layout()?;
+            if probed("hevc_nvenc") != Some(true) {
+                let _ = std::fs::remove_file(&path);
+                return None;
+            }
+            for frame in 0..FRAMES {
+                let from = frame * 977;
+                let mut data = noise[from..from + count].to_vec();
+                data.resize(count * 3 / 2, 128);
+                let planes = Yuv420::new(width, height, layout, data).expect("a picture's planes");
+                encoder.write_yuv(planes).expect("a frame");
+            }
+            encoder.finish().expect("the file");
+            let bytes = std::fs::metadata(&path).expect("the file's size").len();
+            let _ = std::fs::remove_file(&path);
+            Some(bytes as f64 * 8.0 * 30.0 / FRAMES as f64 / 1e6)
+        };
+        let Some(fine) = mbps(18) else {
+            eprintln!("no NVENC here; skipped");
+            return;
+        };
+        let coarse = mbps(34).expect("opened a moment ago");
+        assert!(fine > 32.0, "CRF 18 came to {fine:.1} Mb/s");
+        assert!(
+            coarse < fine / 2.0,
+            "CRF 34 came to {coarse:.1}, 18 to {fine:.1}"
+        );
     }
 
     /// Each kind of encoder is handed the pictures it reads, and ten bits
@@ -3555,6 +3733,323 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Ordinary footage reads back as the colour it stores, to the nearest
+    /// level, whatever size it is read at and whatever decodes it.
+    #[test]
+    fn an_eight_bit_colour_reads_back_as_stored_at_every_size() {
+        use crate::decode::{DecodeOptions, Decoder, FrameSource};
+        // Hardware decoders take nothing much smaller.
+        const SIZE: (u32, u32) = (256, 144);
+        // Y, Cb and Cr, video range: a grey and five muted colours, dark
+        // to light, none near an end of the scale.
+        const COLOURS: [[u8; 3]; 6] = [
+            [60, 120, 140],
+            [97, 150, 110],
+            [126, 128, 128],
+            [140, 90, 160],
+            [181, 118, 139],
+            [200, 135, 122],
+        ];
+        let (width, height) = SIZE;
+        let count = (width * height) as usize;
+        let path =
+            std::env::temp_dir().join(format!("concat-encode-colours-{}.mp4", std::process::id()));
+        let options = EncodeOptions {
+            codec: VideoCodec::H264,
+            preset: "ultrafast".to_owned(),
+            crf: 1,
+            ..EncodeOptions::default()
+        };
+        let mut encoder = Encoder::create(&path, width, height, FrameRate::THIRTY, &options)
+            .expect("the linked FFmpeg encodes");
+        let layout = encoder.yuv_layout().expect("an H.264 file takes planes");
+        assert!(!layout.full_range && !layout.ten_bit);
+        for [y, cb, cr] in COLOURS {
+            let mut data = vec![y; count];
+            if layout.chroma == Chroma::Nv12 {
+                data.extend([cb, cr].repeat(count / 4));
+            } else {
+                data.extend(vec![cb; count / 4]);
+                data.extend(vec![cr; count / 4]);
+            }
+            let planes = Yuv420::new(width, height, layout, data).expect("a picture's planes");
+            for _ in 0..3 {
+                encoder.write_yuv(planes.clone()).expect("writes");
+            }
+        }
+        encoder.finish().expect("finishes");
+
+        for (wide, high) in [
+            (width, height),
+            (width * 2, height * 2),
+            (width / 2, height / 2),
+        ] {
+            let options = DecodeOptions::default().scaled_to(wide, high);
+            for options in [options.clone(), options.in_software()] {
+                let mut decoder = Decoder::open(&path, &options).expect("opens");
+                for [y, cb, cr] in COLOURS {
+                    let y = (f64::from(y) - 16.0) / 219.0;
+                    let [cb, cr] = [cb, cr].map(|level| (f64::from(level) - 128.0) / 224.0);
+                    let (red, blue) = (y + 1.5748 * cr, y + 1.8556 * cb);
+                    let green = (y - 0.2126 * red - 0.0722 * blue) / 0.7152;
+                    for _ in 0..3 {
+                        let frame = decoder.next_frame().expect("decodes").expect("a frame");
+                        let got = frame.pixel(wide / 2, high / 2).expect("a pixel");
+                        for (got, want) in got.into_iter().zip([red, green, blue]) {
+                            let want = want * 255.0;
+                            assert!(
+                                (f64::from(got) - want).abs() < 1.0,
+                                "at {wide}x{high} a level of {want:.2} reads as {got}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// NVENC reads a picture out of the memory it was drawn to, whose rows
+    /// have no padding: one of an uneven width comes out straight, its
+    /// colour where it belongs, at either depth.
+    #[test]
+    fn nvenc_reads_a_lent_picture_of_any_width() {
+        use crate::decode::{DecodeOptions, Decoder, FrameSource};
+        const SIZE: (u32, u32) = (250, 186);
+        let (width, height) = SIZE;
+        // Slopes that a row read from the wrong place would break up.
+        let luma =
+            |x: u32, y: u32| 60.0 + 80.0 * f64::from(x) / 250.0 + 60.0 * f64::from(y) / 186.0;
+        let blue = |x: u32| 108.0 + 40.0 * f64::from(x) / 250.0;
+        let red = |y: u32| 148.0 - 40.0 * f64::from(y) / 186.0;
+        for ten_bit in [false, true] {
+            let path = std::env::temp_dir().join(format!(
+                "concat-encode-lent-{ten_bit}-{}.mp4",
+                std::process::id()
+            ));
+            let options = EncodeOptions {
+                codec: VideoCodec::Hevc,
+                crf: 1,
+                ten_bit,
+                ..EncodeOptions::default()
+            };
+            let encoder = Encoder::create(&path, width, height, FrameRate::THIRTY, &options);
+            let Some(mut encoder) = encoder.ok().filter(|it| it.encoder_name() == "hevc_nvenc")
+            else {
+                eprintln!("no NVENC here; skipped");
+                let _ = std::fs::remove_file(&path);
+                return;
+            };
+            let layout = encoder.yuv_layout().expect("NVENC takes planes");
+            assert_eq!((layout.chroma, layout.ten_bit), (Chroma::Nv12, ten_bit));
+            let mut data = Vec::new();
+            let mut put = |level: f64| {
+                if ten_bit {
+                    data.extend((((level * 4.0).round() as u16) << 6).to_le_bytes());
+                } else {
+                    data.push(level.round() as u8);
+                }
+            };
+            for y in 0..height {
+                (0..width).for_each(|x| put(luma(x, y)));
+            }
+            for y in (0..height).step_by(2) {
+                for x in (0..width).step_by(2) {
+                    put(blue(x));
+                    put(red(y));
+                }
+            }
+            let picture = Yuv420::new(width, height, layout, data).expect("a picture's planes");
+            for _ in 0..3 {
+                encoder.write_yuv(picture.clone()).expect("writes");
+            }
+            encoder.finish().expect("finishes");
+
+            let mut decoder = Decoder::open(&path, &DecodeOptions::default()).expect("opens");
+            for _ in 0..3 {
+                let frame = decoder.next_frame().expect("decodes").expect("a frame");
+                for (x, y) in [(3, 3), (246, 3), (124, 92), (3, 182), (246, 182)] {
+                    let light = (luma(x, y) - 16.0) / 219.0;
+                    let [cb, cr] = [blue(x), red(y)].map(|level| (level - 128.0) / 224.0);
+                    let (r, b) = (light + 1.5748 * cr, light + 1.8556 * cb);
+                    let g = (light - 0.2126 * r - 0.0722 * b) / 0.7152;
+                    let got = frame.pixel(x, y).expect("a pixel");
+                    for (got, want) in got.into_iter().zip([r, g, b]) {
+                        assert!(
+                            (f64::from(got) - want * 255.0).abs() < 2.5,
+                            "ten bits {ten_bit}: {got} at {x}, {y} for {:.1}",
+                            want * 255.0
+                        );
+                    }
+                }
+            }
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+
+    /// A ten-bit SDR file holds the levels between eight-bit ones, whether
+    /// it is handed them as sixteen-bit frames or as planes in its own
+    /// layout. Read deep they come back as they went in, and in order; read
+    /// plain they are eight bits, as every source was. An eight-bit file has
+    /// nothing to read deep and takes no deep frame, and a ten-bit one takes
+    /// only SDR's.
+    #[test]
+    fn a_ten_bit_sdr_file_keeps_the_levels_between() {
+        use crate::decode::{DecodeOptions, Decoder, FrameSource};
+        // Half an eight-bit level apart, near two of ten bits: an encoder's
+        // quantiser may move one by a level of its own and it is still
+        // nearer to itself than to an eight-bit one. And white, where a gain
+        // that is a little off shows most.
+        const GREYS: [f64; 6] = [100.0, 100.5, 101.0, 101.5, 250.5, 255.0];
+        // Hardware HEVC opens at no less than 129 by 33.
+        const SIZE: (u32, u32) = (256, 144);
+        let (width, height) = SIZE;
+        let count = (width * height) as usize;
+        let deep_frame = |grey: f64, signal: Signal| {
+            let value = (grey / 255.0 * 65_535.0).round() as u16;
+            let pixel: Vec<u8> = [value, value, value, u16::MAX]
+                .into_iter()
+                .flat_map(u16::to_le_bytes)
+                .collect();
+            Frame::from_rgba64(width, height, pixel.repeat(count), signal).expect("a deep frame")
+        };
+        let planes = |grey: f64, layout: YuvLayout| {
+            assert!(layout.ten_bit, "a ten-bit file takes ten-bit planes");
+            let shift = if layout.chroma == Chroma::Nv12 { 6 } else { 0 };
+            let sample = |level: f64| ((level.round() as u16) << shift).to_le_bytes();
+            let mut data = sample(64.0 + 876.0 * grey / 255.0).repeat(count);
+            data.extend(sample(512.0).repeat(count / 2));
+            Yuv420::new(width, height, layout, data).expect("a picture's planes")
+        };
+        let read = |path: &Path, options: &DecodeOptions| {
+            let mut decoder = Decoder::open(path, options).expect("opens what was just written");
+            let mut frames = Vec::new();
+            while let Some(frame) = decoder.next_frame().expect("decodes") {
+                frames.push(frame);
+            }
+            frames
+        };
+
+        for codec in [VideoCodec::Hevc, VideoCodec::Av1, VideoCodec::ProRes4444] {
+            if !codec.ten_bit_available() {
+                eprintln!("{} at ten bits is not linked; skipped", codec.label());
+                continue;
+            }
+            for as_planes in [false, true] {
+                let said = format!("{}, planes {as_planes}", codec.label());
+                let path = std::env::temp_dir().join(format!(
+                    "concat-encode-between-{}-{as_planes}-{}.{}",
+                    codec.name(),
+                    std::process::id(),
+                    codec.container()
+                ));
+                let options = EncodeOptions {
+                    codec,
+                    preset: "ultrafast".to_owned(),
+                    crf: 1,
+                    ten_bit: true,
+                    ..EncodeOptions::default()
+                };
+                let mut encoder =
+                    match Encoder::create(&path, width, height, FrameRate::THIRTY, &options) {
+                        Ok(encoder) => encoder,
+                        Err(error) if codec.ten_bit_only_on_hardware() => {
+                            eprintln!("{said}: {error}; skipped");
+                            break;
+                        }
+                        Err(error) => panic!("{said}: {error}"),
+                    };
+                assert!(encoder.ten_bit(), "{said}");
+                let layout = encoder.yuv_layout();
+                if as_planes && layout.is_none() {
+                    // ProRes 4444 is not 4:2:0: it takes frames alone.
+                    continue;
+                }
+                for grey in GREYS {
+                    for _ in 0..3 {
+                        match layout.filter(|_| as_planes) {
+                            Some(layout) => encoder.write_yuv(planes(grey, layout)),
+                            None => encoder.write_frame(&deep_frame(grey, Signal::Sdr)),
+                        }
+                        .expect("writes");
+                    }
+                }
+                assert!(
+                    encoder
+                        .write_frame(&deep_frame(100.0, Signal::Hlg))
+                        .is_err(),
+                    "{said}: an SDR file takes no HLG"
+                );
+                encoder.finish().expect("finishes");
+
+                for options in [
+                    DecodeOptions::default().deep(true),
+                    DecodeOptions::default().deep(true).in_software(),
+                ] {
+                    let frames = read(&path, &options);
+                    assert_eq!(frames.len(), GREYS.len() * 3, "{said}: every frame");
+                    let mut last = 0.0;
+                    for (index, grey) in GREYS.into_iter().enumerate() {
+                        let frame = &frames[index * 3 + 1];
+                        assert_eq!(
+                            (frame.depth(), frame.signal()),
+                            (Depth::Sixteen, Signal::Sdr),
+                            "{said}"
+                        );
+                        let at = (count / 2 + width as usize / 2) * 8;
+                        let [r, g, b, a] = [0, 2, 4, 6].map(|channel| {
+                            let bytes = &frame.pixels()[at + channel..][..2];
+                            f64::from(u16::from_le_bytes([bytes[0], bytes[1]])) / 257.0
+                        });
+                        for channel in [r, g, b] {
+                            assert!(
+                                (channel - grey).abs() < 0.4,
+                                "{said}: {grey:.2} came back as {channel:.2}"
+                            );
+                        }
+                        assert!(g > last + 0.1, "{said}: {g:.2} is above {last:.2}");
+                        assert_eq!(a, 255.0, "{said}: opaque");
+                        last = g;
+                    }
+                }
+                let plain = read(&path, &DecodeOptions::default());
+                assert!(
+                    plain.iter().all(|frame| frame.depth() == Depth::Eight),
+                    "{said}: eight bits unless asked"
+                );
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+
+        let path = std::env::temp_dir().join(format!(
+            "concat-encode-between-eight-{}.mp4",
+            std::process::id()
+        ));
+        let mut encoder = Encoder::create(
+            &path,
+            width,
+            height,
+            FrameRate::THIRTY,
+            &EncodeOptions::default(),
+        )
+        .expect("the linked FFmpeg encodes h264");
+        assert!(!encoder.ten_bit());
+        assert!(
+            encoder
+                .write_frame(&deep_frame(100.0, Signal::Sdr))
+                .is_err(),
+            "an eight-bit file takes eight-bit frames"
+        );
+        encoder
+            .write_frame(&Frame::black(width, height))
+            .expect("writes");
+        encoder.finish().expect("finishes");
+        let frames = read(&path, &DecodeOptions::default().deep(true));
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(frames.len(), 1);
+        assert_eq!(frames[0].depth(), Depth::Eight, "it has no more to give");
     }
 
     #[test]

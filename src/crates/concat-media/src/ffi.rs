@@ -9,6 +9,7 @@ use std::ffi::CStr;
 use std::path::Path;
 use std::sync::Once;
 
+use concat_core::frame::{Chroma, Yuv420};
 use concat_core::time::Rational;
 use ffmpeg_the_third as ffmpeg;
 use libc::{c_char, c_int, c_void};
@@ -355,6 +356,50 @@ pub(crate) fn origin(input: &ffmpeg::format::context::Input) -> Rational {
         .unwrap_or(Rational::ZERO)
 }
 
+/// A frame over a semi-planar `picture`'s own memory, nothing copied: the
+/// picture is dropped with FFmpeg's last reference to the frame, however
+/// long an encoder keeps one. The memory is marked read-only, so whatever
+/// means to write to the frame makes a copy of its own first.
+///
+/// The rows are packed as the picture packs them and the memory aligned as
+/// a `Vec` is, where a frame of FFmpeg's own is padded and aligned for its
+/// vector code. So this is for an encoder that copies its input away.
+pub(crate) fn lent(picture: Yuv420, format: ffmpeg::format::Pixel) -> ffmpeg::frame::Video {
+    unsafe extern "C" fn give_back(picture: *mut c_void, _planes: *mut u8) {
+        // SAFETY: `picture` is the box leaked below, and FFmpeg calls this
+        // once, when nothing refers to the planes any more.
+        drop(unsafe { Box::from_raw(picture.cast::<Yuv420>()) });
+    }
+
+    debug_assert_eq!(picture.layout().chroma, Chroma::Nv12);
+    let mut frame = ffmpeg::frame::Video::empty();
+    frame.set_format(format);
+    frame.set_width(picture.width());
+    frame.set_height(picture.height());
+    let row = picture.width() as c_int * picture.layout().sample_bytes() as c_int;
+    let picture = Box::into_raw(Box::new(picture));
+    // SAFETY: the picture is live and stays put until `give_back` drops it,
+    // and its planes lie one after the other, so the buffer spans both. The
+    // frame is this function's own, with no buffer yet.
+    unsafe {
+        let (luma, chroma) = ((*picture).luma(), (*picture).chroma());
+        let frame = frame.as_mut_ptr();
+        (*frame).buf[0] = ffmpeg::sys::av_buffer_create(
+            luma.as_ptr().cast_mut(),
+            luma.len() + chroma.len(),
+            Some(give_back),
+            picture.cast(),
+            ffmpeg::sys::AV_BUFFER_FLAG_READONLY as c_int,
+        );
+        assert!(!(*frame).buf[0].is_null(), "memory to describe a frame");
+        for (plane, samples) in [luma, chroma].into_iter().enumerate() {
+            (*frame).data[plane] = samples.as_ptr().cast_mut();
+            (*frame).linesize[plane] = row;
+        }
+    }
+    frame
+}
+
 /// The file's picture: its best video stream, unless that is a cover.
 ///
 /// A song's album art, an MP3's ID3 picture or an M4A's `covr`, reaches
@@ -638,6 +683,33 @@ mod tests {
     fn links_against_something() {
         init();
         assert!(!linked_version().is_empty());
+    }
+
+    /// A lent picture is there for as long as anything refers to it, its
+    /// planes where they were, and is never anyone's to write to.
+    #[test]
+    fn a_lent_picture_outlives_the_frame_that_brought_it() {
+        let layout = concat_core::frame::YuvLayout {
+            chroma: Chroma::Nv12,
+            full_range: false,
+            ten_bit: true,
+        };
+        let bytes: Vec<u8> = (0..Yuv420::byte_len(6, 4, layout) as u8).collect();
+        let picture = Yuv420::new(6, 4, layout, bytes.clone()).expect("a picture's planes");
+        let frame = lent(picture, ffmpeg::format::Pixel::P010LE);
+        // SAFETY: a live frame, and a second one over the same planes, which
+        // the wrapper frees.
+        let mut second =
+            unsafe { ffmpeg::frame::Video::wrap(ffmpeg::sys::av_frame_clone(frame.as_ptr())) };
+        drop(frame);
+        assert_eq!((second.width(), second.height()), (6, 4));
+        assert_eq!((second.stride(0), second.stride(1)), (12, 12));
+        assert_eq!([second.data(0), second.data(1)].concat(), bytes);
+        // SAFETY: a live frame.
+        assert_eq!(
+            unsafe { ffmpeg::sys::av_frame_is_writable(second.as_mut_ptr()) },
+            0
+        );
     }
 
     #[test]

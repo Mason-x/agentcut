@@ -3078,6 +3078,7 @@ fn an_exports_planar_frames_survive_on_the_software_adapter() {
         gpu.planar(Some(YuvLayout {
             chroma,
             full_range: false,
+            ten_bit: false,
         }));
         for index in 0..12u32 {
             let mut frame_plan = plan(1920, 1080, vec![layer(gradient(1080, 1080))]);
@@ -3098,6 +3099,303 @@ fn an_exports_planar_frames_survive_on_the_software_adapter() {
             );
         }
     }
+}
+
+/// Greys an eight-bit frame has no level for, and the two ends, in
+/// eight-bit levels.
+const BETWEEN: [f64; 8] = [0.0, 1.4, 20.25, 64.0, 100.5, 127.8, 200.1, 255.0];
+
+/// An SDR picture of sixteen bits a channel: a band of each of `levels`
+/// (eight-bit levels, whole or not), `band` pixels wide.
+fn bands(levels: &[f64], band: u32, height: u32) -> Frame {
+    let row: Vec<u8> = levels
+        .iter()
+        .flat_map(|level| {
+            let grey = (level / 255.0 * 65_535.0).round() as u16;
+            let pixel: Vec<u8> = [grey, grey, grey, u16::MAX]
+                .into_iter()
+                .flat_map(u16::to_le_bytes)
+                .collect();
+            pixel.repeat(band as usize)
+        })
+        .collect();
+    Frame::from_rgba64(
+        band * levels.len() as u32,
+        height,
+        row.repeat(height as usize),
+        concat_core::frame::Signal::Sdr,
+    )
+    .expect("a deep frame")
+}
+
+/// Channel `channel` of every pixel in band `index` of a picture of `count`
+/// bands, in eight-bit levels, whatever the frame's depth.
+fn band_of(frame: &Frame, index: usize, count: usize, channel: usize) -> Vec<f64> {
+    let deep = frame.depth() == concat_core::frame::Depth::Sixteen;
+    let (width, band) = (frame.width() as usize, frame.width() as usize / count);
+    let pixels = frame.pixels();
+    (0..width * frame.height() as usize)
+        .filter(|pixel| pixel % width / band == index)
+        .map(|pixel| {
+            if deep {
+                let at = (pixel * 4 + channel) * 2;
+                f64::from(u16::from_le_bytes([pixels[at], pixels[at + 1]])) / 257.0
+            } else {
+                f64::from(pixels[pixel * 4 + channel])
+            }
+        })
+        .collect()
+}
+
+fn mean_and_spread(values: &[f64]) -> (f64, f64) {
+    let mean = values.iter().sum::<f64>() / values.len() as f64;
+    let variance = values.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / values.len() as f64;
+    (mean, variance.sqrt())
+}
+
+/// For an eight-bit file a level between two is drawn as noise between
+/// them: its mean is the level, its spread the same wherever it falls, a
+/// grey pixel stays grey, and pure black and pure white are left alone. The
+/// same picture number draws the same picture again, another one another.
+/// Asked for the nearest level, as every still and check is, the same
+/// picture is flat.
+#[test]
+fn a_dithered_frame_keeps_the_levels_between_as_noise() {
+    use crate::SdrLevels;
+    let Some(mut gpu) = gpu() else { return };
+    let count = BETWEEN.len();
+    let picture = plan(
+        64 * count as u32,
+        128,
+        vec![layer(bands(&BETWEEN, 64, 128))],
+    );
+
+    let nearest = gpu.render(&picture);
+    gpu.sdr_levels(SdrLevels::Dithered(7));
+    let dithered = gpu.render(&picture);
+    let again = gpu.render(&picture);
+    gpu.sdr_levels(SdrLevels::Dithered(8));
+    let another = gpu.render(&picture);
+    gpu.sdr_levels(SdrLevels::Nearest);
+    let after = gpu.render(&picture);
+    assert_eq!(dithered.pixels(), again.pixels(), "the same number");
+    assert_ne!(dithered.pixels(), another.pixels(), "another number");
+    assert_eq!(nearest.pixels(), after.pixels(), "and nearest again");
+    assert!(
+        dithered
+            .pixels()
+            .chunks_exact(4)
+            .all(|px| px[0] == px[1] && px[1] == px[2] && px[3] == 255),
+        "grey, and opaque"
+    );
+
+    for (index, level) in BETWEEN.into_iter().enumerate() {
+        let flat = band_of(&nearest, index, count, 0);
+        assert!(
+            flat.iter()
+                .all(|&v| v == flat[0] && (v - level).abs() <= 0.6),
+            "{level} to the nearest: {}",
+            flat[0]
+        );
+        let noisy = band_of(&dithered, index, count, 0);
+        if level == 0.0 || level == 255.0 {
+            assert!(noisy.iter().all(|&v| v == level), "{level} stays itself");
+            continue;
+        }
+        let (mean, spread) = mean_and_spread(&noisy);
+        eprintln!("dithered {level}: mean {mean:.3}, spread {spread:.3}");
+        assert!((mean - level).abs() < 0.08, "{level} came out {mean}");
+        assert!((spread - 0.5).abs() < 0.03, "{level} spreads {spread}");
+        assert!(
+            noisy.iter().all(|&v| (v - level).abs() <= 1.5),
+            "{level}: no pixel is further off than a level and a half"
+        );
+    }
+}
+
+/// For a file of more than eight bits the levels between are drawn as they
+/// are, at sixteen; and a transition, which draws its two pictures again,
+/// loses none of them on the way.
+#[test]
+fn a_sixteen_bit_frame_keeps_the_levels_between() {
+    use crate::SdrLevels;
+    use concat_core::frame::{Depth, Signal};
+    let Some(mut gpu) = gpu() else { return };
+    let count = BETWEEN.len();
+    let picture = |levels: &[f64]| plan(8 * count as u32, 8, vec![layer(bands(levels, 8, 8))]);
+    let holds = |what: &str, frame: &Frame, levels: &[f64]| {
+        assert_eq!(
+            (frame.depth(), frame.signal()),
+            (Depth::Sixteen, Signal::Sdr)
+        );
+        for (index, &level) in levels.iter().enumerate() {
+            for channel in 0..3 {
+                let band = band_of(frame, index, count, channel);
+                let worst = band.iter().map(|v| (v - level).abs()).fold(0.0, f64::max);
+                assert!(worst < 0.1, "{what}: {level} is {worst} off");
+            }
+            let alpha = band_of(frame, index, count, 3);
+            assert!(alpha.iter().all(|&a| a == 255.0), "{what}: opaque");
+        }
+    };
+    let mut reversed = BETWEEN;
+    reversed.reverse();
+
+    gpu.sdr_levels(SdrLevels::Sixteen);
+    let from = gpu.render(&picture(&BETWEEN));
+    let to = gpu.render(&picture(&reversed));
+    holds("drawn", &from, &BETWEEN);
+    holds("drawn", &to, &reversed);
+    let catalogue = concat_effects::Catalogue::builtin();
+    for (progress, levels) in [(0.0, &BETWEEN), (1.0, &reversed)] {
+        let pass = catalogue
+            .transition_pass("concat.dissolve", &Default::default(), progress)
+            .expect("a dissolve");
+        let combined = gpu
+            .combine(from.width(), from.height(), 0.0, &from, &to, &pass)
+            .expect("combines");
+        holds("combined", &combined, levels);
+    }
+
+    // The alpha a see-through file keeps is as deep, its colour straight.
+    let mut faded = layer(bands(&[200.5; 8], 8, 8));
+    faded.opacity = 0.25;
+    let see_through = gpu.render(&FramePlan {
+        canvas: [0, 0, 0, 0],
+        ..plan(64, 8, vec![faded])
+    });
+    let alpha = band_of(&see_through, 3, count, 3)[0];
+    let colour = band_of(&see_through, 3, count, 0)[0];
+    assert!((alpha - 63.75).abs() < 0.1, "alpha {alpha}");
+    assert!((colour - 200.5).abs() < 0.3, "colour {colour}");
+
+    gpu.sdr_levels(SdrLevels::Nearest);
+    assert_eq!(gpu.render(&picture(&BETWEEN)).depth(), Depth::Eight);
+}
+
+/// The planes an encoder takes hold BT.709's levels: at ten bits each to
+/// the nearest level, in the bits its layout keeps them in and with no
+/// noise whatever is asked, and at eight under noise whose mean is the
+/// level. A grey's chroma is exactly the middle in both, and so are black
+/// and white.
+#[test]
+fn an_encoders_planes_hold_the_levels_of_their_depth() {
+    use crate::{Drawn, SdrLevels};
+    use concat_core::frame::{Chroma, Signal, YuvLayout};
+    let Some(mut gpu) = gpu() else { return };
+    let (width, height) = (128u32, 128u32);
+    gpu.sdr_levels(SdrLevels::Dithered(3));
+    for rgb in [
+        [0.0, 0.0, 0.0],
+        [255.0, 255.0, 255.0],
+        [100.5, 100.5, 100.5],
+        [200.4, 100.2, 50.7],
+        [12.3, 60.6, 180.9],
+    ] {
+        let [r, g, b] = rgb.map(|level: f64| level / 255.0);
+        let y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let (cb, cr) = ((b - y) / 1.8556, (r - y) / 1.5748);
+        let pixel: Vec<u8> = [r, g, b, 1.0]
+            .into_iter()
+            .flat_map(|channel| ((channel * 65_535.0).round() as u16).to_le_bytes())
+            .collect();
+        let picture = Frame::from_rgba64(
+            width,
+            height,
+            pixel.repeat((width * height) as usize),
+            Signal::Sdr,
+        )
+        .expect("a deep frame");
+        let picture = plan(width, height, vec![layer(picture)]);
+        let plain = r == g && g == b;
+        for (chroma, full_range, ten_bit) in [
+            (Chroma::Nv12, false, true),
+            (Chroma::Nv12, true, true),
+            (Chroma::I420, false, true),
+            (Chroma::I420, true, true),
+            (Chroma::Nv12, false, false),
+            (Chroma::Nv12, true, false),
+            (Chroma::I420, false, false),
+            (Chroma::I420, true, false),
+        ] {
+            let layout = YuvLayout {
+                chroma,
+                full_range,
+                ten_bit,
+            };
+            gpu.planar(Some(layout));
+            assert!(gpu.submit(&picture), "a frame in flight");
+            let Some(Drawn::Yuv(drawn)) = gpu.collect() else {
+                panic!("{layout:?} came back as planes");
+            };
+            assert_eq!(drawn.layout(), layout);
+            // Each plane's samples, in its own depth's levels.
+            let samples = |bytes: &[u8]| -> Vec<f64> {
+                if !ten_bit {
+                    return bytes.iter().map(|&byte| f64::from(byte)).collect();
+                }
+                bytes
+                    .chunks_exact(2)
+                    .map(|pair| {
+                        let word = u16::from_le_bytes([pair[0], pair[1]]);
+                        if chroma == Chroma::Nv12 {
+                            assert_eq!(word & 0x3f, 0, "P010 keeps the high ten bits");
+                            f64::from(word >> 6)
+                        } else {
+                            assert_eq!(word >> 10, 0, "the low ten bits");
+                            f64::from(word)
+                        }
+                    })
+                    .collect()
+            };
+            let luma = samples(drawn.luma());
+            let both = samples(drawn.chroma());
+            let (us, vs): (Vec<f64>, Vec<f64>) = match chroma {
+                Chroma::Nv12 => both.chunks_exact(2).map(|pair| (pair[0], pair[1])).unzip(),
+                Chroma::I420 => {
+                    let (us, vs) = both.split_at(both.len() / 2);
+                    (us.to_vec(), vs.to_vec())
+                }
+            };
+            assert_eq!((luma.len(), us.len(), vs.len()), (16_384, 4_096, 4_096));
+            let depth = if ten_bit { 4.0 } else { 1.0 };
+            let (black, steps, colour_steps) = match (full_range, ten_bit) {
+                (true, true) => (0.0, 1023.0, 1023.0),
+                (true, false) => (0.0, 255.0, 255.0),
+                (false, _) => (16.0 * depth, 219.0 * depth, 224.0 * depth),
+            };
+            let middle = 128.0 * depth;
+            for (plane, got, want) in [
+                ("luma", &luma, black + y * steps),
+                ("cb", &us, middle + cb * colour_steps),
+                ("cr", &vs, middle + cr * colour_steps),
+            ] {
+                let (mean, spread) = mean_and_spread(got);
+                let said = format!("{layout:?} {rgb:?} {plane}: {mean:.3} for {want:.3}");
+                let exact =
+                    (plane != "luma" && plain) || (plane == "luma" && (y <= 0.0 || y >= 1.0));
+                if exact {
+                    assert!(got.iter().all(|&v| v == want.round()), "{said}, exactly");
+                } else if ten_bit {
+                    assert!(spread == 0.0, "{said}, with no noise");
+                    assert!((mean - want).abs() <= 0.8, "{said}");
+                } else {
+                    // Luma's noise is triangular, so it spreads the same at
+                    // any level. Chroma's is even, half a level either way:
+                    // it only ever chooses between the two levels a colour
+                    // lies between, and leaves one that is a level alone.
+                    let between = want - want.floor();
+                    let noise = match plane {
+                        "luma" => 0.5,
+                        _ => (between * (1.0 - between)).sqrt(),
+                    };
+                    assert!((mean - want).abs() < 0.12, "{said}");
+                    assert!((spread - noise).abs() < 0.1, "{said}, spread {spread:.3}");
+                }
+            }
+        }
+    }
+    gpu.planar(None);
 }
 
 /// `CONCAT_GPU_BUDGET` still reads as it did: off lifts both gates, a

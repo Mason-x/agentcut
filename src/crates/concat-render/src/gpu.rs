@@ -669,74 +669,240 @@ fn to_sdr(nits: vec3<f32>) -> vec3<f32> {
 }
 "#;
 
-/// A finished frame out of the working space into the encoder's own YUV:
-/// the resolve's light (`fs_resolve`, or `fs_resolve_tone_mapped` for an
-/// HDR timeline into an SDR file) put through BT.709's coefficients into
-/// eight-bit levels in the stream's range, a plane at a time. The chroma
-/// is of each two by two block's colour. Follows `COPY_SHADER` and
-/// `TONE_MAP`; `yuv_shader` sets the two constants.
-const YUV_SHADER: &str = r#"
-fn encoded_at(texel: vec2<i32>) -> vec3<f32> {
-    var light = textureLoad(picture, texel, 0).rgb;
+/// A finished frame out of the working space into what a file takes: the
+/// resolve's light (`fs_resolve`, or `fs_resolve_tone_mapped` for an HDR
+/// timeline into an SDR file) as the encoder's own YUV, a plane at a time -
+/// BT.709's coefficients into levels in the stream's range, the chroma of
+/// each two by two block's colour - or as RGBA. Only what is drawn for a
+/// file comes through here: eight-bit levels, under noise where that was
+/// asked for (`SdrLevels::Dithered`), and ten-bit and sixteen-bit integers,
+/// which need none. Follows `COPY_SHADER` and `TONE_MAP`;
+/// `FilePass::shader` sets the constants.
+const FILE_SHADER: &str = r#"
+// The copy's triangle, with the picture's noise number beside it: a pass
+// draws one instance, and which one it is is the number.
+struct Seeded {
+    @builtin(position) at: vec4<f32>,
+    @location(0) @interpolate(flat) seed: u32,
+}
+
+@vertex
+fn vs_seeded(
+    @builtin(vertex_index) index: u32,
+    @builtin(instance_index) seed: u32,
+) -> Seeded {
+    let corner = vec2<f32>(f32((index << 1u) & 2u), f32(index & 2u));
+    return Seeded(vec4<f32>(corner * 2.0 - 1.0, 0.0, 1.0), seed);
+}
+
+// The frame at a texel as an SDR file holds it, 0 to 1, its alpha beside it.
+fn finished_at(texel: vec2<i32>) -> vec4<f32> {
+    var colour = textureLoad(picture, texel, 0);
+    if (STRAIGHT) {
+        colour = unpremultiplied(colour);
+    }
+    var light = colour.rgb;
     if (TONE_MAPPED) {
         light = to_sdr(light * 203.0) / 203.0;
     }
-    return pow(clamp(light, vec3<f32>(0.0), vec3<f32>(1.0)), vec3<f32>(1.0 / 2.4));
+    let clipped = clamp(light, vec3<f32>(0.0), vec3<f32>(1.0));
+    return vec4<f32>(pow(clipped, vec3<f32>(1.0 / 2.4)), colour.a);
+}
+
+// Three numbers from 0 up to 1 for a texel of a plane: the PCG hash of
+// where it is and the picture's noise number (Jarzynski and Olano, "Hash
+// Functions for GPU Rendering", 2020). Whole numbers until the last step,
+// and twenty-four bits of them there, which a float holds exactly, so every
+// GPU makes the same noise. A side is at most 8192, so the plane goes above
+// it in the same word.
+fn noise_at(in: Seeded, plane: u32) -> vec3<f32> {
+    var v = vec3<u32>(u32(in.at.x) | (plane << 16u), u32(in.at.y), in.seed);
+    v = v * 1664525u + 1013904223u;
+    v.x += v.y * v.z;
+    v.y += v.z * v.x;
+    v.z += v.x * v.y;
+    v ^= v >> vec3<u32>(16u);
+    v.x += v.y * v.z;
+    v.y += v.z * v.x;
+    v.z += v.x * v.y;
+    return vec3<f32>(v >> vec3<u32>(8u)) * 5.9604644775390625e-8;
+}
+
+// `value`, 0 to 1 over `steps` levels, under triangular noise a level
+// either way: the whole level it lands on, whose mean is the value and
+// whose spread is the same between two levels as on one. Noise under half a
+// level moves no whole level, and it narrows to that over the last half
+// level before black and before white: both stay exactly themselves, and
+// nothing lands past them. The three channels share it, so a grey pixel
+// stays grey.
+fn dithered(value: vec3<f32>, steps: f32, in: Seeded) -> vec3<f32> {
+    let level = value * steps;
+    let reach = min(min(level, steps - level) + 0.49, vec3<f32>(1.0));
+    let noise = noise_at(in, 0u);
+    return floor(level + reach * (noise.x - noise.y) + 0.5);
 }
 
 fn luma_of(rgb: vec3<f32>) -> f32 {
     return dot(vec3<f32>(0.2126, 0.7152, 0.0722), rgb);
 }
 
-// Cb and Cr of the block whose top left texel is twice `at`, as levels.
-fn chroma_at(at: vec2<f32>) -> vec2<f32> {
-    let base = vec2<i32>(at) * 2;
-    let rgb = (encoded_at(base) + encoded_at(base + vec2<i32>(1, 0))
-        + encoded_at(base + vec2<i32>(0, 1)) + encoded_at(base + vec2<i32>(1, 1))) * 0.25;
+fn luma_at(in: Seeded) -> f32 {
+    return luma_of(finished_at(vec2<i32>(in.at.xy)).rgb);
+}
+
+// Cb and Cr, half either side of zero, of the block whose top left texel is
+// twice the plane's own.
+fn chroma_at(in: Seeded) -> vec2<f32> {
+    let base = vec2<i32>(in.at.xy) * 2;
+    let rgb = (finished_at(base).rgb + finished_at(base + vec2<i32>(1, 0)).rgb
+        + finished_at(base + vec2<i32>(0, 1)).rgb
+        + finished_at(base + vec2<i32>(1, 1)).rgb) * 0.25;
     let y = luma_of(rgb);
-    let c = vec2<f32>((rgb.b - y) / 1.8556, (rgb.r - y) / 1.5748);
-    if (FULL_RANGE) {
-        return c + vec2<f32>(128.0 / 255.0);
+    return vec2<f32>((rgb.b - y) / 1.8556, (rgb.r - y) / 1.5748);
+}
+
+// Eight bits, as the fraction of 255 an eight-bit texture stores.
+fn luma_eight(in: Seeded) -> vec4<f32> {
+    let steps = select(219.0, 255.0, FULL_RANGE);
+    let black = select(16.0, 0.0, FULL_RANGE);
+    let y = luma_at(in);
+    var level = y * steps;
+    if (DITHERED) {
+        level = dithered(vec3<f32>(y), steps, in).x;
     }
-    return (c * 224.0 + vec2<f32>(128.0)) / 255.0;
+    return vec4<f32>((level + black) / 255.0, 0.0, 0.0, 1.0);
 }
 
-@fragment
-fn fs_luma(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
-    let y = luma_of(encoded_at(vec2<i32>(at.xy)));
-    if (FULL_RANGE) {
-        return vec4<f32>(y, 0.0, 0.0, 1.0);
+// The chroma's noise is even and under half a level: as true on average,
+// and a grey picture's chroma, which is a whole level, is left alone.
+fn chroma_eight(in: Seeded) -> vec2<f32> {
+    var level = chroma_at(in) * select(224.0, 255.0, FULL_RANGE) + 128.0;
+    if (DITHERED) {
+        level = floor(level + 0.98 * (noise_at(in, 1u).xy - 0.5) + 0.5);
     }
-    return vec4<f32>((y * 219.0 + 16.0) / 255.0, 0.0, 0.0, 1.0);
+    return level / 255.0;
 }
 
 @fragment
-fn fs_chroma(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
-    return vec4<f32>(chroma_at(at.xy), 0.0, 1.0);
+fn fs_luma(in: Seeded) -> @location(0) vec4<f32> {
+    return luma_eight(in);
 }
 
 @fragment
-fn fs_cb(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
-    return vec4<f32>(chroma_at(at.xy).x, 0.0, 0.0, 1.0);
+fn fs_chroma(in: Seeded) -> @location(0) vec4<f32> {
+    return vec4<f32>(chroma_eight(in), 0.0, 1.0);
 }
 
 @fragment
-fn fs_cr(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
-    return vec4<f32>(chroma_at(at.xy).y, 0.0, 0.0, 1.0);
+fn fs_cb(in: Seeded) -> @location(0) vec4<f32> {
+    return vec4<f32>(chroma_eight(in).x, 0.0, 0.0, 1.0);
+}
+
+@fragment
+fn fs_cr(in: Seeded) -> @location(0) vec4<f32> {
+    return vec4<f32>(chroma_eight(in).y, 0.0, 0.0, 1.0);
+}
+
+// Ten bits, in the low bits of a sixteen-bit integer or the high ones.
+fn ten(level: vec2<f32>) -> vec2<u32> {
+    let whole = vec2<u32>(clamp(floor(level + 0.5), vec2<f32>(0.0), vec2<f32>(1023.0)));
+    return whole << vec2<u32>(select(0u, 6u, HIGH_BITS));
+}
+
+fn chroma_ten(in: Seeded) -> vec2<u32> {
+    return ten(chroma_at(in) * select(896.0, 1023.0, FULL_RANGE) + 512.0);
+}
+
+@fragment
+fn fs_luma_ten(in: Seeded) -> @location(0) vec4<u32> {
+    let level = luma_at(in) * select(876.0, 1023.0, FULL_RANGE) + select(64.0, 0.0, FULL_RANGE);
+    return vec4<u32>(ten(vec2<f32>(level)).x, 0u, 0u, 1u);
+}
+
+@fragment
+fn fs_chroma_ten(in: Seeded) -> @location(0) vec4<u32> {
+    return vec4<u32>(chroma_ten(in), 0u, 1u);
+}
+
+@fragment
+fn fs_cb_ten(in: Seeded) -> @location(0) vec4<u32> {
+    return vec4<u32>(chroma_ten(in).x, 0u, 0u, 1u);
+}
+
+@fragment
+fn fs_cr_ten(in: Seeded) -> @location(0) vec4<u32> {
+    return vec4<u32>(chroma_ten(in).y, 0u, 0u, 1u);
+}
+
+// RGBA: eight bits under noise, the alpha as it is, or sixteen bits, opaque
+// unless the file keeps the alpha.
+@fragment
+fn fs_dithered(in: Seeded) -> @location(0) vec4<f32> {
+    let colour = finished_at(vec2<i32>(in.at.xy));
+    return vec4<f32>(dithered(colour.rgb, 255.0, in) / 255.0, colour.a);
+}
+
+@fragment
+fn fs_sixteen(in: Seeded) -> @location(0) vec4<u32> {
+    let colour = finished_at(vec2<i32>(in.at.xy));
+    let alpha = select(1.0, clamp(colour.a, 0.0, 1.0), STRAIGHT);
+    return vec4<u32>(round(vec4<f32>(colour.rgb, alpha) * 65535.0));
 }
 "#;
 
-/// The YUV module for an HDR timeline into SDR or not, and for full range
-/// or limited.
-fn yuv_shader(tone_mapped: bool, full_range: bool) -> String {
-    format!(
-        "{COPY_SHADER}{TONE_MAP}\nconst TONE_MAPPED: bool = {tone_mapped};\n\
-         const FULL_RANGE: bool = {full_range};\n{YUV_SHADER}"
-    )
+/// One pass of a finished frame into what a file takes: an entry of
+/// `FILE_SHADER`, the format it draws to, and what its module is compiled
+/// for. A compiled pass is kept by it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct FilePass {
+    entry: &'static str,
+    format: wgpu::TextureFormat,
+    /// The light is an HDR timeline's, rolled off for SDR.
+    tone_mapped: bool,
+    /// The file keeps the frame's alpha, and takes its colour straight.
+    straight: bool,
+    /// The planes' levels span the full range.
+    full_range: bool,
+    /// Eight-bit levels are made under noise.
+    dithered: bool,
+    /// Ten-bit levels sit in the high bits of their sixteen.
+    high_bits: bool,
+}
+
+impl FilePass {
+    /// The module the pass is compiled from.
+    fn shader(&self) -> String {
+        format!(
+            "{COPY_SHADER}{TONE_MAP}\nconst TONE_MAPPED: bool = {};\n\
+             const STRAIGHT: bool = {};\nconst FULL_RANGE: bool = {};\n\
+             const DITHERED: bool = {};\nconst HIGH_BITS: bool = {};\n{FILE_SHADER}",
+            self.tone_mapped, self.straight, self.full_range, self.dithered, self.high_bits
+        )
+    }
+}
+
+/// The passes that draw a frame's planes in `layout`, the luma's first: each
+/// one's entry in `FILE_SHADER`, and the format of its plane.
+fn plane_passes(
+    layout: concat_core::frame::YuvLayout,
+) -> &'static [(&'static str, wgpu::TextureFormat)] {
+    use concat_core::frame::Chroma;
+    use wgpu::TextureFormat::{R8Unorm, R16Uint, Rg8Unorm, Rg16Uint};
+    match (layout.chroma, layout.ten_bit) {
+        (Chroma::Nv12, false) => &[("fs_luma", R8Unorm), ("fs_chroma", Rg8Unorm)],
+        (Chroma::I420, false) => &[("fs_luma", R8Unorm), ("fs_cb", R8Unorm), ("fs_cr", R8Unorm)],
+        (Chroma::Nv12, true) => &[("fs_luma_ten", R16Uint), ("fs_chroma_ten", Rg16Uint)],
+        (Chroma::I420, true) => &[
+            ("fs_luma_ten", R16Uint),
+            ("fs_cb_ten", R16Uint),
+            ("fs_cr_ten", R16Uint),
+        ],
+    }
 }
 
 /// A deep frame (sixteen bits a channel, Rec. 2020, its source's own signal)
-/// copied into the working space: the upload of an HDR or wide-gamut clip.
+/// copied into the working space: the upload of an HDR or wide-gamut clip,
+/// and of a frame drawn at sixteen bits to be drawn again.
 /// One entry a signal (`concat_core::frame::Signal`): the transfer undone
 /// into light, 1.0 the white of an SDR picture (203 nits, ITU-R BT.2408),
 /// and the primaries brought to Rec. 709's, where a colour outside them is
@@ -776,6 +942,14 @@ fn fs_upload_sdr_wide(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32
     let colour = deep_at(at);
     let lin = pow(max(colour.rgb, vec3<f32>(0.0)), vec3<f32>(2.4));
     return vec4<f32>(from_2020(lin), colour.a);
+}
+
+// Rec. 709 already - a transition's picture on its way through a file of
+// more than eight bits - so only the gamma is undone, as for eight bits.
+@fragment
+fn fs_upload_sdr(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
+    let colour = deep_at(at);
+    return vec4<f32>(pow(max(colour.rgb, vec3<f32>(0.0)), vec3<f32>(2.4)), colour.a);
 }
 
 // ARIB STD-B67's inverse OETF to scene light, then BT.2100's OOTF for a
@@ -1176,16 +1350,20 @@ pub struct WgpuCompositor {
     /// Frames of an HDR plan come back for an HDR file, not rolled off for
     /// an SDR one (`Compositor::deliver_hdr`).
     deliver_hdr: bool,
-    /// The readback target an HDR frame is resolved into: sixteen-bit
+    /// How an SDR frame's levels are made (`Compositor::sdr_levels`): the
+    /// nearest of eight bits' unless an export asks for its file's.
+    levels: crate::SdrLevels,
+    /// The readback target a deep frame is resolved into - an HDR file's,
+    /// or one for an SDR file of more than eight bits: sixteen-bit
     /// integers, eight bytes a pixel.
     deep_target: Option<Target>,
     /// The eight-bit textures frames are written into on their way to the
     /// pool, one a size, each with its bind group.
     staging: HashMap<(u32, u32), (wgpu::Texture, wgpu::BindGroup)>,
     /// A deep frame into the working space, by signal: Rec. 2020 gamma,
-    /// HLG and PQ conformed to SDR, then HLG and PQ kept HDR (see
-    /// `DEEP_SHADER`).
-    deep_pipelines: [wgpu::RenderPipeline; 5],
+    /// HLG and PQ conformed to SDR, HLG and PQ kept HDR, then Rec. 709
+    /// gamma (see `DEEP_SHADER`).
+    deep_pipelines: [wgpu::RenderPipeline; 6],
     /// The layout a deep staging texture is bound with: sixteen-bit
     /// integers, read texel by texel.
     deep_layout: wgpu::BindGroupLayout,
@@ -1299,12 +1477,12 @@ pub struct WgpuCompositor {
     /// What frames `submit` starts come back as where they can be; see
     /// [`Compositor::planar`].
     planar: Option<concat_core::frame::YuvLayout>,
-    /// The YUV passes, compiled the first time an export asks for them,
-    /// by entry point, tone mapping and range.
-    yuv_pipelines: HashMap<(&'static str, bool, bool), wgpu::RenderPipeline>,
+    /// The passes into what a file takes, compiled the first time an export
+    /// asks for them; see `FILE_SHADER`.
+    file_pipelines: HashMap<FilePass, wgpu::RenderPipeline>,
     /// The planes a YUV frame is drawn into before it is copied out, for
     /// one size and layout: luma, then the chroma.
-    planes: Option<(u32, u32, concat_core::frame::Chroma, Vec<wgpu::Texture>)>,
+    planes: Option<(u32, u32, concat_core::frame::YuvLayout, Vec<wgpu::Texture>)>,
 }
 
 impl WgpuCompositor {
@@ -2063,6 +2241,7 @@ impl WgpuCompositor {
             "fs_upload_pq",
             "fs_upload_hlg_hdr",
             "fs_upload_pq_hdr",
+            "fs_upload_sdr",
         ]
         .map(|entry| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -2140,6 +2319,7 @@ impl WgpuCompositor {
             output: concat_core::frame::Signal::Sdr,
             hdr_pipelines,
             deliver_hdr: false,
+            levels: crate::SdrLevels::Nearest,
             deep_target: None,
             staging: HashMap::new(),
             deep_pipelines,
@@ -2193,7 +2373,7 @@ impl WgpuCompositor {
             in_flight: std::collections::VecDeque::new(),
             spare: Vec::new(),
             planar: None,
-            yuv_pipelines: HashMap::new(),
+            file_pipelines: HashMap::new(),
             planes: None,
         }
     }
@@ -3183,10 +3363,26 @@ impl WgpuCompositor {
         self.deliver_hdr && self.output != concat_core::frame::Signal::Sdr
     }
 
+    /// Whether the frame being drawn comes back at sixteen bits a channel:
+    /// an HDR file's, or an SDR one's where that was asked for.
+    fn delivering_deep(&self) -> bool {
+        self.delivering_hdr() || self.levels == crate::SdrLevels::Sixteen
+    }
+
+    /// The signal the frame being drawn comes back in: the plan's output
+    /// for an HDR file, and SDR for anything else.
+    fn delivered(&self) -> concat_core::frame::Signal {
+        if self.delivering_hdr() {
+            self.output
+        } else {
+            concat_core::frame::Signal::Sdr
+        }
+    }
+
     /// The reusable readback target for this output size: eight bits a
-    /// channel for an SDR frame, sixteen-bit integers for an HDR file's.
+    /// channel, or sixteen-bit integers for a deep frame.
     fn target(&mut self, width: u32, height: u32) -> &Target {
-        let deep = self.delivering_hdr();
+        let deep = self.delivering_deep();
         let slot = if deep {
             &mut self.deep_target
         } else {
@@ -3235,7 +3431,7 @@ impl WgpuCompositor {
 
     /// The readback target `target` last ensured for the frame in hand.
     fn current_target(&self) -> &Target {
-        if self.delivering_hdr() {
+        if self.delivering_deep() {
             self.deep_target.as_ref()
         } else {
             self.target.as_ref()
@@ -3313,12 +3509,13 @@ impl WgpuCompositor {
                 (Signal::Pq, false) => 2,
                 (Signal::Hlg, true) => 3,
                 (Signal::Pq, true) => 4,
-                (Signal::Sdr | Signal::SdrWide, _) => 0,
+                (Signal::SdrWide, _) => 0,
+                (Signal::Sdr, _) => 5,
             }]
         } else {
             &self.upload_pipeline
         };
-        Self::copy(&mut encoder, pipeline, &staging_group, &view);
+        Self::copy(&mut encoder, pipeline, &staging_group, &view, 0);
         self.queue.submit([encoder.finish()]);
         index
     }
@@ -3334,32 +3531,59 @@ impl WgpuCompositor {
     }
 
     /// Records the finished frame on the pooled `canvas` of `size` copied
-    /// into `into`, eight bits a channel: the one conversion out of the
-    /// working format, where the timeline's output transform is - as it is
-    /// for SDR, rolled off for an HDR timeline on an SDR screen.
+    /// into `into`, at the depth and with the levels the frame is asked for
+    /// in: the one conversion out of the working format, where the
+    /// timeline's output transform is - as it is for SDR, rolled off for an
+    /// HDR timeline on an SDR screen.
     fn resolve(
-        &self,
+        &mut self,
         encoder: &mut wgpu::CommandEncoder,
         size: (u32, u32),
         canvas: usize,
         into: &wgpu::TextureView,
     ) {
-        let pipeline = if self.delivering_hdr() {
-            &self.hdr_pipelines[usize::from(self.output == concat_core::frame::Signal::Pq)]
+        use crate::SdrLevels;
+        let sdr = self.output == concat_core::frame::Signal::Sdr;
+        let for_a_file = |entry, format, dithered| FilePass {
+            entry,
+            format,
+            tone_mapped: !sdr,
+            straight: self.see_through,
+            full_range: true,
+            dithered,
+            high_bits: false,
+        };
+        let (pipeline, seed) = if self.delivering_hdr() {
+            let pq = self.output == concat_core::frame::Signal::Pq;
+            (self.hdr_pipelines[usize::from(pq)].clone(), 0)
         } else {
-            let sdr = self.output == concat_core::frame::Signal::Sdr;
-            match (self.see_through, sdr) {
-                (false, true) => &self.resolve_pipeline,
-                (false, false) => &self.tone_mapped_pipeline,
-                (true, true) => &self.straight_pipelines[0],
-                (true, false) => &self.straight_pipelines[1],
+            match self.levels {
+                SdrLevels::Nearest => (
+                    match (self.see_through, sdr) {
+                        (false, true) => &self.resolve_pipeline,
+                        (false, false) => &self.tone_mapped_pipeline,
+                        (true, true) => &self.straight_pipelines[0],
+                        (true, false) => &self.straight_pipelines[1],
+                    }
+                    .clone(),
+                    0,
+                ),
+                SdrLevels::Dithered(seed) => {
+                    let pass = for_a_file("fs_dithered", wgpu::TextureFormat::Rgba8Unorm, true);
+                    (self.file_pipeline(pass), seed)
+                }
+                SdrLevels::Sixteen => {
+                    let pass = for_a_file("fs_sixteen", wgpu::TextureFormat::Rgba16Uint, false);
+                    (self.file_pipeline(pass), 0)
+                }
             }
         };
         Self::copy(
             encoder,
-            pipeline,
+            &pipeline,
             &self.pool[&size][canvas].bind_group,
             into,
+            seed,
         );
     }
 
@@ -3443,13 +3667,18 @@ impl WgpuCompositor {
     }
 
     /// Records a texel-for-texel copy of the picture bound by `from` into
-    /// `into`, through `pipeline`: the upload's or the resolve's.
+    /// `into`, through `pipeline`: the upload's or the resolve's. `seed` is
+    /// the noise number a dithering pass reads, as the instance it draws
+    /// (`vs_seeded`); nothing else looks at it.
     fn copy(
         encoder: &mut wgpu::CommandEncoder,
         pipeline: &wgpu::RenderPipeline,
         from: &wgpu::BindGroup,
         into: &wgpu::TextureView,
+        seed: u32,
     ) {
+        // The instance after it has to be a number too.
+        let seed = seed & (u32::MAX >> 1);
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("concat copy"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -3468,7 +3697,7 @@ impl WgpuCompositor {
         });
         pass.set_pipeline(pipeline);
         pass.set_bind_group(0, from, &[]);
-        pass.draw(0..3, 0..1);
+        pass.draw(0..3, seed..seed + 1);
     }
 
     /// Claims a pooled texture of this size, blank, for a pass to draw into.
@@ -4350,7 +4579,7 @@ impl WgpuCompositor {
     /// map's own result is what decides, not the poll's: a poll can return
     /// without the map having been served.
     fn read_back(&mut self) -> Option<Frame> {
-        let deep = self.delivering_hdr();
+        let deep = self.delivering_deep();
         let target = if deep {
             self.deep_target.as_ref()?
         } else {
@@ -4390,7 +4619,7 @@ impl WgpuCompositor {
             padded_row,
             deep,
             self.see_through,
-            self.output,
+            self.delivered(),
         );
         let drawn = shape.drawn_from(&target.staging);
         target.staging.unmap();
@@ -4417,24 +4646,25 @@ impl WgpuCompositor {
         let (draws, vertices) = self.prepare(plan);
         self.write_vertices(&vertices);
         let (width, height) = (plan.width, plan.height);
-        self.target(width, height);
-        let deep = self.delivering_hdr();
         // The encoder's YUV where it was asked for and the frame can be:
-        // eight bits, opaque, even on both sides.
+        // SDR, opaque, even on both sides.
         let yuv = self.planar.filter(|_| {
-            !deep && !self.see_through && width.is_multiple_of(2) && height.is_multiple_of(2)
+            !self.delivering_hdr()
+                && !self.see_through
+                && width.is_multiple_of(2)
+                && height.is_multiple_of(2)
         });
         let shape = match yuv {
             Some(layout) => Shape::yuv(width, height, layout),
             None => {
-                let padded_row = self.current_target().padded_row;
+                let padded_row = self.target(width, height).padded_row;
                 Shape::rgba(
                     width,
                     height,
                     padded_row,
-                    deep,
+                    self.delivering_deep(),
                     self.see_through,
-                    self.output,
+                    self.delivered(),
                 )
             }
         };
@@ -4580,7 +4810,7 @@ struct Shape {
 enum Kind {
     /// RGBA, as the resolve drew it.
     Rgba {
-        /// Sixteen-bit integers for an HDR file, else eight bits.
+        /// Sixteen-bit integers for a deep file, else eight bits.
         deep: bool,
         /// The canvas lets something show through, so the alpha is kept.
         see_through: bool,
@@ -4626,7 +4856,7 @@ impl Shape {
     /// A 4:2:0 frame in `layout`: the luma, then the chroma as one plane
     /// or two, each copied out of its own texture.
     fn yuv(width: u32, height: u32, layout: concat_core::frame::YuvLayout) -> Shape {
-        let (w, h) = (width as usize, height as usize);
+        let (w, h) = (width as usize * layout.sample_bytes(), height as usize);
         let mut rows = vec![(w, h)];
         match layout.chroma {
             concat_core::frame::Chroma::Nv12 => rows.push((w, h / 2)),
@@ -4690,7 +4920,8 @@ impl Shape {
         match self.kind {
             Kind::Yuv(layout) => concat_core::frame::Yuv420::new(width, height, layout, pixels)
                 .map(crate::Drawn::Yuv),
-            // Sixteen-bit integers, opaque already: the rows as they are.
+            // Sixteen-bit integers, opaque already or with the alpha the
+            // file keeps: the rows as they are.
             Kind::Rgba {
                 deep: true, output, ..
             } => Frame::from_rgba64(width, height, pixels, output).map(crate::Drawn::Rgba),
@@ -4834,6 +5065,10 @@ impl Compositor for WgpuCompositor {
 
     fn planar(&mut self, layout: Option<concat_core::frame::YuvLayout>) {
         self.planar = layout;
+    }
+
+    fn sdr_levels(&mut self, levels: crate::SdrLevels) {
+        self.levels = levels;
     }
 
     fn lost(&self) -> bool {
@@ -5071,23 +5306,33 @@ impl WgpuCompositor {
         shape: &Shape,
         layout: concat_core::frame::YuvLayout,
     ) -> wgpu::SubmissionIndex {
-        use concat_core::frame::Chroma;
-        let tone_mapped = self.output != concat_core::frame::Signal::Sdr;
-        let entries: &[&'static str] = match layout.chroma {
-            Chroma::Nv12 => &["fs_luma", "fs_chroma"],
-            Chroma::I420 => &["fs_luma", "fs_cb", "fs_cr"],
+        // Ten bits are fine enough without noise.
+        let seed = match self.levels {
+            crate::SdrLevels::Dithered(seed) if !layout.ten_bit => Some(seed),
+            _ => None,
         };
-        let pipelines: Vec<wgpu::RenderPipeline> = entries
+        let tone_mapped = self.output != concat_core::frame::Signal::Sdr;
+        let pipelines: Vec<wgpu::RenderPipeline> = plane_passes(layout)
             .iter()
-            .map(|entry| self.yuv_pipeline(entry, tone_mapped, layout.full_range))
+            .map(|&(entry, format)| {
+                self.file_pipeline(FilePass {
+                    entry,
+                    format,
+                    tone_mapped,
+                    straight: false,
+                    full_range: layout.full_range,
+                    dithered: seed.is_some(),
+                    high_bits: layout.chroma == concat_core::frame::Chroma::Nv12,
+                })
+            })
             .collect();
-        let planes = self.planes_for(width, height, layout.chroma);
+        let planes = self.planes_for(width, height, layout);
         let (canvas, canvas_texture, canvas_view) = self.canvas(width, height);
         let mut encoder = self.encode(&canvas_view, &canvas_texture, draws, clear);
         let from = &self.pool[&(width, height)][canvas].bind_group;
         for ((pipeline, texture), plane) in pipelines.iter().zip(&planes).zip(&shape.planes) {
             let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-            Self::copy(&mut encoder, pipeline, from, &view);
+            Self::copy(&mut encoder, pipeline, from, &view, seed.unwrap_or(0));
             encoder.copy_texture_to_buffer(
                 wgpu::TexelCopyTextureInfo {
                     texture,
@@ -5111,53 +5356,42 @@ impl WgpuCompositor {
         submission
     }
 
-    /// The YUV pass `entry` for a timeline tone-mapped or not and a range,
-    /// compiled on first use: an export asks for two or three, and nothing
-    /// else asks at all, so no start pays for them.
-    fn yuv_pipeline(
-        &mut self,
-        entry: &'static str,
-        tone_mapped: bool,
-        full_range: bool,
-    ) -> wgpu::RenderPipeline {
-        if let Some(pipeline) = self.yuv_pipelines.get(&(entry, tone_mapped, full_range)) {
+    /// `pass`, compiled on first use: an export asks for two or three, and
+    /// nothing else asks at all, so no start pays for them.
+    fn file_pipeline(&mut self, pass: FilePass) -> wgpu::RenderPipeline {
+        if let Some(pipeline) = self.file_pipelines.get(&pass) {
             return pipeline.clone();
         }
         let module = self
             .device
             .create_shader_module(wgpu::ShaderModuleDescriptor {
-                label: Some("concat yuv"),
-                source: wgpu::ShaderSource::Wgsl(yuv_shader(tone_mapped, full_range).into()),
+                label: Some("concat file"),
+                source: wgpu::ShaderSource::Wgsl(pass.shader().into()),
             });
         let layout = self
             .device
             .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some("concat yuv"),
+                label: Some("concat file"),
                 bind_group_layouts: &[Some(&self.bind_layout)],
                 immediate_size: 0,
             });
-        let format = if entry == "fs_chroma" {
-            wgpu::TextureFormat::Rg8Unorm
-        } else {
-            wgpu::TextureFormat::R8Unorm
-        };
         let pipeline = self
             .device
             .create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some(entry),
+                label: Some(pass.entry),
                 layout: Some(&layout),
                 vertex: wgpu::VertexState {
                     module: &module,
-                    entry_point: Some("vs_full"),
+                    entry_point: Some("vs_seeded"),
                     compilation_options: Default::default(),
                     buffers: &[],
                 },
                 fragment: Some(wgpu::FragmentState {
                     module: &module,
-                    entry_point: Some(entry),
+                    entry_point: Some(pass.entry),
                     compilation_options: Default::default(),
                     targets: &[Some(wgpu::ColorTargetState {
-                        format,
+                        format: pass.format,
                         blend: None,
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
@@ -5168,8 +5402,7 @@ impl WgpuCompositor {
                 multiview_mask: None,
                 cache: None,
             });
-        self.yuv_pipelines
-            .insert((entry, tone_mapped, full_range), pipeline.clone());
+        self.file_pipelines.insert(pass, pipeline.clone());
         pipeline
     }
 
@@ -5181,40 +5414,36 @@ impl WgpuCompositor {
         &mut self,
         width: u32,
         height: u32,
-        chroma: concat_core::frame::Chroma,
+        layout: concat_core::frame::YuvLayout,
     ) -> Vec<wgpu::Texture> {
-        use concat_core::frame::Chroma;
-        if let Some((w, h, c, textures)) = &self.planes
-            && (*w, *h, *c) == (width, height, chroma)
+        if let Some((w, h, l, textures)) = &self.planes
+            && (*w, *h, *l) == (width, height, layout)
         {
             return textures.clone();
         }
-        let texture = |w: u32, h: u32, format: wgpu::TextureFormat| {
-            self.device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("concat yuv plane"),
-                size: wgpu::Extent3d {
-                    width: w,
-                    height: h,
-                    depth_or_array_layers: 1,
-                },
-                mip_level_count: 1,
-                sample_count: 1,
-                dimension: wgpu::TextureDimension::D2,
-                format,
-                usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-                view_formats: &[],
+        let textures: Vec<wgpu::Texture> = plane_passes(layout)
+            .iter()
+            .enumerate()
+            .map(|(plane, &(_, format))| {
+                // The luma at the frame's size, the chroma at half of it.
+                let half = u32::from(plane > 0);
+                self.device.create_texture(&wgpu::TextureDescriptor {
+                    label: Some("concat yuv plane"),
+                    size: wgpu::Extent3d {
+                        width: width >> half,
+                        height: height >> half,
+                        depth_or_array_layers: 1,
+                    },
+                    mip_level_count: 1,
+                    sample_count: 1,
+                    dimension: wgpu::TextureDimension::D2,
+                    format,
+                    usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+                    view_formats: &[],
+                })
             })
-        };
-        let (half_w, half_h) = (width / 2, height / 2);
-        let mut textures = vec![texture(width, height, wgpu::TextureFormat::R8Unorm)];
-        match chroma {
-            Chroma::Nv12 => textures.push(texture(half_w, half_h, wgpu::TextureFormat::Rg8Unorm)),
-            Chroma::I420 => textures.extend([
-                texture(half_w, half_h, wgpu::TextureFormat::R8Unorm),
-                texture(half_w, half_h, wgpu::TextureFormat::R8Unorm),
-            ]),
-        }
-        self.planes = Some((width, height, chroma, textures.clone()));
+            .collect();
+        self.planes = Some((width, height, layout, textures.clone()));
         textures
     }
 }

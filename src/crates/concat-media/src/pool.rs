@@ -116,10 +116,11 @@ pub struct FrameRequest {
     /// and a second cache entry per size; the level is never smaller than
     /// `cover`, so nothing is lost. See [`FrameRequest::at_any_size`].
     pub any_size: bool,
-    /// Served deep where the source is wide and nothing treats it here:
-    /// its own signal at sixteen bits a channel, for a caller whose frames
-    /// go straight to the GPU. Only with `any_size`, since a fit here is
-    /// FFmpeg on eight bits. See [`DecodeOptions::deep`].
+    /// Served deep where the source holds more than eight-bit Rec. 709 and
+    /// nothing treats it here: its own signal at sixteen bits a channel,
+    /// for a caller whose frames go straight to the GPU. Only with
+    /// `any_size`, since a fit here is FFmpeg on eight bits. See
+    /// [`DecodeOptions::deep`].
     pub deep: bool,
 }
 
@@ -220,9 +221,9 @@ struct SourceKey {
     /// The range the file was read as: the same frame read as full and
     /// as video range is two different pictures.
     range: Option<ColorRange>,
-    /// Read deep: a wide source in its own signal, sixteen bits a channel
-    /// (see [`DecodeOptions::deep`]) - a different picture from the
-    /// tone-mapped eight bits.
+    /// Read deep: the source's own signal at sixteen bits a channel, where
+    /// it holds more than eight-bit Rec. 709 (see [`DecodeOptions::deep`])
+    /// - a different picture from the eight bits it is read as otherwise.
     deep: bool,
 }
 
@@ -1408,8 +1409,9 @@ impl ReaderPool {
     /// the same options makes. The monitor asks through
     /// [`ReaderPool::frame`] instead, whose cache the chain does not
     /// invalidate. Without a crop or a chain the two are the same request.
-    /// `deep` reads a wide source in its own signal where there is no crop
-    /// and no chain; see [`DecodeOptions::deep`].
+    /// `deep` reads a source that holds more than eight-bit Rec. 709 in its
+    /// own signal where there is no crop and no chain; see
+    /// [`DecodeOptions::deep`].
     #[allow(clippy::too_many_arguments)]
     pub fn frame_at(
         &self,

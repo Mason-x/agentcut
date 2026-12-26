@@ -20,6 +20,7 @@ use ffmpeg_the_third::filter;
 use ffmpeg_the_third::format::Pixel;
 use ffmpeg_the_third::util::frame::video::Video;
 
+use crate::decode::FIT;
 use crate::error::{Error, Result};
 use crate::ffi;
 
@@ -37,9 +38,9 @@ pub fn treat_to(frame: &Frame, width: u32, height: u32, chain: &str) -> Result<F
         return Ok(frame.clone());
     }
     let spec = if chain.trim().is_empty() {
-        format!("scale={width}:{height}:flags=bilinear,format=rgba")
+        format!("scale={width}:{height}:flags={FIT},format=rgba")
     } else {
-        format!("{chain},scale={width}:{height}:flags=bilinear,format=rgba")
+        format!("{chain},scale={width}:{height}:flags={FIT},format=rgba")
     };
     run(frame, &spec)
 }
@@ -65,10 +66,10 @@ pub fn fit(
     if let Some(pre) = pre {
         parts.push(pre.to_owned());
     }
-    parts.push(format!("scale={width}:{height}:flags=bilinear"));
+    parts.push(format!("scale={width}:{height}:flags={FIT}"));
     if let Some(chain) = chain {
         parts.push(chain.to_owned());
-        parts.push(format!("scale={width}:{height}:flags=bilinear"));
+        parts.push(format!("scale={width}:{height}:flags={FIT}"));
     }
     parts.push("format=rgba".to_owned());
     run(frame, &parts.join(","))

@@ -183,6 +183,9 @@ pub(crate) struct Split {
     /// The YUV the encoder takes, and which encoder it is: the first
     /// part's, which every part shares.
     pub(crate) takes: Option<YuvLayout>,
+    /// Whether its pictures are drawn at sixteen bits; see
+    /// [`Writer::sixteen`].
+    pub(crate) sixteen: bool,
     pub(crate) encoder: String,
     /// The time the finished parts' encoders spent.
     busy: Duration,
@@ -219,6 +222,7 @@ impl Split {
             next: 0,
             keep_from: 0,
             takes: None,
+            sixteen: false,
             encoder: String::new(),
             busy: Duration::ZERO,
             stopped: None,
@@ -300,6 +304,7 @@ impl Split {
         let writer = Writer::start(&path, move || open(&target))?;
         if self.encoder.is_empty() {
             self.takes = writer.takes;
+            self.sixteen = writer.sixteen;
             self.encoder = writer.encoder.clone();
         }
         self.current = Some((index, writer));

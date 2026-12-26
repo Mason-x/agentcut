@@ -15,6 +15,7 @@
 
 pub mod audio;
 pub mod decode;
+mod deep;
 pub mod encode;
 pub mod error;
 mod feed;
@@ -29,6 +30,7 @@ pub mod provider;
 pub mod samples;
 pub mod svg;
 pub mod treat;
+mod yuv;
 
 pub use decode::{ColorRange, ColorSignal, DecodeOptions, Decoder, FrameSource, SeekableSource};
 pub use encode::{EncodeOptions, Encoder, FrameSink, RateMode, VideoCodec, jpeg};

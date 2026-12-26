@@ -54,8 +54,8 @@ use concat_effects::Catalogue;
 use concat_media::audio::{self, AudioClip};
 use concat_media::{DecodeOptions, EncodeOptions, Encoder, FrameSink, RateMode, VideoCodec};
 use concat_render::{
-    Compositor, CpuCompositor, Drawn, FramePlan, PlannedLayer, PlannedTreatment, Transition,
-    WgpuCompositor, plan_frame,
+    Compositor, CpuCompositor, Drawn, FramePlan, PlannedLayer, PlannedTreatment, SdrLevels,
+    Transition, WgpuCompositor, plan_frame,
 };
 use concat_vision::{Mapping, MaskStore};
 use serde::{Deserialize, Serialize};
@@ -2201,12 +2201,15 @@ fn render_picture(
         // Whole, or in parts taken up where a stopped export left them;
         // what it encodes with is part of what the parts are for, so a
         // pass begun again on the CPU's encoder starts the parts afresh.
+        // So is how the frames' levels are made, by number: parts from
+        // before they were dithered or drawn deeper are not joined to
+        // parts from after.
         let mut writer = parts::Split::start(
             destination,
             total_frames,
             rate,
             plan,
-            &format!("{options:?} hdr {hdr} {signal:?}"),
+            &format!("{options:?} hdr {hdr} {signal:?} levels 2"),
             parts::warm_up(rate, !cutouts.is_empty()),
             open,
         )
@@ -2217,10 +2220,13 @@ fn render_picture(
             reporter.emit(first, total_frames, stage);
         }
         // The encoder's own YUV out of the device where it takes one: the
-        // frame is converted where it was drawn, and comes back at a byte
+        // frame is converted where it was drawn, and comes back at a sample
         // and a half a pixel rather than four.
         let planar = writer.takes;
         compositor.compositor().planar(planar);
+        // A frame for a file of more than eight bits is never rounded to
+        // eight on its way there.
+        let sixteen = writer.sixteen;
         // Each pass is said afresh: a second one starts the file over.
         spent.pass(&writer.encoder);
 
@@ -2255,9 +2261,9 @@ fn render_picture(
                 FrameRate::new(rate.fps() / layer.speed)
             };
 
-            // Deep - an HDR clip in its own signal, converted on the GPU -
-            // unless a cutout has to cut it in eight bits; the decoder keeps
-            // eight bits for a chain itself.
+            // Deep - an HDR clip in its own signal, converted on the GPU, or
+            // a ten-bit one with its levels - unless a cutout has to cut it
+            // in eight bits; the decoder keeps eight bits for a chain itself.
             let deep = !cutouts.contains_key(&layer.clip);
             let mut options = DecodeOptions::default()
                 .starting_at(layer.source_time)
@@ -2428,6 +2434,7 @@ fn render_picture(
                 lent,
                 total_frames,
                 planar,
+                sixteen,
             };
             // A frame one draw makes goes to the device and is collected a
             // frame or two later, so the device draws while the next frame's
@@ -2439,7 +2446,7 @@ fn render_picture(
                 && let Some(mut plan) = unsent.take()
             {
                 plan.treatments = live_treatments(&treatments, time);
-                if cpu_draws_instead(device.compositor.gpu(), &plan) {
+                if !sixteen && cpu_draws_instead(device.compositor.gpu(), &plan) {
                     // The frames ahead of it first, so they are written in
                     // order; a run of such frames has none in flight.
                     while !in_flight.is_empty() {
@@ -2451,7 +2458,7 @@ fn render_picture(
                     if in_flight.len() >= IN_FLIGHT {
                         drawn.extend(device.collect(&mut in_flight)?);
                     }
-                    if device.clock().submit(&plan) {
+                    if device.clock(time).submit(&plan) {
                         in_flight.push_back((index, plan));
                     } else {
                         unsent = Some(plan);
@@ -2517,6 +2524,7 @@ fn render_picture(
             lent,
             total_frames,
             planar,
+            sixteen,
         };
         let mut taken = true;
         while taken && !in_flight.is_empty() {
@@ -2601,6 +2609,9 @@ struct Writer {
     /// The YUV the encoder takes as it is, which the compositor is asked
     /// to hand over in its place; see [`Encoder::yuv_layout`].
     takes: Option<concat_core::frame::YuvLayout>,
+    /// Whether an SDR file holds more than eight bits, and its frames are
+    /// drawn at sixteen; see [`Encoder::ten_bit`].
+    sixteen: bool,
     /// Which encoder it is, and where it runs: `av1_nvenc (hardware)`.
     encoder: String,
     /// The time its thread has spent encoding so far, in nanoseconds:
@@ -2641,7 +2652,7 @@ impl Writer {
                             }
                         );
                         log::info!("export: encoding with {which}");
-                        let _ = opened.send(Ok((encoder.yuv_layout(), which)));
+                        let _ = opened.send(Ok((encoder.yuv_layout(), encoder.ten_bit(), which)));
                         encoder
                     }
                     Err(error) => {
@@ -2662,7 +2673,7 @@ impl Writer {
                         }
                         Job::Yuv(picture) => {
                             encoder
-                                .write_yuv(&picture)
+                                .write_yuv(picture)
                                 .map_err(|error| (written, error))?;
                             written += 1;
                         }
@@ -2686,12 +2697,14 @@ impl Writer {
             jobs: Some(jobs),
             thread: Some(thread),
             takes: None,
+            sixteen: false,
             encoder: String::new(),
             busy: busy_so_far,
         };
         match open_result.recv() {
-            Ok(Ok((takes, encoder))) => {
+            Ok(Ok((takes, sixteen, encoder))) => {
                 writer.takes = takes;
+                writer.sixteen = sixteen;
                 writer.encoder = encoder;
                 Ok(writer)
             }
@@ -2992,12 +3005,45 @@ fn passes_at(
 
 /// Only the shader clock moves. Planning, source decoding, animated effect
 /// parameters and transition progress use the selection's local timeline.
+///
+/// Every picture an export draws goes through here, so this is also where
+/// each is asked for with the levels its file holds.
 struct EffectClock<'a> {
     inner: &'a mut dyn Compositor,
     offset: Rational,
+    /// The file holds more than eight bits, and its pictures are drawn at
+    /// sixteen; otherwise at eight, under noise.
+    sixteen: bool,
+    /// The number the next picture's noise is made from: the frame's own
+    /// (see [`grain_of`]), and one on for each picture after the first that
+    /// a frame takes, so a transition's do not add up the same noise.
+    grain: u32,
+}
+
+/// The number the noise of the frame at `time` is made from (see
+/// [`SdrLevels::Dithered`]): a fixed scramble of the exact time, so an
+/// export of the same cut has the same noise in every frame, wherever it
+/// was taken up again, and frames in a row have nothing in common. The
+/// scramble is the finaliser of SplitMix64.
+fn grain_of(time: Rational) -> u32 {
+    let mut hash = (time.numerator() as u64) ^ (time.denominator() as u64).rotate_left(32);
+    hash = (hash ^ (hash >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    hash = (hash ^ (hash >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    (hash ^ (hash >> 31)) as u32
 }
 
 impl EffectClock<'_> {
+    /// Asks for the next picture with the levels the file holds.
+    fn ask(&mut self) {
+        let levels = if self.sixteen {
+            SdrLevels::Sixteen
+        } else {
+            SdrLevels::Dithered(self.grain)
+        };
+        self.grain = self.grain.wrapping_add(1);
+        self.inner.sdr_levels(levels);
+    }
+
     /// `plan` on the shader clock: borrowed as it is when the clock is the
     /// timeline's own.
     fn shifted<'p>(&self, plan: &'p FramePlan) -> std::borrow::Cow<'p, FramePlan> {
@@ -3016,11 +3062,13 @@ impl EffectClock<'_> {
 impl Compositor for EffectClock<'_> {
     fn render(&mut self, plan: &FramePlan) -> Frame {
         let plan = self.shifted(plan);
+        self.ask();
         self.inner.render(&plan)
     }
 
     fn submit(&mut self, plan: &FramePlan) -> bool {
         let plan = self.shifted(plan);
+        self.ask();
         self.inner.submit(&plan)
     }
 
@@ -3041,6 +3089,7 @@ impl Compositor for EffectClock<'_> {
         to: &Frame,
         pass: &concat_core::shader::TransitionPass,
     ) -> Option<Frame> {
+        self.ask();
         self.inner.combine(
             width,
             height,
@@ -3176,14 +3225,21 @@ struct Device<'a> {
     /// What the compositor hands back where it can; see
     /// [`Compositor::planar`]. The device that takes over is asked too.
     planar: Option<concat_core::frame::YuvLayout>,
+    /// Whether an SDR file's pictures are drawn at sixteen bits; see
+    /// [`EffectClock::sixteen`].
+    sixteen: bool,
 }
 
 impl Device<'_> {
-    /// The compositor on the shader clock.
-    fn clock(&mut self) -> EffectClock<'_> {
+    /// The compositor on the shader clock, for the frame at `time`. One is
+    /// made each time a frame is drawn, so a frame drawn again on the next
+    /// device has the noise it had.
+    fn clock(&mut self, time: Rational) -> EffectClock<'_> {
         EffectClock {
             inner: self.compositor.compositor(),
             offset: self.offset,
+            sixteen: self.sixteen,
+            grain: grain_of(time + self.offset),
         }
     }
 
@@ -3197,7 +3253,7 @@ impl Device<'_> {
         time: Rational,
         mut draw: impl FnMut(&mut dyn Compositor) -> Frame,
     ) -> Result<Frame, String> {
-        let mut frame = draw(&mut self.clock());
+        let mut frame = draw(&mut self.clock(time));
         while let Some(gpu) = self.compositor.gpu().filter(|gpu| gpu.lost()) {
             *self.losses += 1;
             let adapter = gpu.adapter_info();
@@ -3215,7 +3271,7 @@ impl Device<'_> {
             *self.on_cpu |= matches!(next, Drawer::Cpu(_));
             self.compositor.0 = Some(next);
             self.compositor.compositor().planar(self.planar);
-            frame = draw(&mut self.clock());
+            frame = draw(&mut self.clock(time));
         }
         if self.compositor.left_out() {
             return Err(format!(
@@ -3603,7 +3659,7 @@ fn frame_request(
         .in_range(plan.built.ranges.get(&layer.clip).copied())
         // The compositor fits the picture into its place, so an untreated
         // frame is drawn at the level it was decoded at - deep, for an HDR
-        // clip, unless a cutout has to cut it in eight bits.
+        // or a ten-bit clip, unless a cutout has to cut it in eight bits.
         .at_any_size(true)
         .deep_when_untreated(!plan.built.cutouts.contains_key(&layer.clip))
 }
